@@ -97,11 +97,59 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
   letter-spacing:2px;
 }
 #welcome .founder b{color:#ffd54f}
-</style></head>
+#loading{
+  min-height:80vh;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:radial-gradient(circle,#292044,#090a0c 70%);
+}
+#loading.active{display:flex}
+.loading-logo{
+  font-size:75px;
+  animation:loadPulse 1s infinite alternate;
+}
+.loading-content h1{color:var(--gold2)}
+.loading-content p{color:var(--muted)}
+.loading-bar{
+  width:220px;
+  height:6px;
+  background:#333;
+  border-radius:20px;
+  margin:25px auto 12px;
+  overflow:hidden;
+}
+.loading-bar i{
+  display:block;
+  height:100%;
+  width:40%;
+  background:var(--gold2);
+  animation:loadMove 1.2s infinite ease-in-out;
+}
+.loading-content span{
+  font-size:10px;
+  letter-spacing:3px;
+  color:var(--muted);
+}
+@keyframes loadPulse{
+  to{transform:scale(1.2);filter:drop-shadow(0 0 18px #ffd54f)}
+}
+@keyframes loadMove{
+  0%{transform:translateX(-110%)}
+  100%{transform:translateX(550%)}
+}</style></head>
 <body><div class="app">
 <header class="top"><div class="brand">NUMBER RUSH<small>BRAIN TRAINING ARCADE</small></div><div class="pill" id="levelPill">LEVEL 1 · 0 XP</div></header>
 <main>
-<section id="welcome" class="screen active">
+<section id="loading" class="screen">
+  <div class="loading-content">
+    <div class="loading-logo">⚡</div>
+    <h1>NUMBER RUSH</h1>
+    <p>Preparing your brain arena...</p>
+    <div class="loading-bar"><i></i></div>
+    <span>LOADING EXPERIENCE</span>
+  </div>
+</section><section id="welcome" class="screen active">
   <div class="welcome-content">
     <div class="welcome-logo">⚡</div>
     <div class="welcome-tag">BRAIN TRAINING ARCADE</div>
