@@ -289,9 +289,16 @@ function setTheme(t,doSave=true){let themes={gold:['#d8b45c','#f3dc9b'],blue:['#
 function resetData(){if(confirm('Reset all locally saved Number Rush data? This cannot be undone.')){localStorage.removeItem(KEY);location.reload()}}
 function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
 function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.035;o.start();o.stop(c.currentTime+.07)}catch(e){}}
-function startGame(mode){lastMode=mode;paused=false;clearInterval(tick);game={mode,score:0,correct:0,attempts:0,combo:0,round:0,time:mode==='number'?60:mode==='reflex'?30:mode==='logic'?45:0,done:false,practice:false};$('playTitle').textContent=modes[mode][0];$('modeTag').textContent=mode.toUpperCase()+' RUSH';$('instruction').textContent=modes[mode][1];$('pauseBtn').textContent='Pause';show('play');if(mode==='number')numberRound();if(mode==='memory')memoryRound();if(mode==='logic')logicRound();if(mode==='reflex')reflexRound();if(game.time)tick=setInterval(()=>{if(!paused&&game){game.time--;updateHUD();if(game.time<=0)finish()}},1000)}
-
-function updateHUD(){
+function startGame(mode,fromInstructions=false){
+  if(!fromInstructions){
+    lastMode=mode;
+    $('instructionTitle').textContent=modes[mode][0];
+    $('instructionText').textContent=modes[mode][1];
+    show('instructions');
+    return;
+  }
+  lastMode=mode;paused=false;clearInterval(tick);game={mode,score:0,correct:0,attempts:0,combo:0,round:0,time:mode==='number'?60:mode==='reflex'?30:mode==='logic'?45:0,done:false,practice:false};$('playTitle').textContent=modes[mode][0];$('modeTag').textContent=mode.toUpperCase()+' RUSH';$('instruction').textContent=modes[mode][1];$('pauseBtn').textContent='Pause';show('play');if(mode==='number')numberRound();if(mode==='memory')memoryRound();if(mode==='logic')logicRound();if(mode==='reflex')reflexRound();if(game.time)tick=setInterval(()=>{if(!paused&&game){game.time--;updateHUD();if(game.time<=0)finish()}},1000)
+}function updateHUD(){
   $('timer').textContent=game.time?game.time+'s':'Practice';
   $('playStat').textContent=game.mode==='number'
     ?`${game.correct} / 40`
