@@ -237,7 +237,12 @@ function show(id,fromPop=false){
 
 function startLoading(){
   show('loading');
-  setTimeout(()=>show('home'),2500);
+
+  setTimeout(()=>{
+    $('loading').classList.remove('active');
+    $('welcome').classList.remove('active');
+    show('home');
+  },2500);
 }
 
 window.addEventListener('popstate',()=>{
