@@ -39,7 +39,16 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
 <body><div class="app">
 <header class="top"><div class="brand">NUMBER RUSH<small>BRAIN TRAINING ARCADE</small></div><div class="pill" id="levelPill">LEVEL 1 · 0 XP</div></header>
 <main>
-<section id="home" class="screen active">
+<section id="welcome" class="screen active">
+  <div class="welcome-content">
+    <div class="welcome-logo">⚡</div>
+    <div class="welcome-tag">BRAIN TRAINING ARCADE</div>
+    <h1>NUMBER <span>RUSH</span></h1>
+    <p>Challenge your mind. Test your speed. Beat your limits.</p>
+    <button class="btn" onclick="show('home')">START GAME →</button>
+  </div>
+  <div class="founder">FOUNDED BY <b>KUNAL</b></div>
+</section><section id="home" class="screen">
 <div class="hero"><div class="tag">FOCUS · MEMORY · LOGIC · REFLEX</div><h1>Train your mind.<br><span class="gold">Master your speed.</span></h1><p>Four quick brain challenges. Build a personal streak, beat your best scores and sharpen your skills one round at a time.</p><div class="row"><button class="btn" onclick="show('arcade')">Enter Arcade →</button><button class="btn secondary" onclick="show('help')">How to Play</button></div></div>
 <div class="statgrid"><div class="stat"><b id="homeScore">0</b><span>BRAIN SCORE</span></div><div class="stat"><b id="homeGames">0</b><span>GAMES PLAYED</span></div><div class="stat"><b id="homeStreak">0</b><span>DAY STREAK</span></div></div>
 <div class="section between"><h2>Choose your challenge</h2><span class="tag">4 GAME MODES</span></div>
