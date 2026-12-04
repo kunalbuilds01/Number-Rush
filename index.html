@@ -200,7 +200,11 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
 <div class="listitem between"><span>Vibration (where supported)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
 <div class="listitem between"><span>Reduced motion</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
 <div class="listitem"><label class="tiny">COLOUR THEME</label><select class="field" id="themeSelect" onchange="setTheme(this.value)"><option value="gold">Midnight Gold</option><option value="blue">Electric Blue</option><option value="purple">Royal Purple</option><option value="green">Emerald</option></select></div>
-</div><div class="card section"><h3>Privacy & data</h3><p class="tiny">This prototype stores your profile and game progress in this browser using local storage. It does not create an online account or send your scores to a server. Clearing browser data may erase progress. Do not enter sensitive personal information.</p><button class="btn danger" onclick="resetData()">Reset all local game data</button></div><div class="card section"><h3>Terms & Conditions</h3><p class="tiny">For entertainment and practice. No guaranteed improvement in intelligence, memory or academic results. Use the game responsibly and take breaks. The game is designed for a general audience aged 8 and above; younger users should play with a parent or guardian. These prototype terms are a plain-language notice, not a substitute for a legally reviewed policy.</p></div></section>
+</div><div class="card section"><h3>Privacy & data</h3><p class="tiny">This prototype stores your profile and game progress in this browser using local storage. It does not create an online account or send your scores to a server. Clearing browser data may erase progress. Do not enter sensitive personal information.</p><div class="listitem between"><span>Sound effects</span><input type="checkbox" id="soundToggle" checked onchange="setPref('sound',this.checked)"></div>
+<div class="listitem between"><span>Vibration (where supported)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
+<div class="listitem between"><span>Reduced motion</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
+<div class="listitem"><label class="tiny">COLOUR THEME</label><select class="field" id="themeSelect" onchange="setTheme(this.value)"><option value="gold">Midnight Gold</option><option value="blue">Electric Blue</option><option value="purple">Royal Purple</option><option value="green">Emerald</option></select></div>
+</div> <div class="card section"><h3>Terms & Conditions</h3><p class="tiny">For entertainment and practice. No guaranteed improvement in intelligence, memory or academic results. Use the game responsibly and take breaks. The game is designed for a general audience aged 8 and above; younger users should play with a parent or guardian. These prototype terms are a plain-language notice, not a substitute for a legally reviewed policy.</p></div></section>
 <section id="instructions" class="screen">
   <div class="hero">
     <div class="tag">HOW TO PLAY</div>
@@ -305,8 +309,10 @@ function renderBadges(){$('badges').innerHTML=awards.map(a=>`<div class="listite
 function unlock(id){if(!data.achievements.includes(id))data.achievements.push(id)}
 function setPref(k,v){data.prefs[k]=v;save()}
 function setTheme(t,doSave=true){let themes={gold:['#d8b45c','#f3dc9b'],blue:['#65b8ff','#b5e0ff'],purple:['#b99aff','#e0d0ff'],green:['#67d6a2','#b5f5d5']};let c=themes[t]||themes.gold;document.documentElement.style.setProperty('--gold',c[0]);document.documentElement.style.setProperty('--gold2',c[1]);if(data){data.prefs.theme=t;if(doSave)save()}}
-function resetData(){if(confirm('Reset all locally saved Number Rush data? This cannot be undone.')){localStorage.removeItem(KEY);location.reload()}}
-function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
+function resetData(){
+  alert('🔒 Reset All Data is permanently disabled.');
+  return false;
+}function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
 function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.035;o.start();o.stop(c.currentTime+.07)}catch(e){}}
 function startGame(mode,fromInstructions=false){
   if(!fromInstructions){
