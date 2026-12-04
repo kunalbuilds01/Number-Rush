@@ -104,7 +104,29 @@ function boot(){if(!data.accepted)$('welcome').classList.remove('hidden');$('nam
 function renderAll(){ $('levelPill').textContent=`LEVEL ${Math.floor(data.xp/250)+1} · ${data.xp} XP`;$('homeScore').textContent=brainScore();$('homeGames').textContent=data.games;$('homeStreak').textContent=data.streak;$('profileName').textContent=data.name;$('profileLevel').textContent=`Level ${Math.floor(data.xp/250)+1} · ${rank()}`;$('avatarView').textContent=data.avatar;$('sGames').textContent=data.games;$('sXP').textContent=data.xp;$('sAccuracy').textContent=data.totalAttempts?Math.round(data.totalCorrect/data.totalAttempts*100)+'%':'—';$('missionCount').textContent=`${data.missionCount} / 3 completed`;$('missionBar').style.width=Math.min(100,data.missionCount/3*100)+'%';$('missionText').textContent='Play 3 rounds today to complete your daily mission.';renderArcade();renderProfile();renderBests();renderHistory();renderBadges()}
 function rank(){let l=Math.floor(data.xp/250)+1;return l<3?'Beginner':l<6?'Explorer':l<10?'Strategist':'Mind Master'}
 function brainScore(){return Math.round((data.bests.number+data.bests.memory+data.bests.logic+data.bests.reflex)/4)}
-function renderArcade(){let labels=[['number','◉','Number Rush','Sequence & visual tracking'],['memory','▦','Memory Rush','Remember & repeat'],['logic','∑','Logic Rush','Maths & patterns'],['reflex','✦','Reflex Rush','Speed & precision']];$('arcadeCards').innerHTML=labels.map(x=>`<div class="card"><div class="gameicon">${x[1]}</div><h3>${x[2]}</h3><p class="tiny">${x[3]}</p><div class="between"><span class="tag">BEST ${data.bests[x[0]]}</span><button class="btn" onclick="startGame('${x[0]}')">Play</button></div></div>`).join('')}
+
+function renderArcade(){
+  let labels=[
+    ['number','◉','Number Rush','Sequence & visual tracking'],
+    ['memory','▦','Memory Rush','Remember & repeat'],
+    ['logic','∑','Logic Rush','Maths & patterns'],
+    ['reflex','✦','Reflex Rush','Speed & precision']
+  ];
+  $('arcadeCards').innerHTML=labels.map(x=>`
+    <div class="card">
+      <div class="gameicon">${x[1]}</div>
+      <h3>${x[2]}</h3>
+      <p class="tiny">${x[3]}</p>
+      <div class="between">
+        <span class="tag">${x[0]==='number'?'BEST '+data.bests[x[0]]:'COMING SOON'}</span>
+        ${x[0]==='number'
+          ? `<button class="btn" onclick="startGame('number')">Play</button>`
+          : `<button class="btn secondary" disabled>Coming Soon</button>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
 function renderProfile(){$('avatars').innerHTML=['⚡','🧠','🚀','🎯','🌟','🦊','🐼','🦁'].map(a=>`<button iclass="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar===a?'var(--gold)':'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`).join('')}
 function saveProfile(){let n=$('nameInput').value.trim().slice(0,18);data.name=n||'Player';data.avatar=selectedAvatar;save()}
 function renderBests(){$('bests').innerHTML=Object.entries(data.bests).map(([k,v])=>`<div class="listitem between"><span>${modes[k][0]}</span><b class="gold">${v}</b></div>`).join('')}
