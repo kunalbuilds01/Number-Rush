@@ -155,7 +155,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
     <div class="welcome-tag">BRAIN TRAINING ARCADE</div>
     <h1>NUMBER <span>RUSH</span></h1>
     <p>Challenge your mind. Test your speed. Beat your limits.</p>
-    <button class="btn" onclick="show('home')">START GAME →</button>
+    <button class="btn" onclick="startLoading()">START GAME →</button>
   </div>
   <div class="founder">FOUNDED BY <b>KUNAL</b></div>
 </section><section id="home" class="screen">
@@ -232,6 +232,11 @@ function show(id,fromPop=false){
   $(id).classList.add('active');
   renderAll();
   window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function startLoading(){
+  show('loading');
+  setTimeout(()=>show('home'),2500);
 }
 
 window.addEventListener('popstate',()=>{
