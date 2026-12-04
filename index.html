@@ -92,9 +92,79 @@ function resetData(){if(confirm('Reset all locally saved Number Rush data? This 
 function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
 function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.035;o.start();o.stop(c.currentTime+.07)}catch(e){}}
 function startGame(mode){lastMode=mode;paused=false;clearInterval(tick);game={mode,score:0,correct:0,attempts:0,combo:0,round:0,time:mode==='number'?60:mode==='reflex'?30:mode==='logic'?45:0,done:false,practice:false};$('playTitle').textContent=modes[mode][0];$('modeTag').textContent=mode.toUpperCase()+' RUSH';$('instruction').textContent=modes[mode][1];$('pauseBtn').textContent='Pause';show('play');if(mode==='number')numberRound();if(mode==='memory')memoryRound();if(mode==='logic')logicRound();if(mode==='reflex')reflexRound();if(game.time)tick=setInterval(()=>{if(!paused&&game){game.time--;updateHUD();if(game.time<=0)finish()}},1000)}
-function updateHUD(){$('timer').textContent=game.time?game.time+'s':'Practice';$('playStat').textContent=game.mode==='number'?`${game.correct} / 20`:`${game.correct} correct`;$('playProgress').style.width=(game.mode==='number'?game.correct/20:Math.min(game.correct/10,1))*100+'%'}
-function numberRound(){let nums=Array.from({length:6},(_,i)=>i+1).sort(()=>Math.random()-.5);$('playArea').innerHTML=`<div><div class="target" id="nextNum">1</div><div class="tiny">FIND THE NEXT NUMBER</div><div class="ring" id="ring">${nums.map(n=>`<button class="choice" onclick="numberTap(${n})">${n}</button>`).join('')}</div></div>`;updateHUD()}
-function numberTap(n){if(!game||paused)return;game.attempts++;let expected=game.correct%6+1;if(n===expected){game.correct++;game.combo++;game.score+=10+Math.min(game.combo,10)*2;sound();buzz();$('nextNum').textContent=game.correct>=20?'✓':(game.correct%6)+1;if(game.correct>=20){finish();return}if(game.correct%6===0)numberRound()}else{game.combo=0;game.time=Math.max(0,game.time-2);buzz()}updateHUD()}
+
+function updateHUD(){
+  $('timer').textContent=game.time?game.time+'s':'Practice';
+  $('playStat').textContent=game.mode==='number'
+    ?`${game.correct} / 40`
+    :`${game.correct} correct`;
+  $('playProgress').style.width=
+    (game.mode==='number'?game.correct/40:Math.min(game.correct/10,1))*100+'%';
+}
+
+function numberRound(){
+  let nums=Array.from({length:40},(_,i)=>i+1);
+
+  for(let i=nums.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [nums[i],nums[j]]=[nums[j],nums[i]];
+  }
+
+  $('playArea').innerHTML=`
+    <div>
+      <div class="target" id="nextNum">1</div>
+      <div class="tiny">FIND THE NEXT NUMBER · 1 TO 40</div>
+      <div class="ring" id="ring" style="
+        display:grid;
+        grid-template-columns:repeat(5,minmax(0,1fr));
+        gap:8px;
+        max-width:420px;
+        max-height:55vh;
+        overflow-y:auto;
+        margin:16px auto;
+        padding:5px;
+      ">
+        ${nums.map(n=>`<button class="choice" style="width:100%;min-height:42px" onclick="numberTap(${n})">${n}</button>`).join('')}
+      </div>
+    </div>`;
+
+  updateHUD();
+}
+
+function numberTap(n){
+  if(!game||paused||game.mode!=='number')return;
+
+  game.attempts++;
+
+  let expected=game.correct+1;
+
+  if(n===expected){
+    game.correct++;
+    game.combo++;
+    game.score+=10+Math.min(game.combo,10)*2;
+    sound();
+    buzz();
+
+    $('nextNum').textContent=game.correct>=40?'✓':game.correct+1;
+
+    if(game.correct>=40){
+      finish();
+      return;
+    }
+  }else{
+    game.combo=0;
+    game.time=Math.max(0,game.time-2);
+
+    if(game.time<=0){
+      finish();
+      return;
+    }
+
+    buzz();
+  }
+
+  updateHUD();
+}
 function memoryRound(){game.sequence=[];game.input=[];game.level=1;memoryNext()}
 function memoryNext(){game.sequence.push(Math.floor(Math.random()*4));game.input=[];$('playArea').innerHTML=`<div><div class="target">LEVEL ${game.level}</div><p class="tiny">Memorise the sequence</p><div class="choices">${[0,1,2,3].map((n)=>`<button class="choice" id="mem${n}" onclick="memoryTap(${n})">${['◆','●','▲','■'][n]}</button>`).join('')}</div><p class="tiny" id="memHint">Watch carefully…</p></div>`;let i=0;let seq=[...game.sequence];let delay=600;function flash(){if(!game||paused)return;if(i>=seq.length){$('memHint').textContent='Now repeat the sequence';return}let el=$('mem'+seq[i]);el.style.background='var(--gold)';el.style.color='#17130b';setTimeout(()=>{if(el){el.style.background='';el.style.color=''}i++;setTimeout(flash,230)},delay)}setTimeout(flash,400);updateHUD()}
 function memoryTap(n){if(!game||paused||game.input.length>=game.sequence.length)return;game.attempts++;game.input.push(n);let idx=game.input.length-1;if(game.sequence[idx]!==n){game.combo=0;finish();return}sound();if(game.input.length===game.sequence.length){game.correct++;game.combo++;game.score+=game.level*15;game.level++;if(game.level>8){finish();return}setTimeout(()=>{if(game)memoryNext()},450)}updateHUD()}
@@ -104,8 +174,76 @@ function reflexRound(){game.target=Math.floor(Math.random()*4);let shapes=['●'
 function reflexTap(n){if(!game||paused)return;game.attempts++;if(n===game.target){game.correct++;game.combo++;game.score+=Math.max(5,20-Math.floor((game.timeStart||0)/1000));sound();buzz()}else{game.combo=0;game.time=Math.max(0,game.time-2)}if(game.correct>=15){finish();return}reflexRound()}
 function togglePause(){if(!game)return;paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause';if(paused)$('playArea').insertAdjacentHTML('beforeend','<div class="tiny" id="pausedNote">PAUSED — press Resume to continue</div>');else{$('pausedNote')?.remove()}}
 function quitGame(){if(confirm('Leave this round? Your current score will not be saved.')){clearInterval(tick);game=null;show('arcade')}}
-function finish(){if(!game)return;clearInterval(tick);let g=game;game=null;let accuracy=g.attempts?Math.round(g.correct/g.attempts*100):100;let xp=Math.max(5,Math.round(g.score/5));data.games++;data.totalCorrect+=g.correct;data.totalAttempts+=g.attempts;data.xp+=xp;data.bests[g.mode]=Math.max(data.bests[g.mode],g.score);let today=new Date().toISOString().slice(0,10);if(data.lastDay!==today){data.streak=data.lastDay?((new Date(today)-new Date(data.lastDay)===86400000)?data.streak+1:1):1;data.lastDay=today}if(data.missionDay!==today){data.missionDay=today;data.missionCount=0}data.missionCount=Math.min(3,data.missionCount+1);data.history.unshift({mode:g.mode,score:g.score,date:today});data.history=data.history.slice(0,20);unlock('first');if(data.games>=10)unlock('ten');if(g.combo>=5)unlock('combo');if(g.mode==='memory')unlock('memory');if(g.mode==='logic')unlock('logic');if(g.mode==='reflex')unlock('reflex');if(['number','memory','logic','reflex'].every(m=>data.history.some(h=>h.mode===m)))unlock('all');if(data.streak>=3)unlock('streak');save();$('resultTitle').textContent=g.correct?'Well played.':'Keep practising.';$('resultDesc').textContent=`${modes[g.mode][0]} · ${g.correct} correct answers · ${accuracy}% accuracy`;$('rScore').textContent=g.score;$('rAccuracy').textContent=accuracy+'%';$('rXP').textContent=xp;show('result')}
-window.nrGetGameData = () => data;
+
+function finish(){
+  if(!game)return;
+  clearInterval(tick);
+
+  let g=game;
+  game=null;
+
+  let accuracy=g.attempts
+    ?Math.round(g.correct/g.attempts*100):100;
+
+  let xp=Math.max(5,Math.round(g.score/5));
+
+  let rating='';
+  if(g.mode==='number'){
+    rating=g.correct<20?'LOW':
+           g.correct<30?'MEDIUM':'GOOD';
+  }
+
+  data.games++;
+  data.totalCorrect+=g.correct;
+  data.totalAttempts+=g.attempts;
+  data.xp+=xp;
+  data.bests[g.mode]=Math.max(data.bests[g.mode],g.score);
+
+  let today=new Date().toISOString().slice(0,10);
+
+  if(data.lastDay!==today){
+    data.streak=data.lastDay?
+      ((new Date(today)-new Date(data.lastDay)===86400000)
+      ?data.streak+1:1):1;
+    data.lastDay=today;
+  }
+
+  if(data.missionDay!==today){
+    data.missionDay=today;
+    data.missionCount=0;
+  }
+
+  data.missionCount=Math.min(3,data.missionCount+1);
+  data.history.unshift({mode:g.mode,score:g.score,date:today});
+  data.history=data.history.slice(0,20);
+
+  unlock('first');
+  if(data.games>=10)unlock('ten');
+  if(g.combo>=5)unlock('combo');
+  if(g.mode==='memory')unlock('memory');
+  if(g.mode==='logic')unlock('logic');
+  if(g.mode==='reflex')unlock('reflex');
+  if(['number','memory','logic','reflex'].every(m=>
+    data.history.some(h=>h.mode===m)))unlock('all');
+  if(data.streak>=3)unlock('streak');
+
+  save();
+
+  $('resultTitle').textContent=
+    g.mode==='number'?rating:
+    g.correct?'Well played.':'Keep practising.';
+
+  $('resultDesc').textContent=
+    `${modes[g.mode][0]} · ${g.correct} correct answers · ${accuracy}% accuracy`+
+    (g.mode==='number'?' · '+rating+' PERFORMANCE':'');
+
+  $('rScore').textContent=g.score;
+  $('rAccuracy').textContent=accuracy+'%';
+  $('rXP').textContent=xp;
+
+  show('result');
+}
+
 
 window.nrSetGameData = cloudData => {
   data = {
