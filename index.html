@@ -54,9 +54,10 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
 <section id="arcade" class="screen"><div class="between"><div><h2>Game Arcade</h2><p class="muted tiny">Choose a mode to begin.</p></div><button class="btn ghost" onclick="show('help')">Help</button></div><div class="grid" id="arcadeCards"></div></section>
 <section id="help" class="screen"><h2>Help & How to Play</h2><p class="muted">Learn the objective, controls and scoring for every mode.</p>
 <div class="card section"><h3>01 · Number Rush</h3><p>Tap the numbers in ascending order, starting from 1. The ring rotates continuously, but every number stays readable. Wrong taps cost 2 seconds in timed mode.</p><p class="tiny">Tip: Look ahead for the next number instead of chasing the ring.</p></div>
-<div class="card section"><h3>02 · Memory Rush</h3><p>Watch the sequence of tiles light up. When the sequence ends, repeat it in the same order. Each round adds another step.</p><p class="tiny">Tip: Group the sequence into small chunks.</p></div>
-<div class="card section"><h3>03 · Logic Rush</h3><p>Solve the equation or number pattern and choose the correct answer from four options. Correct answers build your streak.</p><p class="tiny">Tip: Check the operation or pattern before choosing.</p></div>
-<div class="card section"><h3>04 · Reflex Rush</h3><p>Tap the highlighted target as quickly as you can. Avoid tapping other shapes. Your score rewards both speed and accuracy.</p><p class="tiny">Tip: Keep your eyes on the target area and stay relaxed.</p></div>
+
+<div class="card gamecard" data-num="02"><div class="gameicon">▦</div><h3>Memory Rush</h3><p>Remember the sequence and repeat it correctly.</p><button class="btn secondary" disabled>Coming Soon</button></div>
+<div class="card gamecard" data-num="03"><div class="gameicon">∑</div><h3>Logic Rush</h3><p>Solve quick maths and missing-number puzzles.</p><button class="btn secondary" disabled>Coming Soon</button></div>
+<div class="card gamecard" data-num="04"><div class="gameicon">✦</div><h3>Reflex Rush</h3><p>Spot the target and react accurately.</p><button class="btn secondary" disabled>Coming Soon</button></div>
 <div class="card section"><h3>Scoring & modes</h3><p>Timed mode awards points for correct answers and combos. Practice mode has no countdown and is designed for learning. Your personal bests are stored separately for each game.</p></div>
 </section>
 <section id="profile" class="screen"><div class="card section" id="accountCard">
