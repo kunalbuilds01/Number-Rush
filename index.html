@@ -121,4 +121,124 @@ window.nrSetGameData = cloudData => {
 };
 
 boot();
+</script><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDlaUaowmWJyMKse8IBxWUPY1j1XVslb0E",
+  authDomain: "number-rush-baafd.firebaseapp.com",
+  projectId: "number-rush-baafd",
+  storageBucket: "number-rush-baafd.firebasestorage.app",
+  messagingSenderId: "801967537984",
+  appId: "1:801967537984:web:460b1c6cbfa4bafce284a5",
+  measurementId: "G-6J69JZT3XV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+let cloudReady = false;
+let saveTimer;
+
+function message(text) {
+  document.getElementById("authMessage").textContent = text;
+}
+
+window.googleLogin = async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    message("Google login failed. Please try again.");
+  }
+};
+
+window.emailSignup = async () => {
+  try {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    await createUserWithEmailAndPassword(auth, email, password);
+  } catch (e) {
+    message("Signup failed. Check your email and password.");
+  }
+};
+
+window.emailLogin = async () => {
+  try {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (e) {
+    message("Login failed. Check your details.");
+  }
+};
+
+window.logoutUser = async () => {
+  await signOut(auth);
+};
+
+window.nrCloudSave = gameData => {
+  if (!auth.currentUser || !cloudReady) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await setDoc(doc(db, "players", auth.currentUser.uid), {
+        gameData,
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (e) {
+      message("Cloud save failed. Please check your connection.");
+    }
+  }, 1000);
+};
+
+onAuthStateChanged(auth, async user => {
+  cloudReady = false;
+
+  const status = document.getElementById("authStatus");
+
+  if (!user) {
+    status.textContent = "Not signed in · Progress saved locally";
+    message("Sign in to sync your progress.");
+    return;
+  }
+
+  status.textContent = "Signed in: " + user.email;
+
+  try {
+    const ref = doc(db, "players", user.uid);
+    const snapshot = await getDoc(ref);
+
+    if (snapshot.exists() && snapshot.data().gameData) {
+      window.nrSetGameData(snapshot.data().gameData);
+    } else {
+      await setDoc(ref, {
+        gameData: window.nrGetGameData(),
+        updatedAt: Date.now()
+      });
+    }
+
+    cloudReady = true;
+    message("Account connected. Cloud sync is active.");
+  } catch (e) {
+    message("Account connected, but cloud sync needs setup.");
+  }
+});
 </script></body></html>
