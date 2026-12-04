@@ -97,8 +97,28 @@ function save(){
   renderAll();
   if(window.nrCloudSave) window.nrCloudSave(data);
 }
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');renderAll();window.scrollTo({top:0,behavior:'smooth'})}
-function acceptTerms(){data.accepted=true;save();$('welcome').classList.add('hidden')}
+let currentScreen='home';
+let screenHistory=[];
+
+function show(id,fromPop=false){
+  if(!$(id))return;
+
+  if(!fromPop && currentScreen!==id){
+    screenHistory.push(currentScreen);
+    history.pushState({screen:id},'','#'+id);
+  }
+
+  currentScreen=id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  renderAll();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.addEventListener('popstate',()=>{
+  let previous=screenHistory.pop()||'home';
+  show(previous,true);
+});function acceptTerms(){data.accepted=true;save();$('welcome').classList.add('hidden')}
 $('agree').addEventListener('change',e=>$('acceptBtn').disabled=!e.target.checked);
 function boot(){if(!data.accepted)$('welcome').classList.remove('hidden');$('nameInput').value=data.name;selectedAvatar=data.avatar;setTheme(data.prefs.theme,false);renderAll();$('soundToggle').checked=data.prefs.sound;$('vibeToggle').checked=data.prefs.vibe;$('motionToggle').checked=data.prefs.reduced;$('themeSelect').value=data.prefs.theme}
 function renderAll(){ $('levelPill').textContent=`LEVEL ${Math.floor(data.xp/250)+1} · ${data.xp} XP`;$('homeScore').textContent=brainScore();$('homeGames').textContent=data.games;$('homeStreak').textContent=data.streak;$('profileName').textContent=data.name;$('profileLevel').textContent=`Level ${Math.floor(data.xp/250)+1} · ${rank()}`;$('avatarView').textContent=data.avatar;$('sGames').textContent=data.games;$('sXP').textContent=data.xp;$('sAccuracy').textContent=data.totalAttempts?Math.round(data.totalCorrect/data.totalAttempts*100)+'%':'—';$('missionCount').textContent=`${data.missionCount} / 3 completed`;$('missionBar').style.width=Math.min(100,data.missionCount/3*100)+'%';$('missionText').textContent='Play 3 rounds today to complete your daily mission.';renderArcade();renderProfile();renderBests();renderHistory();renderBadges()}
