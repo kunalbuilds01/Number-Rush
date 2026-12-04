@@ -201,7 +201,26 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
 <div class="listitem between"><span>Reduced motion</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
 <div class="listitem"><label class="tiny">COLOUR THEME</label><select class="field" id="themeSelect" onchange="setTheme(this.value)"><option value="gold">Midnight Gold</option><option value="blue">Electric Blue</option><option value="purple">Royal Purple</option><option value="green">Emerald</option></select></div>
 </div><div class="card section"><h3>Privacy & data</h3><p class="tiny">This prototype stores your profile and game progress in this browser using local storage. It does not create an online account or send your scores to a server. Clearing browser data may erase progress. Do not enter sensitive personal information.</p><button class="btn danger" onclick="resetData()">Reset all local game data</button></div><div class="card section"><h3>Terms & Conditions</h3><p class="tiny">For entertainment and practice. No guaranteed improvement in intelligence, memory or academic results. Use the game responsibly and take breaks. The game is designed for a general audience aged 8 and above; younger users should play with a parent or guardian. These prototype terms are a plain-language notice, not a substitute for a legally reviewed policy.</p></div></section>
-<section id="play" class="screen"><div class="playhead"><div><div class="tag" id="modeTag">GAME MODE</div><h2 id="playTitle">Number Rush</h2></div><div class="pill" id="playStat">0 / 10</div></div><div class="between tiny"><span id="instruction">Tap the next number.</span><span id="timer">60s</span></div><div class="progress"><i id="playProgress"></i></div><div class="playarea" id="playArea"></div><div class="row section between"><button class="btn secondary" onclick="togglePause()" id="pauseBtn">Pause</button><button class="btn ghost" onclick="quitGame()">Quit round</button></div></section>
+<section id="instructions" class="screen">
+  <div class="hero">
+    <div class="tag">HOW TO PLAY</div>
+    <h1 id="instructionTitle">Number Rush</h1>
+    <p id="instructionText">Tap numbers in ascending order.</p>
+
+    <div class="card section">
+      <h3>Game Rules</h3>
+      <p id="instructionRules" class="tiny">Follow the instructions and score as many points as you can.</p>
+    </div>
+
+    <div class="card section">
+      <h3>Scoring</h3>
+      <p id="instructionScoring" class="tiny">Correct answers and combos increase your score.</p>
+    </div>
+
+    <button class="btn" onclick="startGame(lastMode,true)">START GAME →</button>
+    <button class="btn secondary" onclick="show('arcade')">Back to Arcade</button>
+  </div>
+</section><section id="play" class="screen"><div class="playhead"><div><div class="tag" id="modeTag">GAME MODE</div><h2 id="playTitle">Number Rush</h2></div><div class="pill" id="playStat">0 / 10</div></div><div class="between tiny"><span id="instruction">Tap the next number.</span><span id="timer">60s</span></div><div class="progress"><i id="playProgress"></i></div><div class="playarea" id="playArea"></div><div class="row section between"><button class="btn secondary" onclick="togglePause()" id="pauseBtn">Pause</button><button class="btn ghost" onclick="quitGame()">Quit round</button></div></section>
 <section id="result" class="screen"><div class="hero"><div class="tag">ROUND COMPLETE</div><h1 id="resultTitle">Well played.</h1><p id="resultDesc">Your result is ready.</p><div class="statgrid"><div class="stat"><b id="rScore">0</b><span>SCORE</span></div><div class="stat"><b id="rAccuracy">0%</b><span>ACCURACY</span></div><div class="stat"><b id="rXP">0</b><span>XP EARNED</span></div></div></div><div class="row"><button class="btn" id="againBtn" onclick="startGame(lastMode)">Play Again</button><button class="btn secondary" onclick="show('arcade')">Arcade</button><button class="btn ghost" onclick="show('home')">Home</button></div></section>
 </main><div class="nav section"><button class="btn secondary" onclick="show('home')">Home</button><button class="btn secondary" onclick="show('arcade')">Arcade</button><button class="btn secondary" onclick="show('help')">Help</button><button class="btn secondary" onclick="show('profile')">Profile</button><button class="btn secondary" onclick="show('stats')">Stats</button><button class="btn secondary" onclick="show('achievements')">Awards</button><button class="btn secondary" onclick="show('settings')">Settings</button></div>
 <div class="footer">CREATED BY KUNAL SINGLA · PROTOTYPE BUILD<br>Progress is stored locally on this device.</div></div>
