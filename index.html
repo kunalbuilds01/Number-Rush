@@ -34,7 +34,69 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
 .ring .choice:nth-child(n){
   --x:0px;
   --y:0px;
+}#welcome{
+  min-height:80vh;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  border-radius:24px;
+  background:
+    radial-gradient(circle at 15% 20%,#673ab7 0,transparent 38%),
+    radial-gradient(circle at 85% 80%,#0066cc 0,transparent 40%),
+    linear-gradient(135deg,#10102b,#17102f,#071b32);
+  padding:30px 18px;
 }
+#welcome .welcome-content{
+  max-width:520px;
+  position:relative;
+  z-index:2;
+}
+#welcome .welcome-logo{
+  font-size:65px;
+  margin-bottom:12px;
+  filter:drop-shadow(0 0 18px #ffca28);
+}
+#welcome .welcome-tag{
+  color:#b9a5ff;
+  letter-spacing:4px;
+  font-size:11px;
+  font-weight:800;
+}
+#welcome h1{
+  font-size:clamp(38px,9vw,64px);
+  font-weight:1000;
+  margin:15px 0;
+  background:linear-gradient(90deg,#ffd54f,#ff8a65,#ce93d8,#64b5f6);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+#welcome p{
+  color:#d4d6ef;
+  margin:15px auto 28px;
+  line-height:1.7;
+}
+#welcome .btn{
+  background:linear-gradient(90deg,#ffb300,#ff7043,#ab47bc);
+  color:white;
+  border:0;
+  padding:16px 32px;
+  border-radius:50px;
+  font-weight:900;
+  box-shadow:0 0 28px #ab47bc88;
+}
+#welcome .founder{
+  position:absolute;
+  bottom:20px;
+  left:0;
+  right:0;
+  color:#aeb6d4;
+  font-size:11px;
+  letter-spacing:2px;
+}
+#welcome .founder b{color:#ffd54f}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand">NUMBER RUSH<small>BRAIN TRAINING ARCADE</small></div><div class="pill" id="levelPill">LEVEL 1 · 0 XP</div></header>
