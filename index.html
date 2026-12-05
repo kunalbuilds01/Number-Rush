@@ -266,6 +266,7 @@ function show(id,fromPop=false){
   }
 
   currentScreen=id;
+  document.querySelector('.nav').style.display = id === 'home' ? 'flex' : 'none';
 
   document.body.classList.toggle('welcome',id==='welcome');
 
