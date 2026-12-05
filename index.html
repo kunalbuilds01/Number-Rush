@@ -374,11 +374,12 @@ let buttonAudio;
 
 function playButtonSound(){
   if(!data.prefs.sound) return;
+  if(!window.AudioContext && !window.webkitAudioContext) return;
 
   try{
     if(!buttonAudio){
       buttonAudio = new (window.AudioContext || window.webkitAudioContext)();
-    }
+   console.log("Button Audio Started"); }
 
     if(buttonAudio.state === 'suspended'){
       buttonAudio.resume();
@@ -406,12 +407,12 @@ function playButtonSound(){
 }
 
 document.addEventListener('click',function(e){
-const btn=e.target.closest('button');
+  const btn=e.target.closest('button');
 
   if(!btn || btn.disabled) return;
 
-  playButtonSound();
-});
+  sound();
+},true);
 function setTheme(t,doSave=true){let themes={gold:['#d8b45c','#f3dc9b'],blue:['#65b8ff','#b5e0ff'],purple:['#b99aff','#e0d0ff'],green:['#67d6a2','#b5f5d5']};let c=themes[t]||themes.gold;document.documentElement.style.setProperty('--gold',c[0]);document.documentElement.style.setProperty('--gold2',c[1]);if(data){data.prefs.theme=t;if(doSave)save()}}
 function resetData(){
   alert('🔒 Reset All Data is permanently disabled.');
