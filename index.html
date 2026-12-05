@@ -371,6 +371,56 @@ const awards=[['first','First Steps','Complete your first round.'],['ten','Getti
 function renderBadges(){$('badges').innerHTML=awards.map(a=>`<div class="listitem between"><div><b>${data.achievements.includes(a[0])?'🏅':'🔒'} ${a[1]}</b><div class="tiny">${a[2]}</div></div><span class="tag">${data.achievements.includes(a[0])?'UNLOCKED':'LOCKED'}</span></div>`).join('')}
 function unlock(id){if(!data.achievements.includes(id))data.achievements.push(id)}
 let buttonAudio;
+  let ambientAudio;
+let ambientNodes = [];
+
+function startAmbientSound(){
+  if(!data.prefs.sound) return;
+  if(!window.AudioContext && !window.webkitAudioContext) return;
+
+  try{
+    if(!ambientAudio){
+      ambientAudio = new (window.AudioContext || window.webkitAudioContext)();
+
+      const master = ambientAudio.createGain();
+      master.gain.value = 0.018;
+      master.connect(ambientAudio.destination);
+
+      const notes = [110,164.81,220];
+
+      notes.forEach((freq,i)=>{
+        const osc = ambientAudio.createOscillator();
+        const gain = ambientAudio.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = [0.5,0.28,0.16][i];
+
+        osc.connect(gain);
+        gain.connect(master);
+
+        osc.start();
+        ambientNodes.push(osc);
+      });
+    }
+
+    if(ambientAudio.state === 'suspended'){
+      ambientAudio.resume();
+    }
+  }catch(e){}
+}
+
+function stopAmbientSound(){
+  if(!ambientAudio) return;
+
+  ambientNodes.forEach(osc=>{
+    try{osc.stop();}catch(e){}
+  });
+
+  ambientNodes = [];
+  ambientAudio.close();
+  ambientAudio = null;
+}
 
 function playButtonSound(){
   if(!data.prefs.sound) return;
@@ -403,6 +453,15 @@ function playButtonSound(){
   }catch(e){}
 }function setPref(k,v){
   data.prefs[k]=v;
+
+  if(k === 'sound'){
+    if(v){
+      startAmbientSound();
+    }else{
+      stopAmbientSound();
+    }
+  }
+
   save();
 }
 
