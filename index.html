@@ -282,4 +282,549 @@ body.welcome .nav{
   </div>
 </section><section id="play" class="screen"><div class="playhead"><div><div class="tag" id="modeTag">GAME MODE</div><h2 id="playTitle">Number Rush</h2></div><div class="pill" id="playStat">0 / 10</div></div><div class="between tiny"><span id="instruction">Tap the next number.</span><span id="timer">60s</span></div><div class="progress"><i id="playProgress"></i></div><div class="playarea" id="playArea"></div><div class="row section between"><button class="btn secondary" onclick="togglePause()" id="pauseBtn">Pause</button><button class="btn ghost" onclick="quitGame()">Quit round</button></div></section>
 <section id="result" class="screen"><div class="hero"><div class="tag">ROUND COMPLETE</div><h1 id="resultTitle">Well played.</h1><p id="resultDesc">Your result is ready.</p><div class="statgrid"><div class="stat"><b id="rScore">0</b><span>SCORE</span></div><div class="stat"><b id="rAccuracy">0%</b><span>ACCURACY</span></div><div class="stat"><b id="rXP">0</b><span>XP EARNED</span></div></div></div><div class="row"><button class="btn" id="againBtn" onclick="startGame(lastMode)">Play Again</button><button class="btn secondary" onclick="show('arcade')">Arcade</button><button class="btn ghost" onclick="show('home')">Home</button></div></section>
-</main><div class="nav section"><button class="btn secondary" onclick="show('home')">Home</button><button class="btn secondary" onclick="show('arcade')">Arcade</button><button class="btn secondary" onclick="show('help')">Help</button><button class="btn secondary" onclick="show('profile')">Profile</button><button class="btn secondary" on
+</main><div class="nav section"><button class="btn secondary" onclick="show('home')">Home</button><button class="btn secondary" onclick="show('arcade')">Arcade</button><button class="btn secondary" onclick="show('help')">Help</button><button class="btn secondary" onclick="show('profile')">Profile</button><button class="btn secondary" onclick="show('stats')">Stats</button><button class="btn secondary" onclick="show('achievements')">Awards</button><button class="btn secondary" onclick="show('settings')">Settings</button></div>
+<div class="footer">CREATED BY KUNAL SINGLA · PROTOTYPE BUILD<br>Progress is stored locally on this device.</div></div>
+<div id="termsModal" class="modal hidden"><div class="modalbox"><div class="brand" style="font-size:23px">NUMBER RUSH<small>BRAIN TRAINING ARCADE</small></div><h2 class="gold" style="margin-top:20px">Welcome to the challenge.</h2><p class="muted">Before playing, please review this short notice.</p><div class="card"><h3>Terms & Privacy Notice</h3><p class="tiny">Number Rush is an entertainment and practice game, not a medical or educational assessment. It does not promise improved intelligence or academic results. Your profile and scores are saved locally in this browser. This prototype does not require an email, password or online account. Clearing browser data may remove saved progress. Do not enter sensitive personal information.</p><p class="tiny">Designed for ages 8+. Children should use the game with a parent or guardian where appropriate. Take breaks and play at a comfortable pace.</p></div><label class="check"><input type="checkbox" id="agree"> I have read and agree to the Terms & Privacy Notice.</label>
+
+<label class="check"><input type="checkbox" id="ageAgree"> I confirm that I am 8 years old or above.</label><button class="btn" style="width:100%" id="acceptBtn" disabled onclick="acceptTerms()">Accept & Continue</button><p class="tiny" style="margin:12px 0 0">You can review this notice again in Settings.</p></div></div>
+<script>
+const $=id=>document.getElementById(id),KEY='nr_arcade_proto_v1';
+const defaults={name:'Player',avatar:'⚡',xp:0,games:0,totalCorrect:0,totalAttempts:0,streak:0,lastDay:'',missionDay:'',missionCount:0,bests:{number:0,memory:0,logic:0,reflex:0},history:[],achievements:[],prefs:{sound:true,vibe:true,reduced:false,theme:'gold'},accepted:false};
+let data;try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};data.prefs={...defaults.prefs,...(data.prefs||{})};data.bests={...defaults.bests,...(data.bests||{})}}catch(e){data={...defaults}};
+let lastMode='number',game=null,tick=null,paused=false,selectedAvatar='⚡';
+const modes={number:['Number Rush','Tap numbers in ascending order.'],memory:['Memory Rush','Watch, remember, repeat.'],logic:['Logic Rush','Solve the puzzle.'],reflex:['Reflex Rush','Tap the highlighted target.']};
+function save(){
+  localStorage.setItem(KEY,JSON.stringify(data));
+  renderAll();
+  if(window.nrCloudSave) window.nrCloudSave(data);
+}
+let currentScreen='home';
+let screenHistory=[];
+
+
+function show(id,fromPop=false){
+  if(!$(id))return;
+
+  if(!fromPop && currentScreen!==id){
+    screenHistory.push(currentScreen);
+    history.pushState({screen:id},'','#'+id);
+  }
+
+  currentScreen=id;
+  document.querySelector('.nav').style.display = id === 'home' ? 'flex' : 'none';
+
+  document.body.classList.toggle('welcome',id==='welcome');
+
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+if(data.prefs.sound && id !== 'welcome'){
+  startAmbientSound();
+}else{
+  stopAmbientSound();
+}
+  renderAll();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+
+function startLoading(){
+  show('loading');
+
+  setTimeout(()=>{
+    $('loading').classList.remove('active');
+    $('welcome').classList.remove('active');
+    show('home');
+  },2500);
+}
+
+window.addEventListener('popstate',()=>{
+  let previous=screenHistory.pop()||'home';
+  show(previous,true);
+});function acceptTerms(){
+  if(!$('agree').checked || !$('ageAgree').checked) return;
+
+  data.accepted=true;
+  save();
+  $('termsModal').classList.add('hidden');
+}
+function checkTerms(){
+  $('acceptBtn').disabled = !($('agree').checked && $('ageAgree').checked);
+}
+
+$('agree').addEventListener('change',checkTerms);
+$('ageAgree').addEventListener('change',checkTerms);
+function boot(){
+  if(!data.accepted)$('termsModal').classList.remove('hidden');
+
+  checkTerms();
+
+  document.querySelector('.nav').classList.remove('show-nav');
+  $('nameInput').value=data.name;
+  selectedAvatar=data.avatar;
+  setTheme(data.prefs.theme,false);
+  renderAll();
+  $('soundToggle').checked=data.prefs.sound;
+  $('vibeToggle').checked=data.prefs.vibe;
+  $('motionToggle').checked=data.prefs.reduced;
+  $('themeSelect').value=data.prefs.theme;
+}
+  function renderAll(){ $('levelPill').textContent=`LEVEL ${Math.floor(data.xp/250)+1} · ${data.xp} XP`;$('homeScore').textContent=brainScore();$('homeGames').textContent=data.games;$('homeStreak').textContent=data.streak;$('profileName').textContent=data.name;$('profileLevel').textContent=`Level ${Math.floor(data.xp/250)+1} · ${rank()}`;$('avatarView').textContent=data.avatar;$('sGames').textContent=data.games;$('sXP').textContent=data.xp;$('sAccuracy').textContent=data.totalAttempts?Math.round(data.totalCorrect/data.totalAttempts*100)+'%':'—';$('missionCount').textContent=`${data.missionCount} / 3 completed`;$('missionBar').style.width=Math.min(100,data.missionCount/3*100)+'%';$('missionText').textContent='Play 3 rounds today to complete your daily mission.';renderArcade();renderProfile();renderBests();renderHistory();renderBadges()}
+function rank(){let l=Math.floor(data.xp/250)+1;return l<3?'Beginner':l<6?'Explorer':l<10?'Strategist':'Mind Master'}
+function brainScore(){return Math.round((data.bests.number+data.bests.memory+data.bests.logic+data.bests.reflex)/4)}
+
+function renderArcade(){
+  let labels=[
+    ['number','◉','Number Rush','Sequence & visual tracking'],
+    ['memory','▦','Memory Rush','Remember & repeat'],
+    ['logic','∑','Logic Rush','Maths & patterns'],
+    ['reflex','✦','Reflex Rush','Speed & precision']
+  ];
+  $('arcadeCards').innerHTML=labels.map(x=>`
+    <div class="card">
+      <div class="gameicon">${x[1]}</div>
+      <h3>${x[2]}</h3>
+      <p class="tiny">${x[3]}</p>
+      <div class="between">
+        <span class="tag">${x[0]==='number'?'BEST '+data.bests[x[0]]:'COMING SOON'}</span>
+        ${x[0]==='number'
+          ? `<button class="btn" onclick="startGame('number')">Play</button>`
+          : `<button class="btn secondary" disabled>Coming Soon</button>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+function renderProfile(){$('avatars').innerHTML=['⚡','🧠','🚀','🎯','🌟','🦊','🐼','🦁'].map(a=>`<button iclass="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar===a?'var(--gold)':'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`).join('')}
+function saveProfile(){let n=$('nameInput').value.trim().slice(0,18);data.name=n||'Player';data.avatar=selectedAvatar;save()}
+function renderBests(){$('bests').innerHTML=Object.entries(data.bests).map(([k,v])=>`<div class="listitem between"><span>${modes[k][0]}</span><b class="gold">${v}</b></div>`).join('')}
+function renderHistory(){$('history').innerHTML=data.history.length?data.history.slice(0,8).map(h=>`<div class="listitem between"><span>${modes[h.mode][0]} · ${h.date}</span><b>${h.score} pts</b></div>`).join(''):'Finish a round to see your activity here.'}
+const awards=[['first','First Steps','Complete your first round.'],['ten','Getting Started','Complete 10 rounds.'],['combo','Combo Starter','Reach a 5-answer combo.'],['memory','Memory Builder','Complete Memory Rush.'],['logic','Problem Solver','Complete Logic Rush.'],['reflex','Quick Thinker','Complete Reflex Rush.'],['all','Arcade Explorer','Play all four game modes.'],['streak','Consistent Player','Play on 3 different days.']];
+function renderBadges(){$('badges').innerHTML=awards.map(a=>`<div class="listitem between"><div><b>${data.achievements.includes(a[0])?'🏅':'🔒'} ${a[1]}</b><div class="tiny">${a[2]}</div></div><span class="tag">${data.achievements.includes(a[0])?'UNLOCKED':'LOCKED'}</span></div>`).join('')}
+function unlock(id){if(!data.achievements.includes(id))data.achievements.push(id)}
+let buttonAudio;
+  let ambientAudio;
+  let ambientTimer = null;
+let ambientNodes = [];
+
+
+function startAmbientSound(){
+  if(!data.prefs.sound) return;
+  if(!window.AudioContext && !window.webkitAudioContext) return;
+
+  try{
+    if(!ambientAudio){
+      ambientAudio = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if(ambientAudio.state === 'suspended'){
+      ambientAudio.resume();
+    }
+
+    if(ambientTimer) return;
+
+    const melody = [
+      523.25,659.25,783.99,659.25,
+      587.33,698.46,880,698.46,
+      523.25,659.25,783.99,1046.5,
+      880,783.99,698.46,659.25
+    ];
+
+    let noteIndex = 0;
+
+    function playNote(){
+      if(!ambientAudio || ambientAudio.state !== 'running') return;
+
+      const now = ambientAudio.currentTime;
+      const osc = ambientAudio.createOscillator();
+      const gain = ambientAudio.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(melody[noteIndex],now);
+
+      gain.gain.setValueAtTime(0.0001,now);
+      gain.gain.exponentialRampToValueAtTime(0.165,now+0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001,now+0.52);
+
+      osc.connect(gain);
+      gain.connect(ambientAudio.destination);
+
+      osc.start(now);
+      osc.stop(now+0.55);
+
+      noteIndex = (noteIndex+1)%melody.length;
+    }
+
+    playNote();
+    ambientTimer = setInterval(playNote,560);
+
+  }catch(e){}
+}
+
+function stopAmbientSound(){
+  if(ambientTimer){
+    clearInterval(ambientTimer);
+    ambientTimer = null;
+  }
+
+  if(ambientAudio && ambientAudio.state === 'running'){
+    ambientAudio.suspend();
+  }
+}
+
+
+function playButtonSound(){
+  if(!data.prefs.sound) return;
+  if(!window.AudioContext && !window.webkitAudioContext) return;
+
+  try{
+    if(!buttonAudio){
+      buttonAudio = new (window.AudioContext || window.webkitAudioContext)();
+   console.log("Button Audio Started"); }
+
+    if(buttonAudio.state === 'suspended'){
+      buttonAudio.resume();
+    }
+
+    const oscillator = buttonAudio.createOscillator();
+    const gain = buttonAudio.createGain();
+
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(650,buttonAudio.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(420,buttonAudio.currentTime + 0.045);
+
+    gain.gain.setValueAtTime(0.07,buttonAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,buttonAudio.currentTime + 0.06);
+
+    oscillator.connect(gain);
+    gain.connect(buttonAudio.destination);
+
+    oscillator.start();
+    oscillator.stop(buttonAudio.currentTime + 0.06);
+  }catch(e){}
+}function setPref(k,v){
+  data.prefs[k]=v;
+
+  if(k === 'sound'){
+    if(v){
+      startAmbientSound();
+    }else{
+      stopAmbientSound();
+    }
+  }
+
+  save();
+}
+
+document.addEventListener('click',function(e){
+  const btn=e.target.closest('button');
+
+  if(!btn || btn.disabled) return;
+
+  if(data.prefs.sound){
+    sound();
+    startAmbientSound();
+  }
+},true);
+function setTheme(t,doSave=true){let themes={gold:['#d8b45c','#f3dc9b'],blue:['#65b8ff','#b5e0ff'],purple:['#b99aff','#e0d0ff'],green:['#67d6a2','#b5f5d5']};let c=themes[t]||themes.gold;document.documentElement.style.setProperty('--gold',c[0]);document.documentElement.style.setProperty('--gold2',c[1]);if(data){data.prefs.theme=t;if(doSave)save()}}
+function resetData(){
+  alert('🔒 Reset All Data is permanently disabled.');
+  return false;
+}function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
+function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=1100;g.gain.value=.5;;o.start();o.stop(c.currentTime+.07)}catch(e){}}
+function startGame(mode,fromInstructions=false){
+  if(!fromInstructions){
+    lastMode=mode;
+    $('instructionTitle').textContent=modes[mode][0];
+    $('instructionText').textContent=modes[mode][1];
+    show('instructions');
+    return;
+  }
+  lastMode=mode;paused=false;clearInterval(tick);game={mode,score:0,correct:0,attempts:0,combo:0,round:0,time:mode==='number'?60:mode==='reflex'?30:mode==='logic'?45:0,done:false,practice:false};$('playTitle').textContent=modes[mode][0];$('modeTag').textContent=mode.toUpperCase()+' RUSH';$('instruction').textContent=modes[mode][1];$('pauseBtn').textContent='Pause';show('play');if(mode==='number')numberRound();if(mode==='memory')memoryRound();if(mode==='logic')logicRound();if(mode==='reflex')reflexRound();if(game.time)tick=setInterval(()=>{if(!paused&&game){game.time--;updateHUD();if(game.time<=0)finish()}},1000)
+}function updateHUD(){
+  $('timer').textContent=game.time?game.time+'s':'Practice';
+  $('playStat').textContent=game.mode==='number'
+    ?`${game.correct} / 40`
+    :`${game.correct} correct`;
+  $('playProgress').style.width=
+    (game.mode==='number'?game.correct/40:Math.min(game.correct/10,1))*100+'%';
+}
+
+function numberRound(){
+  let nums=Array.from({length:40},(_,i)=>i+1);
+
+  for(let i=nums.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [nums[i],nums[j]]=[nums[j],nums[i]];
+  }
+
+  $('playArea').innerHTML=`
+    <div>
+      <div class="target" id="nextNum">1</div>
+      <div class="tiny">FIND THE NEXT NUMBER · 1 TO 40</div>
+      <div class="ring" id="ring" style="
+        display:grid;
+        grid-template-columns:repeat(5,minmax(0,1fr));
+        gap:8px;
+        max-width:420px;
+        max-height:55vh;
+        overflow-y:auto;
+        margin:16px auto;
+        padding:5px;
+      ">
+        ${nums.map(n=>`<button class="choice" style="width:100%;min-height:42px" onclick="numberTap(${n})">${n}</button>`).join('')}
+      </div>
+    </div>`;
+
+  updateHUD();
+}
+
+function numberTap(n){
+  if(!game||paused||game.mode!=='number')return;
+
+  game.attempts++;
+
+  let expected=game.correct+1;
+
+  if(n===expected){
+    game.correct++;
+    game.combo++;
+    game.score+=10+Math.min(game.combo,10)*2;
+    sound();
+    buzz();
+
+    $('nextNum').textContent=game.correct>=40?'✓':game.correct+1;
+
+    if(game.correct>=40){
+      finish();
+      return;
+    }
+  }else{
+    game.combo=0;
+    game.time=Math.max(0,game.time-2);
+
+    if(game.time<=0){
+      finish();
+      return;
+    }
+
+    buzz();
+  }
+
+  updateHUD();
+}
+function memoryRound(){game.sequence=[];game.input=[];game.level=1;memoryNext()}
+function memoryNext(){game.sequence.push(Math.floor(Math.random()*4));game.input=[];$('playArea').innerHTML=`<div><div class="target">LEVEL ${game.level}</div><p class="tiny">Memorise the sequence</p><div class="choices">${[0,1,2,3].map((n)=>`<button class="choice" id="mem${n}" onclick="memoryTap(${n})">${['◆','●','▲','■'][n]}</button>`).join('')}</div><p class="tiny" id="memHint">Watch carefully…</p></div>`;let i=0;let seq=[...game.sequence];let delay=600;function flash(){if(!game||paused)return;if(i>=seq.length){$('memHint').textContent='Now repeat the sequence';return}let el=$('mem'+seq[i]);el.style.background='var(--gold)';el.style.color='#17130b';setTimeout(()=>{if(el){el.style.background='';el.style.color=''}i++;setTimeout(flash,230)},delay)}setTimeout(flash,400);updateHUD()}
+function memoryTap(n){if(!game||paused||game.input.length>=game.sequence.length)return;game.attempts++;game.input.push(n);let idx=game.input.length-1;if(game.sequence[idx]!==n){game.combo=0;finish();return}sound();if(game.input.length===game.sequence.length){game.correct++;game.combo++;game.score+=game.level*15;game.level++;if(game.level>8){finish();return}setTimeout(()=>{if(game)memoryNext()},450)}updateHUD()}
+function logicRound(){let a=2+Math.floor(Math.random()*12),step=2+Math.floor(Math.random()*6),ans=a+step*3,opts=[ans,ans+1,ans-2,ans+3].sort(()=>Math.random()-.5);game.answer=ans;$('playArea').innerHTML=`<div><div class="target">${a}, ${a+step}, ${a+2*step}, ?</div><p class="tiny">Which number completes the pattern?</p><div class="choices">${opts.map(n=>`<button class="choice" onclick="logicTap(${n})">${n}</button>`).join('')}</div></div>`;updateHUD()}
+function logicTap(n){if(!game||paused)return;game.attempts++;if(n===game.answer){game.correct++;game.combo++;game.score+=20+Math.min(game.combo,8)*2;sound();if(game.correct>=10){finish();return}}else{game.combo=0;game.time=Math.max(0,game.time-3)}logicRound()}
+function reflexRound(){game.target=Math.floor(Math.random()*4);let shapes=['●','◆','▲','■'];let correct=shapes[game.target];$('playArea').innerHTML=`<div><div class="target">${correct}</div><p class="tiny">Tap the matching symbol below</p><div class="choices">${shapes.map((s,i)=>`<button class="choice" onclick="reflexTap(${i})">${s}</button>`).join('')}</div></div>`;updateHUD()}
+function reflexTap(n){if(!game||paused)return;game.attempts++;if(n===game.target){game.correct++;game.combo++;game.score+=Math.max(5,20-Math.floor((game.timeStart||0)/1000));sound();buzz()}else{game.combo=0;game.time=Math.max(0,game.time-2)}if(game.correct>=15){finish();return}reflexRound()}
+function togglePause(){if(!game)return;paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause';if(paused)$('playArea').insertAdjacentHTML('beforeend','<div class="tiny" id="pausedNote">PAUSED — press Resume to continue</div>');else{$('pausedNote')?.remove()}}
+function quitGame(){if(confirm('Leave this round? Your current score will not be saved.')){clearInterval(tick);game=null;show('arcade')}}
+
+function finish(){
+  if(!game)return;
+  clearInterval(tick);
+
+  let g=game;
+  game=null;
+
+  let accuracy=g.attempts
+    ?Math.round(g.correct/g.attempts*100):100;
+
+  let xp=Math.max(5,Math.round(g.score/5));
+
+  let rating='';
+  if(g.mode==='number'){
+    rating=g.correct<20?'LOW':
+           g.correct<30?'MEDIUM':'GOOD';
+  }
+
+  data.games++;
+  data.totalCorrect+=g.correct;
+  data.totalAttempts+=g.attempts;
+  data.xp+=xp;
+  data.bests[g.mode]=Math.max(data.bests[g.mode],g.score);
+
+  let today=new Date().toISOString().slice(0,10);
+
+  if(data.lastDay!==today){
+    data.streak=data.lastDay?
+      ((new Date(today)-new Date(data.lastDay)===86400000)
+      ?data.streak+1:1):1;
+    data.lastDay=today;
+  }
+
+  if(data.missionDay!==today){
+    data.missionDay=today;
+    data.missionCount=0;
+  }
+
+  data.missionCount=Math.min(3,data.missionCount+1);
+  data.history.unshift({mode:g.mode,score:g.score,date:today});
+  data.history=data.history.slice(0,20);
+
+  unlock('first');
+  if(data.games>=10)unlock('ten');
+  if(g.combo>=5)unlock('combo');
+  if(g.mode==='memory')unlock('memory');
+  if(g.mode==='logic')unlock('logic');
+  if(g.mode==='reflex')unlock('reflex');
+  if(['number','memory','logic','reflex'].every(m=>
+    data.history.some(h=>h.mode===m)))unlock('all');
+  if(data.streak>=3)unlock('streak');
+
+  save();
+
+  $('resultTitle').textContent=
+    g.mode==='number'?rating:
+    g.correct?'Well played.':'Keep practising.';
+
+  $('resultDesc').textContent=
+    `${modes[g.mode][0]} · ${g.correct} correct answers · ${accuracy}% accuracy`+
+    (g.mode==='number'?' · '+rating+' PERFORMANCE':'');
+
+  $('rScore').textContent=g.score;
+  $('rAccuracy').textContent=accuracy+'%';
+  $('rXP').textContent=xp;
+
+  show('result');
+}
+
+
+window.nrSetGameData = cloudData => {
+  data = {
+    ...defaults,
+    ...cloudData,
+    prefs: {...defaults.prefs, ...(cloudData.prefs || {})},
+    bests: {...defaults.bests, ...(cloudData.bests || {})}
+  };
+
+  localStorage.setItem(KEY, JSON.stringify(data));
+  selectedAvatar = data.avatar;
+  renderAll();
+};
+
+boot();
+</script><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDlaUaowmWJyMKse8IBxWUPY1j1XVslb0E",
+  authDomain: "number-rush-baafd.firebaseapp.com",
+  projectId: "number-rush-baafd",
+  storageBucket: "number-rush-baafd.firebasestorage.app",
+  messagingSenderId: "801967537984",
+  appId: "1:801967537984:web:460b1c6cbfa4bafce284a5",
+  measurementId: "G-6J69JZT3XV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+let cloudReady = false;
+let saveTimer;
+
+function message(text) {
+  document.getElementById("authMessage").textContent = text;
+}
+
+window.googleLogin = async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+  console.error("Google Login Error:", e);
+  message("Login Error: " + e.code + " — " + e.message);
+}
+};
+
+window.emailSignup = async () => {
+  try {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    await createUserWithEmailAndPassword(auth, email, password);
+  } catch (e) {
+    message("Signup failed. Check your email and password.");
+  }
+};
+
+window.emailLogin = async () => {
+  try {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (e) {
+    message("Login failed. Check your details.");
+  }
+};
+
+window.logoutUser = async () => {
+  await signOut(auth);
+};
+
+window.nrCloudSave = gameData => {
+  if (!auth.currentUser || !cloudReady) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await setDoc(doc(db, "players", auth.currentUser.uid), {
+        gameData,
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (e) {
+      message("Cloud save failed. Please check your connection.");
+    }
+  }, 1000);
+};
+
+onAuthStateChanged(auth, async user => {
+  cloudReady = false;
+
+  const status = document.getElementById("authStatus");
+
+  if (!user) {
+    status.textContent = "Not signed in · Progress saved locally";
+    message("Sign in to sync your progress.");
+    return;
+  }
+
+  status.textContent = "Signed in: " + user.email;
+
+  try {
+    const ref = doc(db, "players", user.uid);
+    const snapshot = await getDoc(ref);
+
+    if (snapshot.exists() && snapshot.data().gameData) {
+      window.nrSetGameData(snapshot.data().gameData);
+    } else {
+      await setDoc(ref, {
+        gameData: window.nrGetGameData(),
+        updatedAt: Date.now()
+      });
+    }
+
+    cloudReady = true;
+    message("Account connected. Cloud sync is active.");
+  } catch (e) {
+    message("Account connected, but cloud sync needs setup.");
+  }
+});
+</script></body></html>
