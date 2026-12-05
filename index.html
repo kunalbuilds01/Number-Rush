@@ -387,7 +387,7 @@ function startAmbientSound(){
       ambientAudio = new (window.AudioContext || window.webkitAudioContext)();
 
       const master = ambientAudio.createGain();
-      master.gain.value = 0.018;
+      master.gain.value = 0.08;
       master.connect(ambientAudio.destination);
 
       const notes = [110,164.81,220];
