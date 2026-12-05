@@ -400,7 +400,18 @@ function playButtonSound(){
     oscillator.start();
     oscillator.stop(buttonAudio.currentTime + 0.06);
   }catch(e){}
-}function setPref(k,v){data.prefs[k]=v;save()}
+}function setPref(k,v){
+  data.prefs[k]=v;
+  save();
+}
+
+document.addEventListener('click',function(e){
+  const btn=e.target.closest('button.btn');
+
+  if(!btn || btn.disabled) return;
+
+  playButtonSound();
+});
 function setTheme(t,doSave=true){let themes={gold:['#d8b45c','#f3dc9b'],blue:['#65b8ff','#b5e0ff'],purple:['#b99aff','#e0d0ff'],green:['#67d6a2','#b5f5d5']};let c=themes[t]||themes.gold;document.documentElement.style.setProperty('--gold',c[0]);document.documentElement.style.setProperty('--gold2',c[1]);if(data){data.prefs.theme=t;if(doSave)save()}}
 function resetData(){
   alert('🔒 Reset All Data is permanently disabled.');
