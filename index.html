@@ -387,7 +387,7 @@ function startAmbientSound(){
       ambientAudio = new (window.AudioContext || window.webkitAudioContext)();
 
       const master = ambientAudio.createGain();
-      master.gain.value = 0.08;
+      master.gain.value = 0.30;
       master.connect(ambientAudio.destination);
 
       const notes = [110,164.81,220];
@@ -398,7 +398,7 @@ function startAmbientSound(){
 
         osc.type = 'sine';
         osc.frequency.value = freq;
-        gain.gain.value = [0.5,0.28,0.16][i];
+        gain.gain.value = [0.8,0.65,0.45][i];
 
         osc.connect(gain);
         gain.connect(master);
@@ -484,7 +484,7 @@ function resetData(){
   alert('🔒 Reset All Data is permanently disabled.');
   return false;
 }function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
-function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.12;;o.start();o.stop(c.currentTime+.07)}catch(e){}}
+function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=1100;g.gain.value=.5;;o.start();o.stop(c.currentTime+.07)}catch(e){}}
 function startGame(mode,fromInstructions=false){
   if(!fromInstructions){
     lastMode=mode;
