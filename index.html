@@ -746,13 +746,21 @@ function message(text) {
   document.getElementById("authMessage").textContent = text;
 }
 
+let googleLoginInProgress = false;
+
 window.googleLogin = async () => {
+  if (googleLoginInProgress) return;
+
+  googleLoginInProgress = true;
+
   try {
     await signInWithPopup(auth, provider);
   } catch (e) {
-  console.error("Google Login Error:", e);
-  message("Login Error: " + e.code + " — " + e.message);
-}
+    console.error("Google Login Error:", e);
+    message("Login Error: " + e.code + " — " + e.message);
+  } finally {
+    googleLoginInProgress = false;
+  }
 };
 
 window.emailSignup = async () => {
