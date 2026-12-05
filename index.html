@@ -822,8 +822,9 @@ onAuthStateChanged(auth, async user => {
 
     cloudReady = true;
     message("Account connected. Cloud sync is active.");
-  } catch (e) {
-    message("Account connected, but cloud sync needs setup.");
-  }
+} catch (e) {
+  console.error("Cloud Sync Error:", e);
+  message("Cloud Sync Error: " + e.code + " — " + e.message);
+}
 });
 </script></body></html>
