@@ -808,7 +808,7 @@ onAuthStateChanged(auth, async user => {
   status.textContent = "Signed in: " + user.email;
 
   try {
-    const ref = doc(db, "players", user.uid);
+    const ref = doc(db, "users", user.uid);
     const snapshot = await getDoc(ref);
 
     if (snapshot.exists() && snapshot.data().gameData) {
