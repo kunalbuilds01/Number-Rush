@@ -286,7 +286,7 @@ window.addEventListener('popstate',()=>{
   show(previous,true);
 });function acceptTerms(){data.accepted=true;save();$('termsModal').classList.add('hidden')}
 $('agree').addEventListener('change',e=>$('acceptBtn').disabled=!e.target.checked);
-function boot(){if(!data.accepted)$('termsModal').classList.remove('hidden');$('nameInput').value=data.name;selectedAvatar=data.avatar;setTheme(data.prefs.theme,false);renderAll();$('soundToggle').checked=data.prefs.sound;$('vibeToggle').checked=data.prefs.vibe;$('motionToggle').checked=data.prefs.reduced;$('themeSelect').value=data.prefs.theme}
+function boot(){if(!data.accepted)$('termsModal').classList.remove('hidden');document.querySelector('.nav').classList.remove('show-nav');$('nameInput').value=data.name;selectedAvatar=data.avatar;setTheme(data.prefs.theme,false);renderAll();$('soundToggle').checked=data.prefs.sound;$('vibeToggle').checked=data.prefs.vibe;$('motionToggle').checked=data.prefs.reduced;$('themeSelect').value=data.prefs.theme}
 function renderAll(){ $('levelPill').textContent=`LEVEL ${Math.floor(data.xp/250)+1} · ${data.xp} XP`;$('homeScore').textContent=brainScore();$('homeGames').textContent=data.games;$('homeStreak').textContent=data.streak;$('profileName').textContent=data.name;$('profileLevel').textContent=`Level ${Math.floor(data.xp/250)+1} · ${rank()}`;$('avatarView').textContent=data.avatar;$('sGames').textContent=data.games;$('sXP').textContent=data.xp;$('sAccuracy').textContent=data.totalAttempts?Math.round(data.totalCorrect/data.totalAttempts*100)+'%':'—';$('missionCount').textContent=`${data.missionCount} / 3 completed`;$('missionBar').style.width=Math.min(100,data.missionCount/3*100)+'%';$('missionText').textContent='Play 3 rounds today to complete your daily mission.';renderArcade();renderProfile();renderBests();renderHistory();renderBadges()}
 function rank(){let l=Math.floor(data.xp/250)+1;return l<3?'Beginner':l<6?'Explorer':l<10?'Strategist':'Mind Master'}
 function brainScore(){return Math.round((data.bests.number+data.bests.memory+data.bests.logic+data.bests.reflex)/4)}
@@ -330,6 +330,7 @@ function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||wind
 function startGame(mode,fromInstructions=false){
   if(!fromInstructions){
     lastMode=mode;
+    document.querySelector('.nav').classList.add('show-nav');
     $('instructionTitle').textContent=modes[mode][0];
     $('instructionText').textContent=modes[mode][1];
     show('instructions');
