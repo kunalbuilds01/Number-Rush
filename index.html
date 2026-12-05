@@ -474,7 +474,10 @@ document.addEventListener('click',function(e){
 
   if(!btn || btn.disabled) return;
 
-  sound();
+  if(data.prefs.sound){
+    sound();
+    startAmbientSound();
+  }
 },true);
 function setTheme(t,doSave=true){let themes={gold:['#d8b45c','#f3dc9b'],blue:['#65b8ff','#b5e0ff'],purple:['#b99aff','#e0d0ff'],green:['#67d6a2','#b5f5d5']};let c=themes[t]||themes.gold;document.documentElement.style.setProperty('--gold',c[0]);document.documentElement.style.setProperty('--gold2',c[1]);if(data){data.prefs.theme=t;if(doSave)save()}}
 function resetData(){
