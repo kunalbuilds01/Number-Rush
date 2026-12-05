@@ -337,7 +337,6 @@ function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||wind
 function startGame(mode,fromInstructions=false){
   if(!fromInstructions){
     lastMode=mode;
-    document.querySelector('.nav').classList.add('show-nav');
     $('instructionTitle').textContent=modes[mode][0];
     $('instructionText').textContent=modes[mode][1];
     show('instructions');
