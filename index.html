@@ -406,7 +406,7 @@ function playButtonSound(){
 }
 
 document.addEventListener('click',function(e){
-  const btn=e.target.closest('button.btn');
+const btn=e.target.closest('button');
 
   if(!btn || btn.disabled) return;
 
