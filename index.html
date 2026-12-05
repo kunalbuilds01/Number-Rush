@@ -293,7 +293,9 @@ const defaults={name:'Player',avatar:'⚡',xp:0,games:0,totalCorrect:0,totalAtte
 let data;try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};data.prefs={...defaults.prefs,...(data.prefs||{})};data.bests={...defaults.bests,...(data.bests||{})}}catch(e){data={...defaults}};
 let lastMode='number',game=null,tick=null,paused=false,selectedAvatar='⚡';
 const modes={number:['Number Rush','Tap numbers in ascending order.'],memory:['Memory Rush','Watch, remember, repeat.'],logic:['Logic Rush','Solve the puzzle.'],reflex:['Reflex Rush','Tap the highlighted target.']};
-function save(){
+window.nrGetGameData = () => data;
+  
+  function save(){
   localStorage.setItem(KEY,JSON.stringify(data));
   renderAll();
   if(window.nrCloudSave) window.nrCloudSave(data);
