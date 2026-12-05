@@ -784,7 +784,7 @@ window.nrCloudSave = gameData => {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try {
-      await setDoc(doc(db, "players", auth.currentUser.uid), {
+      await setDoc(doc(db, "users", auth.currentUser.uid), {
         gameData,
         updatedAt: Date.now()
       }, { merge: true });
