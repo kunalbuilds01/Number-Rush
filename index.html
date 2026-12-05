@@ -484,7 +484,7 @@ function resetData(){
   alert('🔒 Reset All Data is permanently disabled.');
   return false;
 }function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
-function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.035;o.start();o.stop(c.currentTime+.07)}catch(e){}}
+function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.12;;o.start();o.stop(c.currentTime+.07)}catch(e){}}
 function startGame(mode,fromInstructions=false){
   if(!fromInstructions){
     lastMode=mode;
