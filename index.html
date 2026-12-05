@@ -376,7 +376,9 @@ function renderBadges(){$('badges').innerHTML=awards.map(a=>`<div class="listite
 function unlock(id){if(!data.achievements.includes(id))data.achievements.push(id)}
 let buttonAudio;
   let ambientAudio;
+  let ambientTimer = null;
 let ambientNodes = [];
+
 
 function startAmbientSound(){
   if(!data.prefs.sound) return;
@@ -385,46 +387,63 @@ function startAmbientSound(){
   try{
     if(!ambientAudio){
       ambientAudio = new (window.AudioContext || window.webkitAudioContext)();
-
-      const master = ambientAudio.createGain();
-      master.gain.value = 0.30;
-      master.connect(ambientAudio.destination);
-
-      const notes = [110,164.81,220];
-
-      notes.forEach((freq,i)=>{
-        const osc = ambientAudio.createOscillator();
-        const gain = ambientAudio.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.value = [0.8,0.65,0.45][i];
-
-        osc.connect(gain);
-        gain.connect(master);
-
-        osc.start();
-        ambientNodes.push(osc);
-      });
     }
 
     if(ambientAudio.state === 'suspended'){
       ambientAudio.resume();
     }
+
+    if(ambientTimer) return;
+
+    const melody = [
+      523.25,659.25,783.99,659.25,
+      587.33,698.46,880,698.46,
+      523.25,659.25,783.99,1046.5,
+      880,783.99,698.46,659.25
+    ];
+
+    let noteIndex = 0;
+
+    function playNote(){
+      if(!ambientAudio || ambientAudio.state !== 'running') return;
+
+      const now = ambientAudio.currentTime;
+      const osc = ambientAudio.createOscillator();
+      const gain = ambientAudio.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(melody[noteIndex],now);
+
+      gain.gain.setValueAtTime(0.0001,now);
+      gain.gain.exponentialRampToValueAtTime(0.055,now+0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001,now+0.52);
+
+      osc.connect(gain);
+      gain.connect(ambientAudio.destination);
+
+      osc.start(now);
+      osc.stop(now+0.55);
+
+      noteIndex = (noteIndex+1)%melody.length;
+    }
+
+    playNote();
+    ambientTimer = setInterval(playNote,560);
+
   }catch(e){}
 }
 
 function stopAmbientSound(){
-  if(!ambientAudio) return;
+  if(ambientTimer){
+    clearInterval(ambientTimer);
+    ambientTimer = null;
+  }
 
-  ambientNodes.forEach(osc=>{
-    try{osc.stop();}catch(e){}
-  });
-
-  ambientNodes = [];
-  ambientAudio.close();
-  ambientAudio = null;
+  if(ambientAudio && ambientAudio.state === 'running'){
+    ambientAudio.suspend();
+  }
 }
+
 
 function playButtonSound(){
   if(!data.prefs.sound) return;
