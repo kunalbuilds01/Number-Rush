@@ -415,7 +415,7 @@ function startAmbientSound(){
       osc.frequency.setValueAtTime(melody[noteIndex],now);
 
       gain.gain.setValueAtTime(0.0001,now);
-      gain.gain.exponentialRampToValueAtTime(0.055,now+0.04);
+      gain.gain.exponentialRampToValueAtTime(0.165,now+0.04);
       gain.gain.exponentialRampToValueAtTime(0.0001,now+0.52);
 
       osc.connect(gain);
