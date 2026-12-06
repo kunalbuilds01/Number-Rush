@@ -739,20 +739,6 @@ function boot(){
 function rank(){let l=Math.floor(data.xp/250)+1;return l<3?'Beginner':l<6?'Explorer':l<10?'Strategist':'Mind Master'}
 function brainScore(){return Math.round((data.bests.number+data.bests.memory+data.bests.logic+data.bests.reflex)/4)}
 
-document.querySelector('.nav').classList.remove('show-nav');
-  $('nameInput').value=data.name;
-  selectedAvatar=data.avatar;
-  setTheme(data.prefs.theme,false);
-  renderAll();
-  $('soundToggle').checked=data.prefs.sound;
-  $('vibeToggle').checked=data.prefs.vibe;
-  $('motionToggle').checked=data.prefs.reduced;
-  $('themeSelect').value=data.prefs.theme;
-}
-  function renderAll(){ $('levelPill').textContent=`LEVEL ${Math.floor(data.xp/250)+1} · ${data.xp} XP`;$('homeScore').textContent=brainScore();$('homeGames').textContent=data.games;$('homeStreak').textContent=data.streak;$('profileName').textContent=data.name;$('profileLevel').textContent=`Level ${Math.floor(data.xp/250)+1} · ${rank()}`;$('avatarView').textContent=data.avatar;$('sGames').textContent=data.games;$('sXP').textContent=data.xp;$('sAccuracy').textContent=data.totalAttempts?Math.round(data.totalCorrect/data.totalAttempts*100)+'%':'—';$('missionCount').textContent=`${data.missionCount} / 3 completed`;$('missionBar').style.width=Math.min(100,data.missionCount/3*100)+'%';$('missionText').textContent='Play 3 rounds today to complete your daily mission.';renderArcade();renderProfile();renderBests();renderHistory();renderBadges()}
-function rank(){let l=Math.floor(data.xp/250)+1;return l<3?'Beginner':l<6?'Explorer':l<10?'Strategist':'Mind Master'}
-function brainScore(){return Math.round((data.bests.number+data.bests.memory+data.bests.logic+data.bests.reflex)/4)}
-
 function renderArcade(){
   let labels=[
     ['number','◉','Number Rush','Sequence & visual tracking'],
@@ -774,25 +760,6 @@ function renderArcade(){
       </div>
     </div>
   `).join('');
-}
-function renderProfile(){$('avatars').innerHTML=['⚡','🧠','🚀','🎯','🌟','🦊','🐼','🦁'].map(a=>`<button iclass="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar===a?'var(--gold)':'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`).join('')}
-function saveProfile(){let n=$('nameInput').value.trim().slice(0,18);data.name=n||'Player';data.avatar=selectedAvatar;save()}
-function renderBests(){$('bests').innerHTML=Object.entries(data.bests).map(([k,v])=>`<div class="listitem between"><span>${modes[k][0]}</span><b class="gold">${v}</b></div>`).join('')}
-function renderHistory(){$('history').innerHTML=data.history.length?data.history.slice(0,8).map(h=>`<div class="listitem between"><span>${modes[h.mode][0]} · ${h.date}</span><b>${h.score} pts</b></div>`).join(''):'Finish a round to see your activity here.'}
-const awards=[['first','First Steps','Complete your first round.'],['ten','Getting Started','Complete 10 rounds.'],['combo','Combo Starter','Reach a 5-answer combo.'],['memory','Memory Builder','Complete Memory Rush.'],['logic','Problem Solver','Complete Logic Rush.'],['reflex','Quick Thinker','Complete Reflex Rush.'],['all','Arcade Explorer','Play all four game modes.'],['streak','Consistent Player','Play on 3 different days.']];
-function renderBadges(){$('badges').innerHTML=awards.map(a=>`<div class="listitem between"><div><b>${data.achievements.includes(a[0])?'🏅':'🔒'} ${a[1]}</b><div class="tiny">${a[2]}</div></div><span class="tag">${data.achievements.includes(a[0])?'UNLOCKED':'LOCKED'}</span></div>`).join('')}
-function unlock(id){if(!data.achievements.includes(id))data.achievements.push(id)}
-let buttonAudio;
-  let ambientAudio;
-  let ambientTimer = null;
-let ambientNodes = [];
-
-
-function startAmbientSound(){
-  if(!data.prefs.sound) return;
-  if(!window.AudioContext && !window.webkitAudioContext) return;
-
-  try{
 }
 function renderProfile(){$('avatars').innerHTML=['⚡','🧠','🚀','🎯','🌟','🦊','🐼','🦁'].map(a=>`<button iclass="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar===a?'var(--gold)':'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`).join('')}
 function saveProfile(){let n=$('nameInput').value.trim().slice(0,18);data.name=n||'Player';data.avatar=selectedAvatar;save()}
