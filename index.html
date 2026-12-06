@@ -1555,32 +1555,6 @@ window.memoryTileTap = (index) => {
   }
 };
 
-
-    memoryTimer = setTimeout(() => {
-      memoryUpdate("memoryPhase", "GAME OVER");
-      memoryUpdate("memoryMessage", "Your score: " + memoryScore);
-    }, 500);
-
-    return;
-  }
-
-  if (memoryPlayerSequence.length === memorySequence.length) {
-    memoryLocked = true;
-    memoryScore += memorySequence.length * 10;
-    memoryRound++;
-
-    memoryUpdate("memoryScore", memoryScore);
-    memoryUpdate("memoryPhase", "CORRECT!");
-    memoryUpdate("memoryMessage", "Excellent memory!");
-    memoryUpdate("memoryProgress", "Get ready for the next round.");
-
-    document.querySelectorAll("[data-memory-tile]").forEach(tile => {
-      tile.disabled = true;
-    });
-
-    memoryTimer = setTimeout(memoryNextRound, 1000);
-  }
-};
  
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
