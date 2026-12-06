@@ -337,7 +337,10 @@ if(data.prefs.sound && id !== 'welcome'){
   renderAll();
   window.scrollTo({top:0,behavior:'smooth'});
 }
-
+function goBack(){
+  const previous = screenHistory.pop() || 'home';
+  show(previous, true);
+}
 
 function startLoading(){
   show('loading');
