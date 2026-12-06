@@ -229,8 +229,12 @@ body.welcome .nav{
 <div class="card gamecard" data-num="04"><div class="gameicon">✦</div><h3>Reflex Rush</h3><p>Spot the target and react accurately.</p><button class="btn secondary" disabled>Coming Soon</button></div></div>
 <div class="section grid"><div class="card"><h3>Daily mission</h3><p class="muted tiny" id="missionText">Play 3 rounds today.</p><div class="progress"><i id="missionBar"></i></div><span class="tiny" id="missionCount">0 / 3 completed</span></div><div class="card"><h3>Your journey</h3><p class="muted tiny">Your progress is saved on this device.</p><button class="btn secondary" onclick="show('stats')">View statistics</button></div></div>
 </section>
-<section id="arcade" class="screen"><div class="between"><div><h2>Game Arcade</h2><p class="muted tiny">Choose a mode to begin.</p></div><button class="btn ghost" onclick="show('help')">Help</button></div><div class="grid" id="arcadeCards"></div></section>
-<section id="help" class="screen"><h2>Help & How to Play</h2><p class="muted">Learn the objective, controls and scoring for every mode.</p>
+<section id="arcade" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
+  ← Back
+</button><div class="between"><div><h2>Game Arcade</h2><p class="muted tiny">Choose a mode to begin.</p></div><button class="btn ghost" onclick="show('help')">Help</button></div><div class="grid" id="arcadeCards"></div></section>
+<section id="help" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
+  ← Back
+</button><h2>Help & How to Play</h2><p class="muted">Learn the objective, controls and scoring for every mode.</p>
 <div class="card section"><h3>01 · Number Rush</h3><p>Tap the numbers in ascending order, starting from 1. The ring rotates continuously, but every number stays readable. Wrong taps cost 2 seconds in timed mode.</p><p class="tiny">Tip: Look ahead for the next number instead of chasing the ring.</p></div>
 
 <div class="card gamecard" data-num="02"><div class="gameicon">▦</div><h3>Memory Rush</h3><p>Remember the sequence and repeat it correctly.</p><button class="btn secondary" disabled>Coming Soon</button></div>
@@ -262,9 +266,40 @@ body.welcome .nav{
   </button>
 </div>
     <h2>Player Profile</h2><div class="card section"><div class="row"><div style="font-size:38px" id="avatarView">⚡</div><div><h3 id="profileName">Player</h3><div class="tiny" id="profileLevel">Level 1 · Beginner</div></div></div><div class="section"><label class="tiny">PLAYER NAME</label><input id="nameInput" class="field" maxlength="18" placeholder="Choose a display name"></div><label class="tiny">CHOOSE AVATAR</label><div class="row section" id="avatars"></div><button class="btn" onclick="saveProfile()">Save profile</button></div><p class="tiny">No email address or password is required. Your profile stays on this device.</p></section>
-<section id="stats" class="screen"><h2>Performance Statistics</h2><div class="statgrid section"><div class="stat"><b id="sGames">0</b><span>ROUNDS</span></div><div class="stat"><b id="sAccuracy">—</b><span>ACCURACY</span></div><div class="stat"><b id="sXP">0</b><span>TOTAL XP</span></div></div><div class="card section"><h3>Personal bests</h3><div id="bests"></div></div><div class="card section"><h3>Recent activity</h3><div id="history" class="tiny">Finish a round to see your activity here.</div></div></section>
-<section id="achievements" class="screen"><h2>Achievements</h2><p class="muted tiny">Earn milestones as you play.</p><div class="card section" id="badges"></div></section>
-<section id="settings" class="screen"><h2>Settings & Privacy</h2><div class="card section">
+<section id="stats" class="screen">
+<button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
+  ← Back
+</button><div class="between"><div><h2>Game Arcade</h2><p class="muted tiny">Choose a mode to begin.</p></div><button class="btn ghost" onclick="show('help')">Help</button></div><div class="grid" id="arcadeCards"></div></section>
+<section id="help" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
+  ← Back
+</button><h2>Help & How to Play</h2><p class="muted">Learn the objective, controls and scoring for every mode.</p>
+<div class="card section"><h3>01 · Number Rush</h3><p>Tap the numbers in ascending order, starting from 1. The ring rotates continuously, but every number stays readable. Wrong taps cost 2 seconds in timed mode.</p><p class="tiny">Tip: Look ahead for the next number instead of chasing the ring.</p></div>
+
+</section>
+<section id="stats" class="screen">
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
+    ← Back
+  </button>
+  <h2>Performance Statistics</h2>
+  <div class="statgrid section">
+    <div class="stat"><b id="sGames">0</b><span>ROUNDS</span></div>
+    <div class="stat"><b id="sAccuracy">—</b><span>ACCURACY</span></div>
+    <div class="stat"><b id="sXP">0</b><span>TOTAL XP</span></div>
+  </div>
+  <div class="card section"><h3>Personal bests</h3><div id="bests"></div></div>
+  <div class="card section"><h3>Recent activity</h3><div id="history" class="tiny">Finish a round to see your activity here.</div></div>
+</section>
+<section id="achievements" class="screen">
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
+    ← Back
+  </button>
+  <h2>Achievements</h2>
+<p class="muted tiny">Earn milestones as you play.</p><div class="card section" id="badges"></div></section>
+<section id="settings" class="screen">
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
+    ← Back
+  </button>
+  <h2>Settings & Privacy</h2><div class="card section">
 <div class="listitem between"><span>Sound effects</span><input type="checkbox" id="soundToggle" checked onchange="setPref('sound',this.checked)"></div>
 <div class="listitem between"><span>Vibration (where supported)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
 <div class="listitem between"><span>Reduced motion</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
