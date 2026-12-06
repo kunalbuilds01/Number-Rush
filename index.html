@@ -504,30 +504,27 @@ function stopAmbientSound(){
     ambientTimer = null;
   }
 
-  if(ambientAudio && ambientAudio.state === 'running'){
-    ambientAudio.suspend();
+  if(ambientAudio){
+    ambientAudio.close();
+    ambientAudio = null;
+  }
+
+  if(buttonAudio){
+    buttonAudio.close();
+    buttonAudio = null;
   }
 }
-  document.addEventListener('visibilitychange',function(){
+
+document.addEventListener('visibilitychange',function(){
   if(document.hidden){
     stopAmbientSound();
-
-    if(buttonAudio && buttonAudio.state === 'running'){
-      buttonAudio.suspend();
-    }
-  }else{
-    if(data.prefs.sound){
-      startAmbientSound();
-    }
+  }else if(data.prefs.sound){
+    startAmbientSound();
   }
 });
 
 window.addEventListener('pagehide',function(){
   stopAmbientSound();
-
-  if(buttonAudio && buttonAudio.state === 'running'){
-    buttonAudio.suspend();
-  }
 });
 
 
