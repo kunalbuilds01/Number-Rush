@@ -508,6 +508,27 @@ function stopAmbientSound(){
     ambientAudio.suspend();
   }
 }
+  document.addEventListener('visibilitychange',function(){
+  if(document.hidden){
+    stopAmbientSound();
+
+    if(buttonAudio && buttonAudio.state === 'running'){
+      buttonAudio.suspend();
+    }
+  }else{
+    if(data.prefs.sound){
+      startAmbientSound();
+    }
+  }
+});
+
+window.addEventListener('pagehide',function(){
+  stopAmbientSound();
+
+  if(buttonAudio && buttonAudio.state === 'running'){
+    buttonAudio.suspend();
+  }
+});
 
 
 function playButtonSound(){
@@ -562,14 +583,18 @@ document.addEventListener('click',function(e){
     sound();
     startAmbientSound();
   }
-},true);
+}
+                        ,true);
 function setTheme(t,doSave=true){let themes={gold:['#d8b45c','#f3dc9b'],blue:['#65b8ff','#b5e0ff'],purple:['#b99aff','#e0d0ff'],green:['#67d6a2','#b5f5d5']};let c=themes[t]||themes.gold;document.documentElement.style.setProperty('--gold',c[0]);document.documentElement.style.setProperty('--gold2',c[1]);if(data){data.prefs.theme=t;if(doSave)save()}}
 function resetData(){
   alert('🔒 Reset All Data is permanently disabled.');
   return false;
-}function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
-function sound(){if(!data.prefs.sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=1100;g.gain.value=.5;;o.start();o.stop(c.currentTime+.07)}catch(e){}}
-function startGame(mode,fromInstructions=false){
+}
+  function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
+function sound(){
+  playButtonSound();
+}
+  function startGame(mode,fromInstructions=false){
   if(!fromInstructions){
     lastMode=mode;
     $('instructionTitle').textContent=modes[mode][0];
@@ -578,7 +603,8 @@ function startGame(mode,fromInstructions=false){
     return;
   }
   lastMode=mode;paused=false;clearInterval(tick);game={mode,score:0,correct:0,attempts:0,combo:0,round:0,time:mode==='number'?60:mode==='reflex'?30:mode==='logic'?45:0,done:false,practice:false};$('playTitle').textContent=modes[mode][0];$('modeTag').textContent=mode.toUpperCase()+' RUSH';$('instruction').textContent=modes[mode][1];$('pauseBtn').textContent='Pause';show('play');if(mode==='number')numberRound();if(mode==='memory')memoryRound();if(mode==='logic')logicRound();if(mode==='reflex')reflexRound();if(game.time)tick=setInterval(()=>{if(!paused&&game){game.time--;updateHUD();if(game.time<=0)finish()}},1000)
-}function updateHUD(){
+}
+  function updateHUD(){
   $('timer').textContent=game.time?game.time+'s':'Practice';
   $('playStat').textContent=game.mode==='number'
     ?`${game.correct} / 40`
