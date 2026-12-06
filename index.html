@@ -996,6 +996,113 @@ window.nrCloudSave = gameData => {
   }, 1000);
 };
 
+window.loadLeaderboard = async (mode = "xp") => {
+  const status = document.getElementById("lbStatus");
+  const list = document.getElementById("lbList");
+
+  const rankFields = {
+    xp: "xp",
+    score: "score",
+    games: "games"
+  };
+
+  const field = rankFields[mode] || "xp";
+
+  if (!auth.currentUser) {
+    status.textContent = "Please sign in to view global rankings.";
+    list.innerHTML = '<p class="muted tiny">Sign in to continue.</p>';
+    return;
+  }
+
+  status.textContent = "Loading global rankings...";
+  list.innerHTML = '<p class="muted tiny">Loading...</p>';
+
+  try {
+    const result = await getDocs(
+      query(
+        collection(db, "leaderboard"),
+        orderBy(field, "desc")
+      )
+    );
+
+    const players = result.docs.map(docSnap => docSnap.data());
+
+    players.sort((a, b) => {
+      const difference = (Number(b[field]) || 0) - (Number(a[field]) || 0);
+      if (difference !== 0) return difference;
+      return String(a.name || "Player").localeCompare(String(b.name || "Player"));
+    });
+
+    const myIndex = players.findIndex(
+      player => player.uid === auth.currentUser.uid
+    );
+
+    const myPlayer = myIndex >= 0 ? players[myIndex] : null;
+
+    document.getElementById("lbMyRank").textContent =
+      myIndex >= 0 ? "#" + (myIndex + 1) : "—";
+
+    document.getElementById("lbMyXP").textContent =
+      (Number(myPlayer?.xp) || 0) + " XP";
+
+    const topThree = [
+      document.getElementById("lbFirst"),
+      document.getElementById("lbSecond"),
+      document.getElementById("lbThird")
+    ];
+
+    [0, 1, 2].forEach((position, index) => {
+      const player = players[position];
+      topThree[index].textContent = player
+        ? (player.avatar || "⚡") + " " + (player.name || "Player")
+        : "—";
+    });
+
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+
+    const top100 = players.slice(0, 100);
+
+    if (!top100.length) {
+      list.innerHTML = '<p class="muted tiny">No players yet. Be the first!</p>';
+    } else {
+      list.innerHTML = top100.map((player, index) => `
+        <div class="between" style="padding:12px 8px;border-bottom:1px solid #292929;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <b class="gold">#${index + 1}</b>
+            <span>${escapeHTML(player.avatar || "⚡")}</span>
+            <b style="overflow-wrap:anywhere">${escapeHTML(player.name || "Player")}</b>
+          </div>
+          <b>${Number(player[field]) || 0}${mode === "xp" ? " XP" : ""}</b>
+        </div>
+      `).join("");
+    }
+
+    status.textContent =
+      "Showing " + top100.length + " of " + players.length +
+      " registered players · Rankings not server-verified";
+
+    document.getElementById("lbTabXP").className =
+      mode === "xp" ? "btn" : "btn secondary";
+
+    document.getElementById("lbTabScore").className =
+      mode === "score" ? "btn" : "btn secondary";
+
+    document.getElementById("lbTabGames").className =
+      mode === "games" ? "btn" : "btn secondary";
+
+  } catch (error) {
+    console.error("Leaderboard Error:", error);
+    status.textContent = "Could not load rankings: " + error.message;
+    list.innerHTML = '<p class="muted tiny">Please try again.</p>';
+  }
+};
+  
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
 
