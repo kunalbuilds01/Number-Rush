@@ -1407,6 +1407,8 @@ window.startMemoryGame = () => {
   const tileCount = memorySettings[memoryDifficulty] || 5;
   const container = document.getElementById("memoryTiles");
 
+  if (!container) return;
+
   container.innerHTML = "";
 
   for (let i = 0; i < tileCount; i++) {
@@ -1427,16 +1429,23 @@ window.startMemoryGame = () => {
   memoryUpdate("memoryTime", memoryMode === "timed" ? "60s" : "—");
   memoryUpdate("memoryLives", memoryMode === "endless" ? "❤️❤️❤️" : "—");
   memoryUpdate("memoryLobbyBest", data.bests?.memory || 0);
+
   show("memoryPlay");
 
-  if (memoryTimeLeft <= 0) {
-  memoryEndRun("Time is over!");
-}
+  if (memoryMode === "timed") {
+    memoryClock = setInterval(() => {
+      memoryTimeLeft--;
+      memoryUpdate("memoryTime", memoryTimeLeft + "s");
+
+      if (memoryTimeLeft <= 0) {
+        memoryEndRun("Time is over!");
+      }
     }, 1000);
   }
 
   memoryNextRound();
 };
+
 
 
 function memoryNextRound() {
