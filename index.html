@@ -229,6 +229,69 @@ body.welcome .nav{
 <div class="card gamecard" data-num="04"><div class="gameicon">✦</div><h3>Reflex Rush</h3><p>Spot the target and react accurately.</p><button class="btn secondary" disabled>Coming Soon</button></div></div>
 <div class="section grid"><div class="card"><h3>Daily mission</h3><p class="muted tiny" id="missionText">Play 3 rounds today.</p><div class="progress"><i id="missionBar"></i></div><span class="tiny" id="missionCount">0 / 3 completed</span></div><div class="card"><h3>Your journey</h3><p class="muted tiny">Your progress is saved on this device.</p><button class="btn secondary" onclick="show('stats')">View statistics</button></div></div>
 </section>
+  
+<section id="leaderboard" class="screen">
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back</button>
+
+  <div style="text-align:center;padding:15px 0 22px">
+    <div class="tag gold">NUMBER RUSH · GLOBAL ARENA</div>
+    <h1 style="font-size:32px;margin:12px 0">ELITE <span class="gold">LEADERBOARD</span></h1>
+    <p class="muted tiny">The world's top players. One ultimate ranking.</p>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px">
+    <div class="card" style="text-align:center;padding:12px 5px">
+      <div style="font-size:25px">🥈</div>
+      <b id="lbSecond">—</b>
+      <div class="tiny muted">#2</div>
+    </div>
+    <div class="card" style="text-align:center;padding:15px 5px;border:1px solid #c49a43">
+      <div style="font-size:32px">👑</div>
+      <b id="lbFirst">—</b>
+      <div class="tiny gold">#1 CHAMPION</div>
+    </div>
+    <div class="card" style="text-align:center;padding:12px 5px">
+      <div style="font-size:25px">🥉</div>
+      <b id="lbThird">—</b>
+      <div class="tiny muted">#3</div>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h3>YOUR GLOBAL POSITION</h3>
+    <div class="between">
+      <div>
+        <div class="gold" style="font-size:30px;font-weight:900" id="lbMyRank">—</div>
+        <div class="tiny muted">Your current rank</div>
+      </div>
+      <div style="text-align:right">
+        <b id="lbMyXP">0 XP</b>
+        <div class="tiny muted">Your total XP</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+      <button class="btn" id="lbTabXP" onclick="loadLeaderboard('xp')">XP</button>
+      <button class="btn secondary" id="lbTabScore" onclick="loadLeaderboard('score')">HIGH SCORE</button>
+      <button class="btn secondary" id="lbTabGames" onclick="loadLeaderboard('games')">GAMES</button>
+    </div>
+  </div>
+
+  <div class="between section">
+    <h3>GLOBAL TOP 100</h3>
+    <button class="btn secondary" style="width:auto" onclick="loadLeaderboard()">↻ Refresh</button>
+  </div>
+
+  <p class="tiny muted" id="lbStatus">Sign in to load global rankings.</p>
+  <div class="card" id="lbList">
+    <p class="muted tiny">Leaderboard will appear here.</p>
+  </div>
+
+  <p class="tiny muted section">Rankings are based on account-submitted game data and are not yet server-verified.</p>
+</section>
+  
 <section id="arcade" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
   ← Back
 </button><div class="between"><div><h2>Game Arcade</h2><p class="muted tiny">Choose a mode to begin.</p></div><button class="btn ghost" onclick="show('help')">Help</button></div><div class="grid" id="arcadeCards"></div></section>
