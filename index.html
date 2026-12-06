@@ -375,7 +375,7 @@ let screenHistory=[];
 
 
 function show(id,fromPop=false){
-  if(!$(id))return;
+  if(!document.getElementById(id))return;
 
   if(!fromPop && currentScreen!==id){
     screenHistory.push(currentScreen);
