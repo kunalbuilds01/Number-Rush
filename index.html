@@ -435,6 +435,56 @@ body.welcome .nav{
   </button>
 
 </section>
+
+<section id="memoryPlay" class="screen">
+
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">
+    ← Back to Lobby
+  </button>
+
+  <div style="text-align:center;padding:12px 0 20px">
+    <div class="tag gold">BRAIN TRAINING ARCADE</div>
+    <h1 style="font-size:30px;margin:12px 0">
+      MEMORY <span class="gold">RUSH</span>
+    </h1>
+    <p class="tiny muted">Watch. Remember. Repeat.</p>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+    <div class="card" style="text-align:center">
+      <div class="tiny muted">ROUND</div>
+      <h2 id="memoryRound">1</h2>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="tiny muted">SCORE</div>
+      <h2 id="memoryScore">0</h2>
+    </div>
+  </div>
+
+  <div class="card section" style="text-align:center">
+    <div class="tag gold" id="memoryPhase">GET READY</div>
+    <h2 id="memoryMessage" style="margin:14px 0">
+      Watch the sequence carefully!
+    </h2>
+    <p class="tiny muted" id="memoryProgress">Memorize the glowing tiles.</p>
+  </div>
+
+  <div id="memoryTiles" class="grid section"
+    style="grid-template-columns:repeat(3,1fr);gap:10px">
+  </div>
+
+  <div class="card section" style="text-align:center">
+    <p class="tiny muted">MODE</p>
+    <b id="memoryCurrentMode">CLASSIC</b>
+    <p class="tiny muted" style="margin-top:8px">DIFFICULTY</p>
+    <b id="memoryCurrentDifficulty">EASY</b>
+  </div>
+
+  <button class="btn secondary" onclick="startMemoryGame()" style="width:100%">
+    RESTART GAME
+  </button>
+
+</section>
   
 <section id="profile" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
   ← Back
