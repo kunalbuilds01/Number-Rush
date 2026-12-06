@@ -1490,6 +1490,15 @@ function memoryEndRun(message) {
     tile.disabled = true;
   });
 
+if (!data.bests) data.bests = {};
+
+if (memoryScore > (Number(data.bests.memory) || 0)) {
+  data.bests.memory = memoryScore;
+  save();
+}
+
+memoryUpdate("memoryLobbyBest", data.bests.memory || 0);
+  
   memoryUpdate("memoryPhase", "GAME OVER");
   memoryUpdate("memoryMessage", message);
   memoryUpdate("memoryProgress", "Final score: " + memoryScore);
