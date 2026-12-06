@@ -1417,7 +1417,7 @@ window.startMemoryGame = () => {
   memoryUpdate("memoryCurrentDifficulty", memoryDifficulty.toUpperCase());
   memoryUpdate("memoryTime", memoryMode === "timed" ? "60s" : "—");
   memoryUpdate("memoryLives", memoryMode === "endless" ? "❤️❤️❤️" : "—");
-
+  memoryUpdate("memoryLobbyBest", data.bests?.memory || 0);
   show("memoryPlay");
 
   if (memoryMode === "timed") {
