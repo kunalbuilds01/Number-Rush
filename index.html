@@ -191,6 +191,30 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
 body.welcome .nav{
   display:none;
 }
+  
+/* MEMORY RUSH TILE EFFECTS */
+#memoryTiles button {
+  min-height: 85px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #191919, #101010);
+  border: 1px solid #494949 !important;
+  color: #f5c76a;
+  font-size: 24px;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+#memoryTiles button.memory-active {
+  background: linear-gradient(145deg, #f5c76a, #a87522) !important;
+  border: 2px solid #ffe3a0 !important;
+  box-shadow: 0 0 12px #c49a43, 0 0 28px #c49a4380;
+  transform: scale(0.96);
+}
+
+#memoryTiles button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+  
 </style></head>
 <body><div class="app">
 <header class="top">
