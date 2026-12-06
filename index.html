@@ -624,6 +624,57 @@ body.welcome .nav{
   </button>
 
 </section>
+ 
+<section id="reflexPlay" class="screen">
+
+  <button class="btn secondary" onclick="quitReflexGame()" style="width:auto;margin-bottom:18px">
+    ← QUIT GAME
+  </button>
+
+  <div style="text-align:center;padding:12px 0 20px">
+    <div class="tag gold">BRAIN TRAINING ARCADE</div>
+    <h1 style="font-size:30px;margin:12px 0">
+      REFLEX <span class="gold">RUSH</span>
+    </h1>
+    <p class="tiny muted">Watch. React. Smash.</p>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
+    <div class="card" style="text-align:center">
+      <div class="tiny muted">TIME</div>
+      <h2 id="reflexTime">30</h2>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="tiny muted">SCORE</div>
+      <h2 id="reflexScore">0</h2>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="tiny muted">COMBO</div>
+      <h2 id="reflexCombo">0</h2>
+    </div>
+  </div>
+
+  <div class="card section" style="text-align:center">
+    <div class="tag gold" id="reflexStatus">GET READY!</div>
+    <h2 style="margin:12px 0">Hit the Angry Mole!</h2>
+    <p class="tiny muted" id="reflexMessage">
+      Tap the correct mole. Avoid the Happy Mole!
+    </p>
+  </div>
+
+  <div id="reflexBoard" class="grid section"
+    style="grid-template-columns:repeat(3,1fr);gap:10px">
+  </div>
+
+  <div class="card section" style="text-align:center">
+    <p class="tiny muted">DIFFICULTY</p>
+    <b id="reflexCurrentDifficulty">EASY</b>
+    <p class="tiny muted" style="margin-top:8px">
+      🔨 Angry = Points · 😊 Happy = Avoid · 🌟 Golden = Bonus
+    </p>
+  </div>
+
+</section>
   
 <section id="profile" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
   ← Back
