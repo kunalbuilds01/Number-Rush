@@ -1360,7 +1360,9 @@ let memoryScore = 0;
 let memoryLives = 3;
 let memoryLocked = true;
 let memoryTimer = null;
-
+let memoryClock = null;
+let memoryTimeLeft = 60;
+  
 const memorySettings = {
   easy: 5,
   medium: 7,
@@ -1380,8 +1382,10 @@ function memoryShowTile(index, duration = 450) {
   setTimeout(() => tile.classList.remove("memory-active"), duration);
 }
 
+
 window.startMemoryGame = () => {
   clearTimeout(memoryTimer);
+  clearInterval(memoryClock);
 
   memorySequence = [];
   memoryPlayerSequence = [];
@@ -1389,6 +1393,7 @@ window.startMemoryGame = () => {
   memoryScore = 0;
   memoryLives = 3;
   memoryLocked = true;
+  memoryTimeLeft = 60;
 
   const tileCount = memorySettings[memoryDifficulty] || 5;
   const container = document.getElementById("memoryTiles");
@@ -1410,10 +1415,31 @@ window.startMemoryGame = () => {
   memoryUpdate("memoryScore", memoryScore);
   memoryUpdate("memoryCurrentMode", memoryMode.toUpperCase());
   memoryUpdate("memoryCurrentDifficulty", memoryDifficulty.toUpperCase());
+  memoryUpdate("memoryTime", memoryMode === "timed" ? "60s" : "—");
+  memoryUpdate("memoryLives", memoryMode === "endless" ? "❤️❤️❤️" : "—");
 
   show("memoryPlay");
+
+  if (memoryMode === "timed") {
+    memoryClock = setInterval(() => {
+      memoryTimeLeft--;
+      memoryUpdate("memoryTime", memoryTimeLeft + "s");
+
+      if (memoryTimeLeft <= 0) {
+        clearInterval(memoryClock);
+        clearTimeout(memoryTimer);
+        memoryLocked = true;
+        document.querySelectorAll("[data-memory-tile]").forEach(tile => tile.disabled = true);
+        memoryUpdate("memoryPhase", "TIME UP");
+        memoryUpdate("memoryMessage", "Time is over!");
+        memoryUpdate("memoryProgress", "Your score: " + memoryScore);
+      }
+    }, 1000);
+  }
+
   memoryNextRound();
 };
+
 
 function memoryNextRound() {
   memoryLocked = true;
