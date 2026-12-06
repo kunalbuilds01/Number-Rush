@@ -1556,9 +1556,27 @@ function reflexRenderBoard() {
     cell.style.cssText =
       "min-height:82px;font-size:34px;border:1px solid #383838;cursor:pointer;background:#171717";
 
-    cell.textContent = mole === "angry" ? "😠" :
-                       mole === "happy" ? "😊" :
-                       mole === "golden" ? "🌟" : "🕳️";
+    if (mole) {
+  const img = document.createElement("img");
+
+  const moleImages = {
+    angry: "images/angry_mole.png",
+    happy: "images/happy_mole.png",
+    golden: "images/golden_mole.png",
+    curious: "images/curious_mole.png",
+    sleepy: "images/sleepy_mole.png"
+  };
+
+  img.src = moleImages[mole];
+  img.alt = mole + " mole";
+  img.style.width = "100%";
+  img.style.height = "75px";
+  img.style.objectFit = "contain";
+
+  cell.appendChild(img);
+} else {
+  cell.textContent = "🕳️";
+}
 
     cell.onclick = () => reflexTap(i);
     board.appendChild(cell);
