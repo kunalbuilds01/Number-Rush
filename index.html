@@ -1525,7 +1525,15 @@ window.selectReflexDifficulty = (level) => {
     status.className = selected ? "tiny gold" : "tiny muted";
   });
 };
-  
+let reflexScore = 0;
+let reflexTimeLeft = 30;
+let reflexCombo = 0;
+let reflexAttempts = 0;
+let reflexHits = 0;
+let reflexClock = null;
+let reflexSpawnTimer = null;
+let reflexActive = false;
+let reflexMoles = [];  
 let memoryDifficulty = "easy";
 let memoryMode = "classic";
 
