@@ -947,4 +947,47 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
+window.submitFeedback = async function () {
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("Please sign in before submitting feedback.");
+    return;
+  }
+
+  const name = document.getElementById("feedbackName").value.trim();
+  const msg = document.getElementById("feedbackMessage").value.trim();
+
+  const types = Array.from(
+    document.querySelectorAll('input[name="feedbackType"]:checked')
+  ).map(item => item.value);
+
+  if (!name || !msg || types.length === 0) {
+    alert("Please enter your name, select a feedback type and write your message.");
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "feedback"), {
+      uid: user.uid,
+      name: name,
+      types: types,
+      message: msg,
+      createdAt: serverTimestamp()
+    });
+
+    alert("Feedback submitted successfully. Thank you!");
+
+    document.getElementById("feedbackName").value = "";
+    document.getElementById("feedbackMessage").value = "";
+
+    document.querySelectorAll('input[name="feedbackType"]:checked')
+      .forEach(item => item.checked = false);
+
+  } catch (error) {
+    console.error("Feedback Error:", error);
+    alert("Feedback could not be submitted: " + error.message);
+  }
+};
+  
 </script></body></html>
