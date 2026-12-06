@@ -599,7 +599,7 @@ body.welcome .nav{
     </div>
 
     <button class="btn" onclick="startGame(lastMode,true)">START GAME →</button>
-    <button class="btn secondary" onclick="show('arcade')">Back to Arcade</button>
+    <button class="btn secondary" onclick="show('arcade')">Back to Home</button>
   </div>
 </section><section id="play" class="screen"><div class="playhead"><div><div class="tag" id="modeTag">GAME MODE</div><h2 id="playTitle">Number Rush</h2></div><div class="pill" id="playStat">0 / 10</div></div><div class="between tiny"><span id="instruction">Tap the next number.</span><span id="timer">60s</span></div><div class="progress"><i id="playProgress"></i></div><div class="playarea" id="playArea"></div><div class="row section between"><button class="btn secondary" onclick="togglePause()" id="pauseBtn">Pause</button><button class="btn ghost" onclick="quitGame()">Quit round</button></div></section>
 <section id="result" class="screen"><div class="hero"><div class="tag">ROUND COMPLETE</div><h1 id="resultTitle">Well played.</h1><p id="resultDesc">Your result is ready.</p><div class="statgrid"><div class="stat"><b id="rScore">0</b><span>SCORE</span></div><div class="stat"><b id="rAccuracy">0%</b><span>ACCURACY</span></div><div class="stat"><b id="rXP">0</b><span>XP EARNED</span></div></div></div><div class="row"><button class="btn" id="againBtn" onclick="startGame(lastMode)">Play Again</button><button class="btn secondary" onclick="show('arcade')">Arcade</button><button class="btn ghost" onclick="show('home')">Home</button></div></section>
