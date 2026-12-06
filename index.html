@@ -823,6 +823,7 @@ function boot(){
   selectedAvatar=data.avatar;
   setTheme(data.prefs.theme,false);
   renderAll();
+  $('reflexLobbyBest').textContent = data.bests?.reflex || 0;
   $('soundToggle').checked=data.prefs.sound;
   $('vibeToggle').checked=data.prefs.vibe;
   $('motionToggle').checked=data.prefs.reduced;
