@@ -328,10 +328,6 @@ body.welcome .nav{
 
   <p class="tiny muted section">Rankings are based on account-submitted game data and are not yet server-verified.</p>
 </section>
-  
-<section id="arcade" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
-  ← Back
-</button><div class="between"><div><h2>Game Arcade</h2><p class="muted tiny">Choose a mode to begin.</p></div><button class="btn ghost" onclick="show('help')">Help</button></div><div class="grid" id="arcadeCards"></div></section>
 <section id="help" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
   ← Back
 </button><h2>Help & How to Play</h2><p class="muted">Learn the objective, controls and scoring for every mode.</p>
@@ -735,8 +731,26 @@ function boot(){
   $('motionToggle').checked=data.prefs.reduced;
   $('themeSelect').value=data.prefs.theme;
 }
-  function renderAll(){ $('levelPill').textContent=`LEVEL ${Math.floor(data.xp/250)+1} · ${data.xp} XP`;$('homeScore').textContent=brainScore();$('homeGames').textContent=data.games;$('homeStreak').textContent=data.streak;$('profileName').textContent=data.name;$('profileLevel').textContent=`Level ${Math.floor(data.xp/250)+1} · ${rank()}`;$('avatarView').textContent=data.avatar;$('sGames').textContent=data.games;$('sXP').textContent=data.xp;$('sAccuracy').textContent=data.totalAttempts?Math.round(data.totalCorrect/data.totalAttempts*100)+'%':'—';$('missionCount').textContent=`${data.missionCount} / 3 completed`;$('missionBar').style.width=Math.min(100,data.missionCount/3*100)+'%';$('missionText').textContent='Play 3 rounds today to complete your daily mission.';renderArcade();renderProfile();renderBests();renderHistory();renderBadges()}
-function rank(){let l=Math.floor(data.xp/250)+1;return l<3?'Beginner':l<6?'Explorer':l<10?'Strategist':'Mind Master'}
+  function renderAll(){
+  $('levelPill').textContent=`LEVEL ${Math.floor(data.xp/250)+1} · ${data.xp} XP`;
+  $('homeScore').textContent=brainScore();
+  $('homeGames').textContent=data.games;
+  $('homeStreak').textContent=data.streak;
+  $('profileName').textContent=data.name;
+  $('profileLevel').textContent=`Level ${Math.floor(data.xp/250)+1} · ${rank()}`;
+  $('avatarView').textContent=data.avatar;
+  $('sGames').textContent=data.games;
+  $('sXP').textContent=data.xp;
+  $('sAccuracy').textContent=data.totalAttempts?Math.round(data.totalCorrect/data.totalAttempts*100)+'%':'—';
+  $('missionCount').textContent=`${data.missionCount} / 3 completed`;
+  $('missionBar').style.width=Math.min(100,data.missionCount/3*100)+'%';
+  $('missionText').textContent='Play 3 rounds today to complete your daily mission.';
+
+  renderProfile();
+  renderBests();
+  renderHistory();
+  renderBadges();
+  }function rank(){let l=Math.floor(data.xp/250)+1;return l<3?'Beginner':l<6?'Explorer':l<10?'Strategist':'Mind Master'}
 function brainScore(){return Math.round((data.bests.number+data.bests.memory+data.bests.logic+data.bests.reflex)/4)}
 
 function renderArcade(){
