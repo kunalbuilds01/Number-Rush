@@ -1504,7 +1504,7 @@ if (!memoryRunSaved) {
   memoryRunSaved = true;
 
   data.games = (Number(data.games) || 0) + 1;
-  data.xp = (Number(data.xp) || 0) + Math.floor(memoryScore / 10);
+  data.xp = (Number(data.xp) || 0) + memoryScore;
 
   if (memoryScore > (Number(data.bests.memory) || 0)) {
     data.bests.memory = memoryScore;
