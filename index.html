@@ -1023,8 +1023,18 @@ function logicTap(n){if(!game||paused)return;game.attempts++;if(n===game.answer)
 function reflexRound(){game.target=Math.floor(Math.random()*4);let shapes=['●','◆','▲','■'];let correct=shapes[game.target];$('playArea').innerHTML=`<div><div class="target">${correct}</div><p class="tiny">Tap the matching symbol below</p><div class="choices">${shapes.map((s,i)=>`<button class="choice" onclick="reflexTap(${i})">${s}</button>`).join('')}</div></div>`;updateHUD()}
 function reflexTap(n){if(!game||paused)return;game.attempts++;if(n===game.target){game.correct++;game.combo++;game.score+=Math.max(5,20-Math.floor((game.timeStart||0)/1000));sound();buzz()}else{game.combo=0;game.time=Math.max(0,game.time-2)}if(game.correct>=15){finish();return}reflexRound()}
 function togglePause(){if(!game)return;paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause';if(paused)$('playArea').insertAdjacentHTML('beforeend','<div class="tiny" id="pausedNote">PAUSED — press Resume to continue</div>');else{$('pausedNote')?.remove()}}
-function quitGame(){if(confirm('Leave this round? Your current score will not be saved.')){clearInterval(tick);game=null;show('home')}}
+function quitGame(){
+  const leave = confirm('Leave this round? Your current score will not be saved.');
 
+  if(!leave) return;
+
+  paused = true;
+  clearInterval(tick);
+  tick = null;
+  game = null;
+
+  show('home');
+}
 function finish(){
   if(!game)return;
   clearInterval(tick);
