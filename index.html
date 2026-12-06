@@ -1444,7 +1444,36 @@ window.loadLeaderboard = async (mode = "xp") => {
     list.innerHTML = '<p class="muted tiny">Please try again.</p>';
   }
 };
- 
+
+let reflexDifficulty = "easy";
+
+window.selectReflexDifficulty = (level) => {
+  const options = ["easy", "medium", "hard"];
+  if (!options.includes(level)) return;
+
+  reflexDifficulty = level;
+
+  options.forEach(option => {
+    const name = option.charAt(0).toUpperCase() + option.slice(1);
+    const card = document.getElementById("reflex" + name);
+    const status = document.getElementById("reflex" + name + "Status");
+
+    const selected = option === level;
+
+    card.style.border = selected
+      ? "2px solid #c49a43"
+      : "1px solid #383838";
+
+    card.style.background = selected ? "#241b0c" : "";
+
+    status.textContent = selected
+      ? "✓ SELECTED"
+      : "TAP TO SELECT";
+
+    status.className = selected ? "tiny gold" : "tiny muted";
+  });
+};
+  
 let memoryDifficulty = "easy";
 let memoryMode = "classic";
 
