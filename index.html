@@ -1534,6 +1534,235 @@ let reflexClock = null;
 let reflexSpawnTimer = null;
 let reflexActive = false;
 let reflexMoles = [];  
+  
+function reflexUpdateHUD() {
+  document.getElementById("reflexTime").textContent = reflexTimeLeft + "s";
+  document.getElementById("reflexScore").textContent = reflexScore;
+  document.getElementById("reflexCombo").textContent = reflexCombo;
+}
+
+function reflexRenderBoard() {
+  const board = document.getElementById("reflexBoard");
+  if (!board) return;
+
+  board.innerHTML = "";
+
+  for (let i = 0; i < 9; i++) {
+    const mole = reflexMoles[i] || "";
+    const cell = document.createElement("button");
+
+    cell.type = "button";
+    cell.className = "card";
+    cell.style.cssText =
+      "min-height:82px;font-size:34px;border:1px solid #383838;cursor:pointer;background:#171717";
+
+    cell.textContent = mole === "angry" ? "😠" :
+                       mole === "happy" ? "😊" :
+                       mole === "golden" ? "🌟" : "🕳️";
+
+    cell.onclick = () => reflexTap(i);
+    board.appendChild(cell);
+  }
+}
+
+function reflexSpawnMole() {
+  if (!reflexActive) return;
+
+  reflexMoles = Array(9).fill("");
+  const position = Math.floor(Math.random() * 9);
+
+  const pool = reflexDifficulty === "easy"
+    ? ["angry"]
+    : reflexDifficulty === "medium"
+      ? ["angry", "happy"]
+      : ["angry", "happy", "golden"];
+
+  const type = pool[Math.floor(Math.random() * pool.length)];
+  reflexMoles[position] = type;
+
+  reflexRenderBoard();
+}
+  
+function reflexTap(index) {
+  if (!reflexActive) return;
+
+  const type = reflexMoles[index];
+  reflexAttempts++;
+
+  if (!type) {
+    reflexCombo = 0;
+    document.getElementById("reflexMessage").textContent =
+      "No mole there! Stay focused.";
+  } 
+  else if (type === "angry") {
+    reflexHits++;
+    reflexCombo++;
+    reflexScore += 10 + Math.min(reflexCombo, 10);
+    sound();
+    buzz();
+    document.getElementById("reflexMessage").textContent =
+      "Great hit! Keep going!";
+  } 
+  else if (type === "golden") {
+    reflexHits++;
+    reflexCombo++;
+    reflexScore += 30;
+    sound();
+    buzz();
+    document.getElementById("reflexMessage").textContent =
+      "GOLDEN BONUS! +30";
+  } 
+  else {
+    reflexCombo = 0;
+    reflexScore = Math.max(0, reflexScore - 5);
+    document.getElementById("reflexMessage").textContent =
+      "Wrong mole! -5 points";
+  }
+
+  reflexMoles[index] = "";
+  reflexUpdateHUD();
+  reflexRenderBoard();
+}
+ 
+window.startReflexGame = function() {
+  clearInterval(reflexClock);
+  clearInterval(reflexSpawnTimer);
+
+  reflexScore = 0;
+  reflexTimeLeft = 30;
+  reflexCombo = 0;
+  reflexAttempts = 0;
+  reflexHits = 0;
+  reflexMoles = Array(9).fill("");
+  reflexActive = true;
+
+  document.getElementById("reflexCurrentDifficulty").textContent =
+    reflexDifficulty.toUpperCase();
+
+  document.getElementById("reflexStatus").textContent = "GO!";
+  document.getElementById("reflexMessage").textContent =
+    "Hit Angry Mole. Avoid Happy Mole!";
+
+  reflexUpdateHUD();
+  reflexRenderBoard();
+
+  show("reflexPlay");
+  reflexSpawnMole();
+
+  const speed = reflexDifficulty === "easy" ? 1100 :
+                reflexDifficulty === "medium" ? 800 : 550;
+
+  reflexSpawnTimer = setInterval(reflexSpawnMole, speed);
+
+  reflexClock = setInterval(() => {
+    if (!reflexActive) return;
+
+    reflexTimeLeft--;
+    reflexUpdateHUD();
+
+    if (reflexTimeLeft <= 0) {
+      finishReflexGame();
+    }
+  }, 1000);
+};
+
+window.quitReflexGame = function() {
+  if (!reflexActive) {
+    show("reflexLobby");
+    return;
+  }
+
+  if (!confirm("Quit this round? Your score will not be saved.")) return;
+
+  reflexActive = false;
+  clearInterval(reflexClock);
+  clearInterval(reflexSpawnTimer);
+  reflexClock = null;
+  reflexSpawnTimer = null;
+  show("reflexLobby");
+};
+  
+function finishReflexGame() {
+  if (!reflexActive) return;
+
+  reflexActive = false;
+  clearInterval(reflexClock);
+  clearInterval(reflexSpawnTimer);
+
+  reflexClock = null;
+  reflexSpawnTimer = null;
+  reflexMoles = Array(9).fill("");
+
+  const accuracy = reflexAttempts
+    ? Math.round(reflexHits / reflexAttempts * 100)
+    : 0;
+
+  const score = reflexScore;
+  const xp = score;
+
+  data.games++;
+  data.totalCorrect += reflexHits;
+  data.totalAttempts += reflexAttempts;
+  data.xp += xp;
+
+  data.bests.reflex = Math.max(
+    data.bests.reflex || 0,
+    score
+  );
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (data.lastDay !== today) {
+    data.streak = data.lastDay
+      ? (new Date(today) - new Date(data.lastDay) === 86400000
+        ? data.streak + 1 : 1)
+      : 1;
+    data.lastDay = today;
+  }
+
+  if (data.missionDay !== today) {
+    data.missionDay = today;
+    data.missionCount = 0;
+  }
+
+  data.missionCount = Math.min(3, data.missionCount + 1);
+  data.history.unshift({
+    mode: "reflex",
+    score: score,
+    date: today
+  });
+  data.history = data.history.slice(0, 20);
+
+  unlock("first");
+  if (data.games >= 10) unlock("ten");
+  if (reflexCombo >= 5) unlock("combo");
+  unlock("reflex");
+
+  if (data.streak >= 3) unlock("streak");
+
+  if (["number", "memory", "logic", "reflex"].every(m =>
+    data.history.some(h => h.mode === m)
+  )) unlock("all");
+
+  save();
+  renderAll();
+
+  document.getElementById("reflexLobbyBest").textContent =
+    data.bests.reflex;
+
+  document.getElementById("resultTitle").textContent =
+    score > 0 ? "Well played!" : "Keep practising.";
+
+  document.getElementById("resultDesc").textContent =
+    `Reflex Rush · ${reflexHits} hits · ${accuracy}% accuracy`;
+
+  document.getElementById("rScore").textContent = score;
+  document.getElementById("rAccuracy").textContent = accuracy + "%";
+  document.getElementById("rXP").textContent = xp;
+
+  show("result");
+}
+  
 let memoryDifficulty = "easy";
 let memoryMode = "classic";
 
