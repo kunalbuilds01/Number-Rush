@@ -1668,8 +1668,8 @@ window.startReflexGame = function() {
   show("reflexPlay");
   reflexSpawnMole();
 
-  const speed = reflexDifficulty === "easy" ? 1100 :
-                reflexDifficulty === "medium" ? 800 : 550;
+  const speed = reflexDifficulty === "easy" ? 900 :
+                reflexDifficulty === "medium" ? 800 : 700;
 
   reflexSpawnTimer = setInterval(reflexSpawnMole, speed);
 
