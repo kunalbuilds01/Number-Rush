@@ -812,18 +812,27 @@ window.nrCloudSave = gameData => {
   }, 1000);
 };
 
+
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
 
   const status = document.getElementById("authStatus");
+  const loginOptions = document.getElementById("loginOptions");
+  const signOutBtn = document.getElementById("signOutBtn");
 
   if (!user) {
     status.textContent = "Not signed in · Progress saved locally";
     message("Sign in to sync your progress.");
+
+    loginOptions.style.display = "block";
+    signOutBtn.style.display = "none";
     return;
   }
 
   status.textContent = "Signed in: " + user.email;
+
+  loginOptions.style.display = "none";
+  signOutBtn.style.display = "inline-block";
 
   try {
     const ref = doc(db, "users", user.uid);
@@ -840,9 +849,11 @@ onAuthStateChanged(auth, async user => {
 
     cloudReady = true;
     message("Account connected. Cloud sync is active.");
-} catch (e) {
-  console.error("Cloud Sync Error:", e);
-  message("Cloud Sync Error: " + e.code + " — " + e.message);
-}
+
+  } catch (e) {
+    console.error("Cloud Sync Error:", e);
+    message("Cloud Sync Error: " + e.code + " — " + e.message);
+  }
 });
+
 </script></body></html>
