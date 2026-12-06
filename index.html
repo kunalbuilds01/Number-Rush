@@ -462,6 +462,100 @@ body.welcome .nav{
 
 </section>
 
+<section id="reflexLobby" class="screen">
+
+  <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">
+    ← Back to Home
+  </button>
+
+  <div style="text-align:center;padding:18px 0 24px">
+    <div class="tag gold">BRAIN TRAINING ARCADE</div>
+    <h1 style="font-size:34px;margin:12px 0">
+      REFLEX <span class="gold">RUSH</span>
+    </h1>
+    <p class="muted tiny">Stay sharp. Strike fast. Score big.</p>
+    <div style="font-size:48px;margin:15px">🔨</div>
+    <h2>Test Your Reflexes</h2>
+    <p class="muted tiny">Hit the right moles, avoid mistakes and beat your high score.</p>
+  </div>
+
+  <div class="section">
+    <div class="between">
+      <h3>CHOOSE DIFFICULTY</h3>
+      <span class="tag gold">3 LEVELS</span>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr;gap:10px">
+
+      <div class="card" id="reflexEasy" onclick="selectReflexDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
+        <div class="between">
+          <h3>🌱 EASY</h3>
+          <span class="tag gold">BEGINNER</span>
+        </div>
+        <p class="tiny muted">Slow moles. Angry Mole only.</p>
+        <div class="tiny gold" id="reflexEasyStatus">✓ SELECTED</div>
+      </div>
+
+      <div class="card" id="reflexMedium" onclick="selectReflexDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
+        <div class="between">
+          <h3>⚡ MEDIUM</h3>
+          <span class="tag">NORMAL</span>
+        </div>
+        <p class="tiny muted">Faster moles. Angry and Happy Mole.</p>
+        <div class="tiny muted" id="reflexMediumStatus">TAP TO SELECT</div>
+      </div>
+
+      <div class="card" id="reflexHard" onclick="selectReflexDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
+        <div class="between">
+          <h3>🔥 HARD</h3>
+          <span class="tag">ADVANCED</span>
+        </div>
+        <p class="tiny muted">Fast moles. Angry, Happy and Golden Mole.</p>
+        <div class="tiny muted" id="reflexHardStatus">TAP TO SELECT</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card section">
+    <div class="tag gold">HOW TO PLAY</div>
+    <h2 style="margin:10px 0 16px">Master Your Reflexes</h2>
+
+    <div class="listitem">
+      <b>01 · 🎯 FIND</b>
+      <p class="tiny muted">Watch the 3×3 mole board carefully.</p>
+    </div>
+
+    <div class="listitem">
+      <b>02 · 🔨 HIT</b>
+      <p class="tiny muted">Tap Angry Mole to earn points. Avoid Happy Mole.</p>
+    </div>
+
+    <div class="listitem">
+      <b>03 · ✨ BONUS</b>
+      <p class="tiny muted">Hit Golden Mole for bonus points when it appears.</p>
+    </div>
+
+    <div class="listitem">
+      <b>04 · 🏆 SCORE</b>
+      <p class="tiny muted">Build combos, earn XP and beat your personal best.</p>
+    </div>
+  </div>
+
+  <div class="card section">
+    <div class="between">
+      <span class="tiny muted">YOUR PERSONAL BEST</span>
+      <b class="gold" id="reflexLobbyBest">0</b>
+    </div>
+    <p class="tiny muted">Your best Reflex Rush score.</p>
+  </div>
+
+  <button class="btn" onclick="startReflexGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
+    START GAME →
+  </button>
+
+</section>
+  
 <section id="memoryPlay" class="screen">
 
   <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">
