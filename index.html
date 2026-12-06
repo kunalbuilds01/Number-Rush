@@ -315,6 +315,35 @@ body.welcome .nav{
   </div>
 </section><section id="play" class="screen"><div class="playhead"><div><div class="tag" id="modeTag">GAME MODE</div><h2 id="playTitle">Number Rush</h2></div><div class="pill" id="playStat">0 / 10</div></div><div class="between tiny"><span id="instruction">Tap the next number.</span><span id="timer">60s</span></div><div class="progress"><i id="playProgress"></i></div><div class="playarea" id="playArea"></div><div class="row section between"><button class="btn secondary" onclick="togglePause()" id="pauseBtn">Pause</button><button class="btn ghost" onclick="quitGame()">Quit round</button></div></section>
 <section id="result" class="screen"><div class="hero"><div class="tag">ROUND COMPLETE</div><h1 id="resultTitle">Well played.</h1><p id="resultDesc">Your result is ready.</p><div class="statgrid"><div class="stat"><b id="rScore">0</b><span>SCORE</span></div><div class="stat"><b id="rAccuracy">0%</b><span>ACCURACY</span></div><div class="stat"><b id="rXP">0</b><span>XP EARNED</span></div></div></div><div class="row"><button class="btn" id="againBtn" onclick="startGame(lastMode)">Play Again</button><button class="btn secondary" onclick="show('arcade')">Arcade</button><button class="btn ghost" onclick="show('home')">Home</button></div></section>
+<section id="feedback" class="screen">
+  <div class="hero">
+    <div class="tag">FEEDBACK CENTER</div>
+    <h1>Your Voice.<br><span class="gold">Our Upgrade.</span></h1>
+    <p>Help us make Number Rush better. Every suggestion matters.</p>
+  </div>
+
+  <div class="card section">
+    <h3 class="gold">Your Name</h3>
+    <input class="field" id="feedbackName" type="text" placeholder="Enter your name">
+
+    <h3 class="gold section">What would you like to share?</h3>
+
+    <label class="check"><input type="checkbox" name="feedbackType" value="Bug Report"> 🐛 I found a bug</label>
+    <label class="check"><input type="checkbox" name="feedbackType" value="Suggestion"> 💡 I have a suggestion</label>
+    <label class="check"><input type="checkbox" name="feedbackType" value="New Game Modes"> 🎮 I want more game modes</label>
+    <label class="check"><input type="checkbox" name="feedbackType" value="Technical Issue"> ⚙️ I faced a technical issue</label>
+    <label class="check"><input type="checkbox" name="feedbackType" value="Appreciation"> ❤️ I love Number Rush</label>
+
+    <h3 class="gold section">Tell us more</h3>
+    <p class="tiny muted">If you found a bug, please describe it in your feedback. Tell us what happened.</p>
+    <textarea class="field" id="feedbackMessage" rows="5" placeholder="Write your feedback here..."></textarea>
+
+    <button class="btn section" onclick="submitFeedback()">Submit Feedback →</button>
+    <button class="btn secondary section" onclick="show('home')">Back to Home</button>
+    <p class="tiny muted" style="text-align:center;margin-top:12px">Your feedback is private.</p>
+  </div>
+</section>
+  
 </main><div class="nav section">
 <button class="btn secondary" onclick="show('home')">Home</button>
 <button class="btn secondary" onclick="show('arcade')">Arcade</button>
