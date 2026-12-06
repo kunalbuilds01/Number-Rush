@@ -231,8 +231,12 @@ body.welcome .nav{
   <div class="section between"><h2>Choose your challenge</h2><span class="tag">4 GAME MODES</span></div>
 <div class="grid">
 <div class="card gamecard" data-num="01"><div class="gameicon">◉</div><h3>Number Rush</h3><p>Find numbers in order while the ring rotates.</p><button class="btn" onclick="startGame('number')">Play Now</button></div>
-<div class="card gamecard" data-num="02"><div class="gameicon">▦</div><h3>Memory Rush</h3><p>Remember the sequence and repeat it correctly.</p><button class="btn secondary" disabled>Coming Soon</button></div>
-<div class="card gamecard" data-num="03"><div class="gameicon">∑</div><h3>Logic Rush</h3><p>Solve quick maths and missing-number puzzles.</p><button class="btn secondary" disabled>Coming Soon</button></div>
+<div class="card gamecard" data-num="02">
+  <div class="gameicon">▦</div>
+  <h3>Memory Rush</h3>
+  <p>Remember the sequence and repeat it correctly.</p>
+  <button class="btn" onclick="show('memoryLobby')">Play Now →</button>
+</div><div class="card gamecard" data-num="03"><div class="gameicon">∑</div><h3>Logic Rush</h3><p>Solve quick maths and missing-number puzzles.</p><button class="btn secondary" disabled>Coming Soon</button></div>
 <div class="card gamecard" data-num="04"><div class="gameicon">✦</div><h3>Reflex Rush</h3><p>Spot the target and react accurately.</p><button class="btn secondary" disabled>Coming Soon</button></div></div>
 <div class="section grid"><div class="card"><h3>Daily mission</h3><p class="muted tiny" id="missionText">Play 3 rounds today.</p><div class="progress"><i id="missionBar"></i></div><span class="tiny" id="missionCount">0 / 3 completed</span></div><div class="card"><h3>Your journey</h3><p class="muted tiny">Your progress is saved on this device.</p><button class="btn secondary" onclick="show('stats')">View statistics</button></div></div>
 </section>
@@ -309,6 +313,129 @@ body.welcome .nav{
 
 <div class="card section"><h3>Scoring & modes</h3><p>Timed mode awards points for correct answers and combos. Practice mode has no countdown and is designed for learning. Your personal bests are stored separately for each game.</p></div>
 </section>
+<section id="memoryLobby" class="screen">
+
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">
+    ← Back to Arcade
+  </button>
+
+  <div style="text-align:center;padding:18px 0 24px">
+    <div class="tag gold">BRAIN TRAINING ARCADE</div>
+    <h1 style="font-size:34px;margin:12px 0">
+      MEMORY <span class="gold">RUSH</span>
+    </h1>
+    <p class="muted tiny">Watch. Remember. Repeat.</p>
+    <div style="font-size:48px;margin:15px">🧠</div>
+    <h2>Train Your Memory</h2>
+    <p class="muted tiny">Challenge your focus, sharpen your mind and beat your best.</p>
+  </div>
+
+  <div class="section">
+    <div class="between">
+      <h3>CHOOSE DIFFICULTY</h3>
+      <span class="tag gold">3 LEVELS</span>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr;gap:10px">
+
+      <div class="card" id="memoryEasy" onclick="selectMemoryDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
+        <div class="between">
+          <h3>🌱 EASY</h3>
+          <span class="tag gold">5 STEPS</span>
+        </div>
+        <p class="tiny muted">Beginner-friendly memory challenge.</p>
+        <div class="tiny gold" id="memoryEasyStatus">✓ SELECTED</div>
+      </div>
+
+      <div class="card" id="memoryMedium" onclick="selectMemoryDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
+        <div class="between">
+          <h3>⚡ MEDIUM</h3>
+          <span class="tag">7 STEPS</span>
+        </div>
+        <p class="tiny muted">Test your focus and memory.</p>
+        <div class="tiny muted" id="memoryMediumStatus">TAP TO SELECT</div>
+      </div>
+
+      <div class="card" id="memoryHard" onclick="selectMemoryDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
+        <div class="between">
+          <h3>🔥 HARD</h3>
+          <span class="tag">11 STEPS</span>
+        </div>
+        <p class="tiny muted">For serious memory challenges.</p>
+        <div class="tiny muted" id="memoryHardStatus">TAP TO SELECT</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="between">
+      <h3>CHOOSE GAME MODE</h3>
+      <span class="tag">3 MODES</span>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr;gap:10px">
+
+      <div class="card" id="memoryClassic" onclick="selectMemoryMode('classic')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
+        <h3>🎯 CLASSIC</h3>
+        <p class="tiny muted">Relaxed sequence memory challenge.</p>
+        <div class="tiny gold" id="memoryClassicStatus">✓ SELECTED</div>
+      </div>
+
+      <div class="card" id="memoryTimed" onclick="selectMemoryMode('timed')" style="border:1px solid #383838;cursor:pointer">
+        <h3>⏱️ TIMED</h3>
+        <p class="tiny muted">Beat the clock and test your speed.</p>
+        <div class="tiny muted" id="memoryTimedStatus">TAP TO SELECT</div>
+      </div>
+
+      <div class="card" id="memoryEndless" onclick="selectMemoryMode('endless')" style="border:1px solid #383838;cursor:pointer">
+        <h3>♾️ ENDLESS</h3>
+        <p class="tiny muted">Keep progressing as long as you can.</p>
+        <div class="tiny muted" id="memoryEndlessStatus">TAP TO SELECT</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card section">
+    <div class="tag gold">HOW TO PLAY</div>
+    <h2 style="margin:10px 0 16px">Master Your Memory</h2>
+
+    <div class="listitem">
+      <b>01 · 👀 WATCH</b>
+      <p class="tiny muted">Memorize the glowing tile sequence.</p>
+    </div>
+
+    <div class="listitem">
+      <b>02 · 🧠 REMEMBER</b>
+      <p class="tiny muted">Pay attention to every tile and its order.</p>
+    </div>
+
+    <div class="listitem">
+      <b>03 · 👆 REPEAT</b>
+      <p class="tiny muted">Tap the same tiles in exactly the same order.</p>
+    </div>
+
+    <div class="listitem">
+      <b>04 · 🏆 LEVEL UP</b>
+      <p class="tiny muted">Complete rounds, earn XP and beat your records.</p>
+    </div>
+  </div>
+
+  <div class="card section">
+    <div class="between">
+      <span class="tiny muted">YOUR PERSONAL BEST</span>
+      <b class="gold" id="memoryLobbyBest">0</b>
+    </div>
+    <p class="tiny muted">Your best Memory Rush score.</p>
+  </div>
+
+  <button class="btn" onclick="startMemoryGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
+    START GAME →
+  </button>
+
+</section>
+  
 <section id="profile" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
   ← Back
 </button><div class="card section" id="accountCard">
@@ -1100,6 +1227,45 @@ window.loadLeaderboard = async (mode = "xp") => {
     status.textContent = "Could not load rankings: " + error.message;
     list.innerHTML = '<p class="muted tiny">Please try again.</p>';
   }
+};
+ 
+let memoryDifficulty = "easy";
+let memoryMode = "classic";
+
+window.selectMemoryDifficulty = (level) => {
+  const options = ["easy", "medium", "hard"];
+  if (!options.includes(level)) return;
+
+  memoryDifficulty = level;
+
+  options.forEach(option => {
+    const card = document.getElementById("memory" + option.charAt(0).toUpperCase() + option.slice(1));
+    const status = document.getElementById("memory" + option.charAt(0).toUpperCase() + option.slice(1) + "Status");
+
+    const selected = option === level;
+    card.style.border = selected ? "2px solid #c49a43" : "1px solid #383838";
+    card.style.background = selected ? "#241b0c" : "";
+    status.textContent = selected ? "✓ SELECTED" : "TAP TO SELECT";
+    status.className = selected ? "tiny gold" : "tiny muted";
+  });
+};
+
+window.selectMemoryMode = (mode) => {
+  const options = ["classic", "timed", "endless"];
+  if (!options.includes(mode)) return;
+
+  memoryMode = mode;
+
+  options.forEach(option => {
+    const card = document.getElementById("memory" + option.charAt(0).toUpperCase() + option.slice(1));
+    const status = document.getElementById("memory" + option.charAt(0).toUpperCase() + option.slice(1) + "Status");
+
+    const selected = option === mode;
+    card.style.border = selected ? "2px solid #c49a43" : "1px solid #383838";
+    card.style.background = selected ? "#241b0c" : "";
+    status.textContent = selected ? "✓ SELECTED" : "TAP TO SELECT";
+    status.className = selected ? "tiny gold" : "tiny muted";
+  });
 };
   
 onAuthStateChanged(auth, async user => {
