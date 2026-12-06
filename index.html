@@ -1420,20 +1420,9 @@ window.startMemoryGame = () => {
   memoryUpdate("memoryLobbyBest", data.bests?.memory || 0);
   show("memoryPlay");
 
-  if (memoryMode === "timed") {
-    memoryClock = setInterval(() => {
-      memoryTimeLeft--;
-      memoryUpdate("memoryTime", memoryTimeLeft + "s");
-
-      if (memoryTimeLeft <= 0) {
-        clearInterval(memoryClock);
-        clearTimeout(memoryTimer);
-        memoryLocked = true;
-        document.querySelectorAll("[data-memory-tile]").forEach(tile => tile.disabled = true);
-        memoryUpdate("memoryPhase", "TIME UP");
-        memoryUpdate("memoryMessage", "Time is over!");
-        memoryUpdate("memoryProgress", "Your score: " + memoryScore);
-      }
+  if (memoryTimeLeft <= 0) {
+  memoryEndRun("Time is over!");
+}
     }, 1000);
   }
 
