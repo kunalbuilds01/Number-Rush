@@ -1480,6 +1480,21 @@ function memoryNextRound() {
   memoryTimer = setTimeout(showNext, 500);
 }
 
+
+function memoryEndRun(message) {
+  memoryLocked = true;
+  clearTimeout(memoryTimer);
+  clearInterval(memoryClock);
+
+  document.querySelectorAll("[data-memory-tile]").forEach(tile => {
+    tile.disabled = true;
+  });
+
+  memoryUpdate("memoryPhase", "GAME OVER");
+  memoryUpdate("memoryMessage", message);
+  memoryUpdate("memoryProgress", "Final score: " + memoryScore);
+}
+
 window.memoryTileTap = (index) => {
   if (memoryLocked) return;
 
@@ -1489,14 +1504,51 @@ window.memoryTileTap = (index) => {
   const current = memoryPlayerSequence.length - 1;
 
   if (memoryPlayerSequence[current] !== memorySequence[current]) {
+    if (memoryMode === "endless") {
+      memoryLives--;
+      memoryUpdate("memoryLives", "❤️".repeat(memoryLives) + "🖤".repeat(3 - memoryLives));
+
+      if (memoryLives <= 0) {
+        memoryEndRun("All lives used! Try again.");
+        return;
+      }
+
+      memoryLocked = true;
+      memoryUpdate("memoryPhase", "LIFE LOST");
+      memoryUpdate("memoryMessage", "Don't give up!");
+      memoryUpdate("memoryProgress", memoryLives + " lives remaining.");
+
+      document.querySelectorAll("[data-memory-tile]").forEach(tile => {
+        tile.disabled = true;
+      });
+
+      memoryPlayerSequence = [];
+      memoryTimer = setTimeout(memoryNextRound, 1000);
+      return;
+    }
+
+    memoryEndRun("Sequence incorrect! Try again.");
+    return;
+  }
+
+  if (memoryPlayerSequence.length === memorySequence.length) {
     memoryLocked = true;
-    memoryUpdate("memoryPhase", "WRONG!");
-    memoryUpdate("memoryMessage", "Sequence incorrect!");
-    memoryUpdate("memoryProgress", "Game over. Try again!");
+    memoryScore += memorySequence.length * 10;
+    memoryRound++;
+
+    memoryUpdate("memoryScore", memoryScore);
+    memoryUpdate("memoryPhase", "CORRECT!");
+    memoryUpdate("memoryMessage", "Excellent memory!");
+    memoryUpdate("memoryProgress", "Get ready for the next round.");
 
     document.querySelectorAll("[data-memory-tile]").forEach(tile => {
       tile.disabled = true;
     });
+
+    memoryTimer = setTimeout(memoryNextRound, 1000);
+  }
+};
+
 
     memoryTimer = setTimeout(() => {
       memoryUpdate("memoryPhase", "GAME OVER");
