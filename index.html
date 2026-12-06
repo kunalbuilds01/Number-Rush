@@ -221,7 +221,15 @@ body.welcome .nav{
 </section><section id="home" class="screen">
 <div class="hero"><div class="tag">FOCUS · MEMORY · LOGIC · REFLEX</div><h1>Train your mind.<br><span class="gold">Master your speed.</span></h1><p>Four quick brain challenges. Build a personal streak, beat your best scores and sharpen your skills one round at a time.</p><div class="row"><button class="btn" onclick="show('arcade')">Enter Arcade →</button><button class="btn secondary" onclick="show('help')">How to Play</button></div></div>
 <div class="statgrid"><div class="stat"><b id="homeScore">0</b><span>BRAIN SCORE</span></div><div class="stat"><b id="homeGames">0</b><span>GAMES PLAYED</span></div><div class="stat"><b id="homeStreak">0</b><span>DAY STREAK</span></div></div>
-<div class="section between"><h2>Choose your challenge</h2><span class="tag">4 GAME MODES</span></div>
+
+<div class="card section" style="border:1px solid #c49a43;background:linear-gradient(135deg,#241b0c,#101010)">
+  <div class="tag gold">GLOBAL COMPETITION</div>
+  <h2 style="margin:8px 0">🏆 Elite Leaderboard</h2>
+  <p class="tiny muted">Compete globally. Climb the rankings. Become a champion.</p>
+  <button class="btn" style="width:100%" onclick="show('leaderboard')">VIEW GLOBAL TOP 100 →</button>
+</div>
+  
+  <div class="section between"><h2>Choose your challenge</h2><span class="tag">4 GAME MODES</span></div>
 <div class="grid">
 <div class="card gamecard" data-num="01"><div class="gameicon">◉</div><h3>Number Rush</h3><p>Find numbers in order while the ring rotates.</p><button class="btn" onclick="startGame('number')">Play Now</button></div>
 <div class="card gamecard" data-num="02"><div class="gameicon">▦</div><h3>Memory Rush</h3><p>Remember the sequence and repeat it correctly.</p><button class="btn secondary" disabled>Coming Soon</button></div>
@@ -886,7 +894,11 @@ import {
   setDoc,
   collection,
   addDoc,
-  serverTimestamp
+  serverTimestamp,
+  getDocs,
+  query,
+  orderBy,
+  limit
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -953,19 +965,36 @@ window.logoutUser = async () => {
 
 window.nrCloudSave = gameData => {
   if (!auth.currentUser || !cloudReady) return;
+
   clearTimeout(saveTimer);
+
   saveTimer = setTimeout(async () => {
     try {
-      await setDoc(doc(db, "users", auth.currentUser.uid), {
+      const user = auth.currentUser;
+
+      // Save private game progress
+      await setDoc(doc(db, "users", user.uid), {
         gameData,
         updatedAt: Date.now()
       }, { merge: true });
+
+      // Update public leaderboard profile
+      await setDoc(doc(db, "leaderboard", user.uid), {
+        uid: user.uid,
+        name: gameData.name || "Player",
+        avatar: gameData.avatar || "⚡",
+        xp: Number(gameData.xp) || 0,
+        score: Number(gameData.bests?.number) || 0,
+        games: Number(gameData.games) || 0,
+        updatedAt: Date.now()
+      }, { merge: true });
+
     } catch (e) {
+      console.error("Cloud Save Error:", e);
       message("Cloud save failed. Please check your connection.");
     }
   }, 1000);
 };
-
 
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
@@ -1002,6 +1031,25 @@ onAuthStateChanged(auth, async user => {
     }
 
     cloudReady = true;
+
+    // Create or update this player's leaderboard profile
+    try {
+      const gameData = window.nrGetGameData();
+
+      await setDoc(doc(db, "leaderboard", user.uid), {
+        uid: user.uid,
+        name: gameData.name || "Player",
+        avatar: gameData.avatar || "⚡",
+        xp: Number(gameData.xp) || 0,
+        score: Number(gameData.bests?.number) || 0,
+        games: Number(gameData.games) || 0,
+        updatedAt: Date.now()
+      }, { merge: true });
+
+    } catch (leaderboardError) {
+      console.error("Leaderboard Profile Error:", leaderboardError);
+    }
+
     message("Account connected. Cloud sync is active.");
 
   } catch (e) {
@@ -1009,48 +1057,5 @@ onAuthStateChanged(auth, async user => {
     message("Cloud Sync Error: " + e.code + " — " + e.message);
   }
 });
-
-window.submitFeedback = async function () {
-  const user = auth.currentUser;
-
-  if (!user) {
-    alert("Please sign in before submitting feedback.");
-    return;
-  }
-
-  const name = document.getElementById("feedbackName").value.trim();
-  const msg = document.getElementById("feedbackMessage").value.trim();
-
-  const types = Array.from(
-    document.querySelectorAll('input[name="feedbackType"]:checked')
-  ).map(item => item.value);
-
-  if (!name || !msg || types.length === 0) {
-    alert("Please enter your name, select a feedback type and write your message.");
-    return;
-  }
-
-  try {
-    await addDoc(collection(db, "feedback"), {
-      uid: user.uid,
-      name: name,
-      types: types,
-      message: msg,
-      createdAt: serverTimestamp()
-    });
-
-    alert("Feedback submitted successfully. Thank you!");
-
-    document.getElementById("feedbackName").value = "";
-    document.getElementById("feedbackMessage").value = "";
-
-    document.querySelectorAll('input[name="feedbackType"]:checked')
-      .forEach(item => item.checked = false);
-
-  } catch (error) {
-    console.error("Feedback Error:", error);
-    alert("Feedback could not be submitted: " + error.message);
-  }
-};
   
 </script></body></html>
