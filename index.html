@@ -1317,7 +1317,152 @@ window.selectMemoryMode = (mode) => {
     status.className = selected ? "tiny gold" : "tiny muted";
   });
 };
-  
+ 
+let memorySequence = [];
+let memoryPlayerSequence = [];
+let memoryRound = 1;
+let memoryScore = 0;
+let memoryLives = 3;
+let memoryLocked = true;
+let memoryTimer = null;
+
+const memorySettings = {
+  easy: 5,
+  medium: 7,
+  hard: 11
+};
+
+function memoryUpdate(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
+}
+
+function memoryShowTile(index, duration = 450) {
+  const tile = document.querySelector(`[data-memory-tile="${index}"]`);
+  if (!tile) return;
+
+  tile.classList.add("memory-active");
+  setTimeout(() => tile.classList.remove("memory-active"), duration);
+}
+
+window.startMemoryGame = () => {
+  clearTimeout(memoryTimer);
+
+  memorySequence = [];
+  memoryPlayerSequence = [];
+  memoryRound = 1;
+  memoryScore = 0;
+  memoryLives = 3;
+  memoryLocked = true;
+
+  const tileCount = memorySettings[memoryDifficulty] || 5;
+  const container = document.getElementById("memoryTiles");
+
+  container.innerHTML = "";
+
+  for (let i = 0; i < tileCount; i++) {
+    const tile = document.createElement("button");
+    tile.className = "btn secondary";
+    tile.textContent = " ";
+    tile.style.cssText = "height:85px;font-size:22px;border:1px solid #383838";
+    tile.dataset.memoryTile = i;
+    tile.disabled = true;
+    tile.onclick = () => window.memoryTileTap(i);
+    container.appendChild(tile);
+  }
+
+  memoryUpdate("memoryRound", memoryRound);
+  memoryUpdate("memoryScore", memoryScore);
+  memoryUpdate("memoryCurrentMode", memoryMode.toUpperCase());
+  memoryUpdate("memoryCurrentDifficulty", memoryDifficulty.toUpperCase());
+
+  show("memoryPlay");
+  memoryNextRound();
+};
+
+function memoryNextRound() {
+  memoryLocked = true;
+  memoryPlayerSequence = [];
+
+  const tileCount = memorySettings[memoryDifficulty] || 5;
+  memorySequence.push(Math.floor(Math.random() * tileCount));
+
+  memoryUpdate("memoryRound", memoryRound);
+  memoryUpdate("memoryPhase", "WATCH");
+  memoryUpdate("memoryMessage", "Watch the glowing sequence!");
+  memoryUpdate("memoryProgress", "Remember the order of the tiles.");
+
+  document.querySelectorAll("[data-memory-tile]").forEach(tile => {
+    tile.disabled = true;
+  });
+
+  let index = 0;
+
+  function showNext() {
+    if (index >= memorySequence.length) {
+      memoryLocked = false;
+      memoryUpdate("memoryPhase", "YOUR TURN");
+      memoryUpdate("memoryMessage", "Repeat the sequence!");
+      memoryUpdate("memoryProgress", "Tap the same tiles in order.");
+
+      document.querySelectorAll("[data-memory-tile]").forEach(tile => {
+        tile.disabled = false;
+      });
+      return;
+    }
+
+    memoryShowTile(memorySequence[index]);
+    index++;
+    memoryTimer = setTimeout(showNext, 750);
+  }
+
+  memoryTimer = setTimeout(showNext, 500);
+}
+
+window.memoryTileTap = (index) => {
+  if (memoryLocked) return;
+
+  memoryShowTile(index, 250);
+  memoryPlayerSequence.push(index);
+
+  const current = memoryPlayerSequence.length - 1;
+
+  if (memoryPlayerSequence[current] !== memorySequence[current]) {
+    memoryLocked = true;
+    memoryUpdate("memoryPhase", "WRONG!");
+    memoryUpdate("memoryMessage", "Sequence incorrect!");
+    memoryUpdate("memoryProgress", "Game over. Try again!");
+
+    document.querySelectorAll("[data-memory-tile]").forEach(tile => {
+      tile.disabled = true;
+    });
+
+    memoryTimer = setTimeout(() => {
+      memoryUpdate("memoryPhase", "GAME OVER");
+      memoryUpdate("memoryMessage", "Your score: " + memoryScore);
+    }, 500);
+
+    return;
+  }
+
+  if (memoryPlayerSequence.length === memorySequence.length) {
+    memoryLocked = true;
+    memoryScore += memorySequence.length * 10;
+    memoryRound++;
+
+    memoryUpdate("memoryScore", memoryScore);
+    memoryUpdate("memoryPhase", "CORRECT!");
+    memoryUpdate("memoryMessage", "Excellent memory!");
+    memoryUpdate("memoryProgress", "Get ready for the next round.");
+
+    document.querySelectorAll("[data-memory-tile]").forEach(tile => {
+      tile.disabled = true;
+    });
+
+    memoryTimer = setTimeout(memoryNextRound, 1000);
+  }
+};
+ 
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
 
