@@ -97,6 +97,9 @@ h3{font-size:16px;margin-bottom:6px}
 .gamecard p{font-size:12px;color:var(--muted);margin:5px 0 12px}
 .game-best-chip{font-size:10px;font-weight:800;color:var(--gold);letter-spacing:.06em;margin-bottom:8px;display:block}
 
+/* MOLE INLINE ICON */
+.mole-inline{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:4px}
+
 /* CONNECT SOCIAL CARDS */
 .connect-link{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -231,7 +234,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 }
 
 /* TOAST & CONFETTI */
-#toastContainer{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,380px)}
+#toastContainer{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:10001;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,380px)}
 .toast{
   background:rgba(22,23,30,.96);border:1px solid var(--gold);color:var(--text);
   padding:11px 16px;border-radius:14px;font-size:13px;font-weight:700;
@@ -804,15 +807,15 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <p class="muted">A 30-second reaction speed challenge played on a 3×3 grid of mole holes.</p>
 
     <div class="listitem">
-      <b>😠 ANGRY MOLE · HIT IT (+11 to +20 PTS)</b>
+      <b><img src="angry_mole.png" alt="Angry Mole" class="mole-inline"> ANGRY MOLE · HIT IT (+11 to +20 PTS)</b>
       <p class="tiny muted">Tap the Angry Mole as fast as possible to score points and build your combo streak.</p>
     </div>
     <div class="listitem">
-      <b>😊 HAPPY MOLE · AVOID IT (−5 PTS)</b>
+      <b><img src="happy_mole.png" alt="Happy Mole" class="mole-inline"> HAPPY MOLE · AVOID IT (−5 PTS)</b>
       <p class="tiny muted">Never tap the Happy Mole! Hitting it subtracts 5 points and resets your combo to 0.</p>
     </div>
     <div class="listitem">
-      <b>🌟 GOLDEN MOLE · BONUS (+30 PTS)</b>
+      <b><img src="golden_mole.png" alt="Golden Mole" class="mole-inline"> GOLDEN MOLE · BONUS (+30 PTS)</b>
       <p class="tiny muted">Appears in Hard difficulty. Smash it for an instant +30 point boost.</p>
     </div>
     <div class="listitem">
@@ -978,9 +981,9 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <h2 style="margin:10px 0">Master Your Reflexes</h2>
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="angry_mole.png" style="width:72px;height:72px;object-fit:contain">
+        <img src="angry_mole.png" alt="Angry Mole" style="width:72px;height:72px;object-fit:contain">
         <div>
-          <b>😠 ANGRY MOLE — HIT!</b>
+          <b>ANGRY MOLE — HIT!</b>
           <p class="tiny muted">Tap this mole to earn points + combo bonus.</p>
           <b class="gold tiny">+11 to +20 POINTS</b>
         </div>
@@ -988,9 +991,9 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     </div>
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="happy_mole.png" style="width:72px;height:72px;object-fit:contain">
+        <img src="happy_mole.png" alt="Happy Mole" style="width:72px;height:72px;object-fit:contain">
         <div>
-          <b>😊 HAPPY MOLE — AVOID!</b>
+          <b>HAPPY MOLE — AVOID!</b>
           <p class="tiny muted">Never tap this mole. Deducts points and resets combo.</p>
           <b class="gold tiny">−5 POINTS</b>
         </div>
@@ -998,9 +1001,9 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     </div>
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="golden_mole.png" style="width:72px;height:72px;object-fit:contain">
+        <img src="golden_mole.png" alt="Golden Mole" style="width:72px;height:72px;object-fit:contain">
         <div>
-          <b>🌟 GOLDEN MOLE — BONUS!</b>
+          <b>GOLDEN MOLE — BONUS!</b>
           <p class="tiny muted">Rare bonus target in Hard mode.</p>
           <b class="gold tiny">+30 POINTS</b>
         </div>
@@ -1206,9 +1209,9 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <p class="tiny muted">DIFFICULTY</p>
     <b id="reflexCurrentDifficulty">EASY</b>
     <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center;margin-top:12px">
-      <div><img src="angry_mole.png" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Angry = Points</p></div>
-      <div><img src="happy_mole.png" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Happy = Avoid</p></div>
-      <div><img src="golden_mole.png" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Golden = Bonus</p></div>
+      <div><img src="angry_mole.png" alt="Angry Mole" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Angry = Points</p></div>
+      <div><img src="happy_mole.png" alt="Happy Mole" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Happy = Avoid</p></div>
+      <div><img src="golden_mole.png" alt="Golden Mole" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Golden = Bonus</p></div>
     </div>
   </div>
 </section>
@@ -1565,18 +1568,19 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
 </div>
 
-<!-- INSTAGRAM IN-APP BROWSER ESCAPE MODAL -->
-<div id="igBrowserModal" class="modal hidden" style="z-index:95">
-  <div class="modalbox">
-    <div class="between" style="margin-bottom:8px">
-      <span class="tag gold">1-TAP GOOGLE LOGIN</span>
-      <button type="button" class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="closeIgBrowserModal()">✕</button>
+<!-- INSTAGRAM IN-APP BROWSER BLOCKING POPUP (FIRST SCREEN, NO CLOSE/BACK) -->
+<div id="igBrowserModal" class="modal hidden" style="z-index:10000;background:rgba(5,6,9,.96)">
+  <div class="modalbox" style="border:2px solid var(--gold);box-shadow:0 28px 90px #000">
+    <div style="margin-bottom:10px">
+      <span class="tag gold">📱 OPENED IN INSTAGRAM BROWSER</span>
     </div>
-    <h2 class="gold" style="margin:6px 0">Open in Chrome to Sign In</h2>
-    <p class="tiny muted">Instagram's built-in browser blocks saved Google accounts and asks for your password again. Open Number Rush in your main browser for instant 1-tap sign-in.</p>
+    <h2 class="gold" style="margin:6px 0;font-size:24px">Open in Chrome to Play</h2>
+    <p class="tiny" style="color:#e6e1d3;margin-bottom:14px">
+      For instant 1-tap Google login without re-entering your password and full smooth gameplay, open Number Rush in Chrome:
+    </p>
 
-    <button type="button" class="btn" id="igOpenChromeBtn" style="width:100%;padding:14px;font-size:15px;margin:10px 0" onclick="openInExternalBrowser()">
-      🌐 Open in Chrome / Browser →
+    <button type="button" class="btn" id="igOpenChromeBtn" style="width:100%;padding:15px;font-size:16px;margin:6px 0 10px" onclick="openInExternalBrowser()">
+      🌐 Open in Chrome →
     </button>
 
     <button type="button" class="btn secondary" id="igCopyLinkBtn" style="width:100%;padding:12px" onclick="copyArcadeLink()">
@@ -1584,18 +1588,11 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     </button>
 
     <div id="igManualFallback" class="card" style="margin-top:14px;border:1px solid rgba(216,180,92,.4);background:#171820">
-      <div class="tiny gold" style="font-weight:800;margin-bottom:6px">IF IT DOESN'T OPEN AUTOMATICALLY:</div>
+      <div class="tiny gold" style="font-weight:800;margin-bottom:6px">IF CHROME DOESN'T OPEN AUTOMATICALLY:</div>
       <ol class="tiny" style="margin:0;padding-left:18px;color:#e2dfd5">
         <li>Tap the <b>•••</b> (three dots) at the top-right corner of Instagram.</li>
         <li>Select <b>"Open in Chrome"</b> or <b>"Open in External Browser"</b>.</li>
-        <li>Tap <b>Continue with Google</b> — your account will log in instantly!</li>
       </ol>
-    </div>
-
-    <div style="text-align:center;margin-top:12px">
-      <button type="button" class="btn ghost" style="font-size:11px;padding:6px 12px" onclick="closeIgBrowserModal(); googleLogin(true)">
-        Continue inside Instagram anyway
-      </button>
     </div>
   </div>
 </div>
@@ -1716,6 +1713,10 @@ let currentScreen = 'welcome';
 let screenHistory = [];
 
 function show(id, fromPop = false) {
+  if (isInstagramBrowser()) {
+    enforceInstagramGate();
+    return;
+  }
   if (!document.getElementById(id)) return;
 
   if (!fromPop && currentScreen !== id) {
@@ -1750,6 +1751,10 @@ function show(id, fromPop = false) {
 }
 
 function goBack() {
+  if (isInstagramBrowser()) {
+    enforceInstagramGate();
+    return;
+  }
   const previous = screenHistory.pop() || 'home';
   show(previous, true);
 }
@@ -1766,8 +1771,25 @@ function openIgBrowserModal() {
 }
 
 function closeIgBrowserModal() {
+  if (isInstagramBrowser()) return;
   const modal = $('igBrowserModal');
   if (modal) modal.classList.add('hidden');
+}
+
+let igGateLocked = false;
+function enforceInstagramGate() {
+  if (!isInstagramBrowser()) return;
+  openIgBrowserModal();
+  if (!igGateLocked) {
+    igGateLocked = true;
+    history.pushState({ igGate: true }, '', location.href);
+    window.addEventListener('popstate', () => {
+      if (isInstagramBrowser()) {
+        openIgBrowserModal();
+        history.pushState({ igGate: true }, '', location.href);
+      }
+    });
+  }
 }
 
 function copyArcadeLink() {
@@ -1824,6 +1846,10 @@ function openInExternalBrowser() {
 }
 
 function openAuthPopup() {
+  if (isInstagramBrowser()) {
+    enforceInstagramGate();
+    return;
+  }
   const modal = $('authPopupModal');
   if (modal) {
     $('popupAuthMsg').textContent = '';
@@ -1839,6 +1865,10 @@ function closeAuthPopup() {
 }
 
 function startLoading() {
+  if (isInstagramBrowser()) {
+    enforceInstagramGate();
+    return;
+  }
   show('loading');
   setTimeout(() => {
     $('loading').classList.remove('active');
@@ -1855,6 +1885,10 @@ function startLoading() {
 }
 
 window.addEventListener('popstate', () => {
+  if (isInstagramBrowser()) {
+    enforceInstagramGate();
+    return;
+  }
   let previous = screenHistory.pop() || 'home';
   show(previous, true);
 });
@@ -1878,6 +1912,10 @@ $('agree').addEventListener('change', checkTerms);
 $('ageAgree').addEventListener('change', checkTerms);
 
 function boot() {
+  if (isInstagramBrowser()) {
+    enforceInstagramGate();
+    return;
+  }
   if (!data.accepted) $('termsModal').classList.remove('hidden');
   checkTerms();
   $('nameInput').value = data.name;
