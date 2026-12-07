@@ -1,0 +1,25 @@
+{
+  "name": "Number Rush — Brain Training Arcade",
+  "short_name": "Number Rush",
+  "description": "Five high-energy brain challenges. Test your focus, memory, reflex, observation, and color agility.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
+  "icons": [
+    {
+      "src": "number-rush-logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "number-rush-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
