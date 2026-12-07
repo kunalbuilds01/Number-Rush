@@ -1382,6 +1382,8 @@ try {
 }
 
 let lastMode = 'number', game = null, tick = null, paused = false, selectedAvatar = '⚡', selectedNumberDifficulty = 'easy';
+let differenceUnlocked = 1;
+let differenceCompletedLevels = [];
 const modes = {
   number: ['Number Rush', 'Tap numbers in ascending order.'],
   memory: ['Memory Rush', 'Watch, remember, repeat.'],
@@ -2232,8 +2234,6 @@ function finishClashGame() {
 // FIND THE DIFFERENCE — HARDCORE EAGLE-EYE 50 LEVELS
 // ==================================================
 
-let differenceUnlocked = 1;
-let differenceCompletedLevels = [];
 let differenceGameLevel = 1;
 let differenceFound = [];
 let differenceActiveSpots = [];
