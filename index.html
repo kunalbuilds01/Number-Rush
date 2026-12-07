@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090a0c">
+<meta name="theme-color" content="#08090c">
 <title>Number Rush — Brain Training Arcade</title>
 <link rel="icon" type="image/jpeg" href="number-rush-logo.jpg">
 <style>
@@ -33,13 +33,13 @@ body{
 }
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.app{max-width:980px;margin:auto;padding:16px 16px 96px}
+.app{max-width:980px;margin:auto;padding:16px 16px 104px}
 
 /* TOP HEADER */
 .top{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   margin:4px 0 20px;padding:10px 14px;
-  background:rgba(19,20,26,.82);
+  background:rgba(19,20,26,.85);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
   border:1px solid rgba(216,180,92,.28);
@@ -90,11 +90,11 @@ h3{font-size:16px;margin-bottom:6px}
   box-shadow:0 8px 24px rgba(0,0,0,.3);
   transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
-.gamecard{position:relative;overflow:hidden;min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
+.gamecard{position:relative;overflow:hidden;min-height:175px;display:flex;flex-direction:column;justify-content:space-between}
 .gamecard:hover{transform:translateY(-3px);border-color:rgba(216,180,92,.6);box-shadow:0 16px 34px rgba(0,0,0,.48)}
 .gamecard:after{content:attr(data-num);position:absolute;right:14px;top:-4px;font-size:66px;font-weight:900;color:rgba(216,180,92,.08);pointer-events:none}
 .gameicon{font-size:28px;margin-bottom:8px}
-.gamecard p{font-size:12px;color:var(--muted);margin:5px 0 14px}
+.gamecard p{font-size:12px;color:var(--muted);margin:5px 0 12px}
 .game-best-chip{font-size:10px;font-weight:800;color:var(--gold);letter-spacing:.06em;margin-bottom:8px;display:block}
 
 /* BUTTONS */
@@ -171,12 +171,12 @@ h3{font-size:16px;margin-bottom:6px}
   width:min(96vw,760px);z-index:40;
   display:none;justify-content:space-around;align-items:center;gap:4px;
   padding:7px 8px;
-  background:rgba(18,19,25,.88);
+  background:rgba(18,19,25,.9);
   backdrop-filter:blur(16px);
   -webkit-backdrop-filter:blur(16px);
-  border:1px solid rgba(216,180,92,.32);
+  border:1px solid rgba(216,180,92,.35);
   border-radius:20px;
-  box-shadow:0 14px 40px rgba(0,0,0,.75);
+  box-shadow:0 14px 40px rgba(0,0,0,.78);
 }
 body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 .dock-btn{
@@ -187,9 +187,9 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 }
 .dock-btn span.ico{font-size:18px;line-height:1}
 .dock-btn.active{
-  background:rgba(216,180,92,.16);
+  background:rgba(216,180,92,.18);
   color:var(--gold2);
-  box-shadow:inset 0 0 0 1px rgba(216,180,92,.35);
+  box-shadow:inset 0 0 0 1px rgba(216,180,92,.38);
 }
 .dock-btn:hover:not(.active){color:var(--text);background:rgba(255,255,255,.04)}
 
@@ -340,6 +340,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   animation:wrongPop .65s ease-out forwards;
 }
 .diff-pic-box{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+#differenceLevelGrid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
 
 /* COLOR CLASH (5TH GAME) */
 .color-arena{
@@ -380,7 +381,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 @media(max-width:560px){
   .grid{grid-template-columns:1fr}
   .hero{padding:21px 17px}
-  .app{padding:12px 12px 92px}
+  .app{padding:12px 12px 96px}
   #differencePictures{grid-template-columns:1fr 1fr!important;gap:6px!important}
   #differencePictures.stacked{grid-template-columns:1fr!important}
   .dock-btn{font-size:9px;padding:5px 2px}
@@ -513,12 +514,12 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
         <p>Spot 5 micro-differences in dense scenes across 50 levels.</p>
       </div>
       <div>
-        <span class="game-best-chip" id="homeBestDiff">LEVELS: 0/50</span>
+        <span class="game-best-chip" id="homeBestDiff">COMPLETED: 0/50</span>
         <button class="btn" style="width:100%" onclick="show('differenceLobby'); differenceUpdateLobby()">Play Now →</button>
       </div>
     </div>
 
-    <div class="card gamecard" data-num="05" style="border-color:rgba(216,180,92,.45);grid-column:1/-1">
+    <div class="card gamecard" data-num="05" style="border-color:rgba(216,180,92,.48);grid-column:1/-1">
       <div class="between" style="align-items:flex-start">
         <div>
           <div class="tag gold" style="margin-bottom:8px">🔥 ADDICTIVE NEW MODE</div>
@@ -907,7 +908,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
       <span class="tag gold">50 LEVELS</span>
     </div>
     <p class="tiny muted">Complete levels in order. Locked levels will unlock automatically.</p>
-    <div id="differenceLevelGrid" class="grid" style="grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px"></div>
+    <div id="differenceLevelGrid" style="margin-top:15px"></div>
   </div>
 
   <button type="button" id="differencePlayNextBtn" class="btn" onclick="startDifferenceGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
@@ -1391,6 +1392,7 @@ const modes = {
 
 window.nrGetGameData = () => data;
 window.nrIsSignedIn = false;
+let pendingAuthPopup = false;
 
 function showToast(msg) {
   const box = $('toastContainer');
@@ -1513,9 +1515,12 @@ function startLoading() {
     $('loading').classList.remove('active');
     $('welcome').classList.remove('active');
     show('home');
-    // Show Sign In / Login popup right after loading ends if not signed in
     if (!window.nrIsSignedIn) {
-      setTimeout(() => openAuthPopup(), 250);
+      if (data.accepted) {
+        setTimeout(() => openAuthPopup(), 250);
+      } else {
+        pendingAuthPopup = true;
+      }
     }
   }, 1500);
 }
@@ -1530,6 +1535,10 @@ function acceptTerms() {
   data.accepted = true;
   save();
   $('termsModal').classList.add('hidden');
+  if (pendingAuthPopup && !window.nrIsSignedIn) {
+    pendingAuthPopup = false;
+    setTimeout(() => openAuthPopup(), 250);
+  }
 }
 
 function checkTerms() {
@@ -2015,8 +2024,6 @@ window.nrSetGameData = cloudData => {
   renderAll();
 };
 
-boot();
-
 // ==================================================
 // 5TH GAME: COLOR CLASH (STROOP FRENZY ENGINE)
 // ==================================================
@@ -2030,7 +2037,7 @@ let clashHits = 0;
 let clashAttempts = 0;
 let clashActive = false;
 let clashTargetKey = '';
-let clashRuleMode = 'INK'; // 'INK' or 'WORD'
+let clashRuleMode = 'INK';
 let clashButtonOrder = [];
 
 const clashColors = [
@@ -2086,7 +2093,6 @@ function clashNextRound() {
   const poolSize = clashDifficulty === 'easy' ? 4 : 6;
   const pool = clashColors.slice(0, poolSize);
 
-  // Pick word and ink color (ensure mismatch 85% of time for Stroop tension)
   const wordObj = pool[Math.floor(Math.random() * pool.length)];
   let inkObj = pool[Math.floor(Math.random() * pool.length)];
   if (Math.random() < 0.85 && inkObj.key === wordObj.key) {
@@ -2094,7 +2100,6 @@ function clashNextRound() {
     inkObj = others[Math.floor(Math.random() * others.length)];
   }
 
-  // Hard mode flips rule occasionally
   if (clashDifficulty === 'hard') {
     clashRuleMode = Math.random() < 0.38 ? 'WORD' : 'INK';
   } else {
@@ -2304,7 +2309,7 @@ function differenceUpdateLobby() {
 
     button.disabled = !unlocked;
     button.style.cssText =
-      "padding:13px 2px;font-weight:bold;text-align:center;" +
+      "padding:12px 2px;font-weight:bold;text-align:center;font-size:13px;" +
       (done
         ? "border:1px solid #c49a43;color:#c49a43;background:#241b0c;"
         : unlocked
@@ -2849,6 +2854,7 @@ window.differenceUseHint = differenceUseHint;
 
 differenceLoadProgress();
 differenceUpdateLobby();
+boot();
 </script>
 
 <script type="module">
