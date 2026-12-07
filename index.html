@@ -1596,6 +1596,314 @@ window.nrSetGameData = cloudData => {
 };
 
 boot();
+  
+// ======================================
+// FIND THE DIFFERENCE — COMPLETE ENGINE
+// ======================================
+
+let differenceGameLevel = 1;
+let differenceFound = [];
+let differencePoints = 0;
+let differenceTimeLeft = 60;
+let differenceHintsLeft = 3;
+let differenceGameTimer = null;
+let differencePlaying = false;
+let differenceHintTarget = -1;
+
+const differenceSpots = [
+  { x: 80, y: 17 },
+  { x: 27, y: 27 },
+  { x: 63, y: 54 },
+  { x: 84, y: 44 },
+  { x: 25, y: 81 }
+];
+
+function differenceScene(level, side) {
+  const offset = side === "B" ? 1 : 0;
+
+  const different = index =>
+    (level + index + offset) % 2 === 0;
+
+  return `
+  <svg viewBox="0 0 300 360"
+    xmlns="http://www.w3.org/2000/svg"
+    style="width:100%;display:block;border-radius:10px">
+
+    <rect width="300" height="360" fill="#91c9e8"/>
+    <rect y="240" width="300" height="120" fill="#79b96b"/>
+
+    <circle cx="240" cy="60" r="27" fill="#ffcf55"/>
+
+    ${different(0) ? `
+      <g stroke="#ffcf55" stroke-width="5">
+        <path d="M240 18 V8 M240 102 V112 M198 60 H188 M282 60 H292"/>
+        <path d="M210 30 L202 22 M270 90 L278 98"/>
+      </g>` : ""}
+
+    <g fill="white">
+      <circle cx="60" cy="92" r="19"/>
+      <circle cx="82" cy="83" r="23"/>
+      <circle cx="104" cy="94" r="17"/>
+      ${different(1) ? `<circle cx="67" cy="76" r="12"/>` : ""}
+    </g>
+
+    <rect x="105" y="155" width="105" height="105"
+      fill="#e5a15e" stroke="#874d30" stroke-width="4"/>
+
+    <path d="M90 158 L157 105 L225 158 Z"
+      fill="#b94d42" stroke="#77352e" stroke-width="4"/>
+
+    <rect x="145" y="205" width="28" height="55"
+      fill="#81502e"/>
+
+    <rect x="177" y="180" width="22" height="24"
+      fill="${different(2) ? "#70d9e9" : "#f4df9a"}"
+      stroke="#784b30" stroke-width="3"/>
+
+    <path d="M188 180 V204 M177 192 H199"
+      stroke="#784b30" stroke-width="2"/>
+
+    <rect x="246" y="175" width="13" height="85"
+      fill="#80502e"/>
+
+    <circle cx="252" cy="157" r="38" fill="#32834b"/>
+    <circle cx="227" cy="175" r="25" fill="#3c9952"/>
+    <circle cx="274" cy="178" r="24" fill="#3c9952"/>
+
+    ${different(3) ? `
+      <circle cx="250" cy="150" r="8" fill="#e84d42"/>
+      <path d="M250 142 Q255 132 261 137"
+        stroke="#347b40" stroke-width="3" fill="none"/>
+    ` : ""}
+
+    <path d="M35 300 Q75 260 115 300"
+      fill="none" stroke="#32834b" stroke-width="4"/>
+
+    <g transform="translate(75 292)">
+      ${different(4) ? `
+        <circle cx="0" cy="-12" r="9" fill="#f5a2d0"/>
+        <circle cx="12" cy="0" r="9" fill="#f5a2d0"/>
+        <circle cx="0" cy="12" r="9" fill="#f5a2d0"/>
+        <circle cx="-12" cy="0" r="9" fill="#f5a2d0"/>
+      ` : `
+        <circle cx="0" cy="-12" r="9" fill="#f4df65"/>
+        <circle cx="12" cy="0" r="9" fill="#f4df65"/>
+        <circle cx="-12" cy="0" r="9" fill="#f4df65"/>
+      `}
+      <circle r="7" fill="#a45b35"/>
+    </g>
+
+    <path d="M0 325 Q70 305 140 325 T300 325"
+      fill="none" stroke="#4d9d49" stroke-width="4"/>
+
+  </svg>`;
+}
+
+function differenceRender() {
+  ["A", "B"].forEach(side => {
+    const box = document.getElementById(
+      "differencePicture" + side
+    );
+
+    box.innerHTML = differenceScene(
+      differenceGameLevel, side
+    );
+
+    box.style.position = "relative";
+
+    differenceSpots.forEach((spot, index) => {
+      const marker = document.createElement("button");
+
+      marker.type = "button";
+
+      marker.style.cssText = `
+        position:absolute;
+        left:${spot.x}%;
+        top:${spot.y}%;
+        transform:translate(-50%,-50%);
+        width:20%;
+        aspect-ratio:1;
+        border-radius:50%;
+        padding:0;
+        background:${differenceFound.includes(index)
+          ? "rgba(196,154,67,.35)"
+          : "transparent"};
+        border:${differenceFound.includes(index) ||
+          differenceHintTarget === index
+          ? "3px solid #c49a43"
+          : "2px solid transparent"};
+        z-index:5;
+      `;
+
+      marker.onclick = () => differenceTap(index);
+      marker.disabled = differenceFound.includes(index);
+
+      box.appendChild(marker);
+    });
+  });
+}
+
+function differenceUpdateHUD() {
+  document.getElementById("differenceFound").textContent =
+    differenceFound.length + "/5";
+
+  document.getElementById("differenceTimer").textContent =
+    differenceTimeLeft + "s";
+
+  document.getElementById("differenceScore").textContent =
+    differencePoints;
+
+  document.getElementById("differenceHints").textContent =
+    differenceHintsLeft + " Available";
+}
+
+function differenceTap(index) {
+  if (!differencePlaying) return;
+  if (differenceFound.includes(index)) return;
+
+  differenceFound.push(index);
+  differencePoints += 100;
+  differenceHintTarget = -1;
+
+  sound();
+  buzz();
+
+  differenceUpdateHUD();
+  differenceRender();
+
+  document.getElementById("differenceMessage").textContent =
+    "Great observation! " +
+    (5 - differenceFound.length) +
+    " differences remaining.";
+
+  if (differenceFound.length === 5) {
+    differenceFinish(true);
+  }
+}
+
+function differenceUseHint() {
+  if (!differencePlaying || differenceHintsLeft <= 0) return;
+
+  const next = [0, 1, 2, 3, 4].find(
+    index => !differenceFound.includes(index)
+  );
+
+  if (next === undefined) return;
+
+  differenceHintsLeft--;
+  differenceHintTarget = next;
+
+  differenceUpdateHUD();
+  differenceRender();
+
+  document.getElementById("differenceMessage").textContent =
+    "Look for the highlighted area!";
+
+  setTimeout(() => {
+    if (differencePlaying) {
+      differenceHintTarget = -1;
+      differenceRender();
+    }
+  }, 1800);
+}
+
+function differenceFinish(won) {
+  if (!differencePlaying) return;
+
+  differencePlaying = false;
+  clearInterval(differenceGameTimer);
+
+  if (won) {
+    const firstCompletion =
+      !differenceCompletedLevels.includes(differenceGameLevel);
+
+    const bonus = differenceTimeLeft * 5;
+    differencePoints += bonus;
+
+    if (firstCompletion) {
+      differenceCompletedLevels.push(differenceGameLevel);
+
+      differenceUnlocked = Math.min(
+        50,
+        Math.max(differenceUnlocked, differenceGameLevel + 1)
+      );
+
+      const reward = 100 + bonus;
+
+      data.xp = (Number(data.xp) || 0) + reward;
+
+      localStorage.setItem(KEY, JSON.stringify(data));
+      renderAll();
+    }
+
+    differenceSaveProgress();
+
+    document.getElementById("differenceScore").textContent =
+      differencePoints;
+
+    document.getElementById("differenceMessage").textContent =
+      firstCompletion
+        ? "🏆 LEVEL COMPLETE! +" + (100 + bonus) + " XP"
+        : "🏆 LEVEL COMPLETED! Great replay!";
+
+    differenceUpdateLobby();
+
+    setTimeout(() => {
+      show("differenceLobby");
+    }, 1800);
+
+  } else {
+    document.getElementById("differenceMessage").textContent =
+      "⏰ Time's up! Try again.";
+
+    setTimeout(() => {
+      show("differenceLobby");
+    }, 1500);
+  }
+}
+
+window.startDifferenceGame = function(level) {
+  level = level || differenceUnlocked;
+
+  if (level < 1 || level > differenceUnlocked || level > 50) return;
+
+  clearInterval(differenceGameTimer);
+
+  differenceGameLevel = level;
+  differenceFound = [];
+  differencePoints = 0;
+  differenceTimeLeft = 60;
+  differenceHintsLeft = 3;
+  differenceHintTarget = -1;
+  differencePlaying = true;
+
+  document.getElementById("differencePlayLevel").textContent =
+    level;
+
+  document.getElementById("differenceMessage").textContent =
+    "Find all 5 differences!";
+
+  differenceUpdateHUD();
+  differenceRender();
+
+  show("differencePlay");
+
+  differenceGameTimer = setInterval(() => {
+    if (!differencePlaying) return;
+
+    differenceTimeLeft--;
+    differenceUpdateHUD();
+
+    if (differenceTimeLeft <= 0) {
+      differenceFinish(false);
+    }
+  }, 1000);
+};
+
+window.differenceUseHint = differenceUseHint;
+
+differenceUpdateLobby();
+  
 </script><script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {
