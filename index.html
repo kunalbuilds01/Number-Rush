@@ -1747,24 +1747,30 @@ function reflexRenderBoard() {
   }
 }
 
+
 function reflexSpawnMole() {
   if (!reflexActive) return;
 
   reflexMoles = Array(9).fill("");
   const position = Math.floor(Math.random() * 9);
 
-  const pool = reflexDifficulty === "easy"
-    ? ["angry"]
-    : reflexDifficulty === "medium"
-      ? ["angry", "happy"]
-      : ["angry", "happy", "golden"];
+  let type;
 
-  const type = pool[Math.floor(Math.random() * pool.length)];
+  if (reflexDifficulty === "easy") {
+    type = "angry";
+  } else if (reflexDifficulty === "medium") {
+    type = Math.random() < 0.5 ? "angry" : "happy";
+  } else {
+    type = Math.random() < 0.05
+      ? "golden"
+      : (Math.random() < 0.5 ? "angry" : "happy");
+  }
+
   reflexMoles[position] = type;
 
   reflexRenderBoard();
 }
-  
+
 function reflexTap(index) {
   if (!reflexActive) return;
 
