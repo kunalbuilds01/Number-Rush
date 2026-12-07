@@ -706,6 +706,89 @@ body.welcome .nav{
   </button>
 
 </section>
+ 
+<section id="differenceLobby" class="screen">
+
+  <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">
+    ← Back to Home
+  </button>
+
+  <div style="text-align:center;padding:18px 0 24px">
+    <div class="tag gold">BRAIN TRAINING ARCADE</div>
+    <h1 style="font-size:34px;margin:12px 0">
+      FIND THE <span class="gold">DIFFERENCE</span>
+    </h1>
+    <p class="muted tiny">Look closer. Think faster. Find them all.</p>
+    <div style="font-size:55px;margin:15px">🔍</div>
+    <h2>Train Your Observation</h2>
+    <p class="muted tiny">Find hidden differences between two pictures and complete all 50 levels.</p>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+    <div class="card" style="text-align:center">
+      <div class="tiny muted">TOTAL LEVELS</div>
+      <h2 class="gold">50</h2>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="tiny muted">COMPLETED</div>
+      <h2 id="differenceCompleted">0/50</h2>
+    </div>
+  </div>
+
+  <div class="card section">
+    <div class="between">
+      <h3>YOUR PROGRESS</h3>
+      <span class="tag gold" id="differenceProgress">0%</span>
+    </div>
+    <div style="height:9px;background:#292929;border-radius:20px;overflow:hidden;margin-top:12px">
+      <div id="differenceProgressBar" style="height:100%;width:0%;background:#c49a43;border-radius:20px"></div>
+    </div>
+    <p class="tiny muted" id="differenceNextLevel" style="margin-top:12px">
+      Complete Level 1 to unlock Level 2.
+    </p>
+  </div>
+
+  <div class="card section">
+    <div class="tag gold">HOW TO PLAY</div>
+    <h2 style="margin:10px 0">Spot Every Difference</h2>
+
+    <div class="listitem">
+      <b>🔍 COMPARE TWO PICTURES</b>
+      <p class="tiny muted">Look carefully at both pictures. They may look identical, but some details are different.</p>
+    </div>
+
+    <div class="listitem">
+      <b>👆 FIND AND TAP</b>
+      <p class="tiny muted">Tap the different objects or details in the pictures.</p>
+    </div>
+
+    <div class="listitem">
+      <b>💡 USE HINTS</b>
+      <p class="tiny muted">If you get stuck, use a hint to help locate a difference.</p>
+    </div>
+
+    <div class="listitem">
+      <b>🏆 COMPLETE LEVELS</b>
+      <p class="tiny muted">Find every difference to complete a level and unlock the next one.</p>
+    </div>
+  </div>
+
+  <div class="card section">
+    <div class="between">
+      <h3>LEVEL SELECT</h3>
+      <span class="tag gold">50 LEVELS</span>
+    </div>
+    <p class="tiny muted">Complete levels in order. Locked levels will unlock automatically.</p>
+    <div id="differenceLevelGrid" class="grid"
+      style="grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px">
+    </div>
+  </div>
+
+  <button class="btn" onclick="startDifferenceGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
+    PLAY NEXT LEVEL →
+  </button>
+
+</section>
   
 <section id="memoryPlay" class="screen">
 
