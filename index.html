@@ -8,14 +8,14 @@
 <link rel="icon" type="image/jpeg" href="number-rush-logo.jpg">
 <style>
 :root{
-  --bg:#090a0c;
-  --panel:#14151a;
-  --panel2:#1c1e24;
+  --bg:#08090c;
+  --panel:#13141a;
+  --panel2:#1b1d25;
   --gold:#d8b45c;
-  --gold2:#f6e2a6;
+  --gold2:#f7e4aa;
   --text:#f5f2e9;
   --muted:#a6a39a;
-  --line:#30313a;
+  --line:#2e303a;
   --good:#6ee7a8;
   --bad:#ff6b6b;
 }
@@ -23,8 +23,9 @@
 body{
   margin:0;
   background:
-    radial-gradient(circle at 20% 0%,rgba(216,180,92,.14),transparent 40%),
-    radial-gradient(ellipse at 50% -20%,#292318 0%,#0f1014 45%,#07080a 100%);
+    radial-gradient(circle at 18% -5%,rgba(216,180,92,.16),transparent 42%),
+    radial-gradient(circle at 85% 15%,rgba(101,184,255,.08),transparent 38%),
+    radial-gradient(ellipse at 50% -20%,#262015 0%,#0e0f13 48%,#07080a 100%);
   color:var(--text);
   font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
   min-height:100vh;
@@ -32,31 +33,31 @@ body{
 }
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.app{max-width:980px;margin:auto;padding:18px 16px 48px}
+.app{max-width:980px;margin:auto;padding:16px 16px 96px}
 
-/* TOP BAR */
+/* TOP HEADER */
 .top{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:4px 0 22px;padding:10px 14px;
-  background:rgba(20,21,26,.78);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  border:1px solid rgba(216,180,92,.25);
+  margin:4px 0 20px;padding:10px 14px;
+  background:rgba(19,20,26,.82);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(216,180,92,.28);
   border-radius:18px;
-  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  box-shadow:0 12px 32px rgba(0,0,0,.48);
 }
 .brand{display:flex;align-items:center;font-weight:900;letter-spacing:.13em;color:var(--gold2);font-size:18px}
 .brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.2em;font-weight:700}
 .pill-box{text-align:right}
 .pill{
-  border:1px solid rgba(216,180,92,.4);
-  background:rgba(216,180,92,.08);
+  border:1px solid rgba(216,180,92,.45);
+  background:linear-gradient(135deg,rgba(216,180,92,.16),rgba(216,180,92,.05));
   border-radius:99px;padding:6px 12px;color:var(--gold2);font-size:12px;font-weight:800;
 }
 .xp-mini{height:4px;background:#25262e;border-radius:99px;overflow:hidden;margin-top:5px}
 .xp-mini i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0%;transition:width .4s ease}
 
-/* TYPOGRAPHY & LAYOUT */
+/* TYPOGRAPHY & CONTAINERS */
 h1,h2,h3,p{margin-top:0}
 h1{font-size:clamp(27px,6vw,44px);line-height:1.06;margin-bottom:9px;letter-spacing:-.01em}
 h2{font-size:22px;margin-bottom:8px}
@@ -67,33 +68,34 @@ h3{font-size:16px;margin-bottom:6px}
 
 .hero{
   padding:26px 22px;
-  border:1px solid rgba(216,180,92,.38);
+  border:1px solid rgba(216,180,92,.4);
   border-radius:22px;
-  background:linear-gradient(135deg,#231e14,#14151a 56%,#0f1014);
+  background:linear-gradient(135deg,#241e13,#14151b 55%,#0e0f14);
   box-shadow:0 20px 50px rgba(0,0,0,.55);
   margin-bottom:17px;
   position:relative;overflow:hidden;
 }
 .hero::before{
-  content:"";position:absolute;top:-50%;right:-20%;width:260px;height:260px;
-  background:radial-gradient(circle,rgba(216,180,92,.14),transparent 70%);
+  content:"";position:absolute;top:-50%;right:-15%;width:280px;height:280px;
+  background:radial-gradient(circle,rgba(216,180,92,.16),transparent 70%);
   pointer-events:none;
 }
-.hero p{color:#c9c4b8;max-width:600px}
+.hero p{color:#cbc6ba;max-width:600px}
 
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .card{
-  background:linear-gradient(145deg,#1b1c22,#121318);
+  background:linear-gradient(145deg,#1b1c23,#121319);
   border:1px solid var(--line);
   border-radius:18px;padding:16px;min-width:0;
-  box-shadow:0 8px 24px rgba(0,0,0,.28);
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
   transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
-.gamecard{position:relative;overflow:hidden;min-height:165px;display:flex;flex-direction:column;justify-content:space-between}
-.gamecard:hover{transform:translateY(-3px);border-color:rgba(216,180,92,.55);box-shadow:0 14px 32px rgba(0,0,0,.45)}
+.gamecard{position:relative;overflow:hidden;min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
+.gamecard:hover{transform:translateY(-3px);border-color:rgba(216,180,92,.6);box-shadow:0 16px 34px rgba(0,0,0,.48)}
 .gamecard:after{content:attr(data-num);position:absolute;right:14px;top:-4px;font-size:66px;font-weight:900;color:rgba(216,180,92,.08);pointer-events:none}
 .gameicon{font-size:28px;margin-bottom:8px}
 .gamecard p{font-size:12px;color:var(--muted);margin:5px 0 14px}
+.game-best-chip{font-size:10px;font-weight:800;color:var(--gold);letter-spacing:.06em;margin-bottom:8px;display:block}
 
 /* BUTTONS */
 .btn{
@@ -105,7 +107,7 @@ h3{font-size:16px;margin-bottom:6px}
 }
 .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 24px rgba(0,0,0,.5);filter:brightness(1.07)}
 .btn:active:not(:disabled){transform:scale(.96);box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.btn.secondary{background:#23242b;color:var(--text);border:1px solid #3f404a;box-shadow:none}
+.btn.secondary{background:#23242c;color:var(--text);border:1px solid #3f404a;box-shadow:none}
 .btn.secondary:hover:not(:disabled){border-color:var(--gold)}
 .btn.ghost{background:transparent;color:var(--gold2);border:1px solid #756035;box-shadow:none}
 .btn.danger{background:#3a2022;color:#ffb4b4;border:1px solid #673438;box-shadow:none}
@@ -132,7 +134,7 @@ h3{font-size:16px;margin-bottom:6px}
 .field:focus{border-color:var(--gold)}
 .listitem{padding:12px 0;border-bottom:1px solid var(--line)}
 .listitem:last-child{border:0}
-.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;border:1px solid #67552e;background:rgba(216,180,92,.08);color:var(--gold2);padding:4px 9px;border-radius:99px}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;border:1px solid #67552e;background:rgba(216,180,92,.1);color:var(--gold2);padding:4px 9px;border-radius:99px}
 
 /* PLAYHEAD & PROGRESS */
 .playhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:13px}
@@ -157,18 +159,63 @@ h3{font-size:16px;margin-bottom:6px}
 .progress{height:8px;background:#262730;border-radius:99px;overflow:hidden;margin:12px 0}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#a47a2d,var(--gold2));width:0%;transition:width .25s ease}
 
-/* MODAL */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;z-index:50}
-.modalbox{width:min(100%,540px);max-height:85vh;overflow:auto;background:#17181d;border:1px solid #68552f;border-radius:20px;padding:22px;box-shadow:0 25px 80px #000}
+/* MODALS (TERMS + SIGN IN POPUP) */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;z-index:80}
+.modalbox{width:min(100%,460px);max-height:88vh;overflow:auto;background:linear-gradient(160deg,#1c1d24,#121318);border:1px solid rgba(216,180,92,.45);border-radius:22px;padding:24px;box-shadow:0 28px 90px #000;animation:screenIn .25s ease-out}
 .check{display:flex;gap:9px;align-items:flex-start;color:#d6d1c5;font-size:13px;margin:14px 0}
 .footer{text-align:center;margin:28px 0 5px;color:#777;font-size:11px;letter-spacing:.04em}
 
+/* FLOATING DOCK NAVIGATION */
+.dock-nav{
+  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+  width:min(96vw,760px);z-index:40;
+  display:none;justify-content:space-around;align-items:center;gap:4px;
+  padding:7px 8px;
+  background:rgba(18,19,25,.88);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(216,180,92,.32);
+  border-radius:20px;
+  box-shadow:0 14px 40px rgba(0,0,0,.75);
+}
+body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
+.dock-btn{
+  flex:1;background:transparent;border:0;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:6px 4px;border-radius:13px;font-size:10px;font-weight:700;
+  transition:all .18s ease;
+}
+.dock-btn span.ico{font-size:18px;line-height:1}
+.dock-btn.active{
+  background:rgba(216,180,92,.16);
+  color:var(--gold2);
+  box-shadow:inset 0 0 0 1px rgba(216,180,92,.35);
+}
+.dock-btn:hover:not(.active){color:var(--text);background:rgba(255,255,255,.04)}
+
+/* STATS BAR VISUALS */
+.stat-bar-row{margin:12px 0}
+.stat-bar-track{height:10px;background:#1e2028;border-radius:99px;overflow:hidden;margin-top:6px;border:1px solid #2c2e38}
+.stat-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .5s ease}
+
+/* ACHIEVEMENT CARDS */
+.badge-card{
+  background:linear-gradient(145deg,#1b1c23,#121318);
+  border:1px solid var(--line);border-radius:16px;padding:14px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+}
+.badge-card.unlocked{
+  border-color:rgba(216,180,92,.55);
+  background:linear-gradient(145deg,#241d11,#14151b);
+  box-shadow:0 8px 24px rgba(216,180,92,.1);
+}
+
 /* TOAST & CONFETTI */
-#toastContainer{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,380px)}
+#toastContainer{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,380px)}
 .toast{
-  background:rgba(24,25,32,.95);border:1px solid var(--gold);color:var(--text);
-  padding:12px 16px;border-radius:14px;font-size:13px;font-weight:700;
-  box-shadow:0 12px 30px rgba(0,0,0,.6);text-align:center;
+  background:rgba(22,23,30,.96);border:1px solid var(--gold);color:var(--text);
+  padding:11px 16px;border-radius:14px;font-size:13px;font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,.65);text-align:center;
   animation:screenIn .2s ease-out;
 }
 #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:9998}
@@ -240,14 +287,6 @@ h3{font-size:16px;margin-bottom:6px}
 @keyframes loadPulse{to{transform:scale(1.2);filter:drop-shadow(0 0 18px #ffd54f)}}
 @keyframes loadMove{0%{transform:translateX(-110%)}100%{transform:translateX(550%)}}
 
-/* BOTTOM NAV */
-.nav{
-  display:none;gap:8px;overflow:auto;padding:8px;
-  background:rgba(20,21,26,.85);border:1px solid var(--line);border-radius:16px;
-}
-.nav button{white-space:nowrap;flex:1}
-body.welcome .nav{display:none}
-
 /* MEMORY RUSH TILE EFFECTS */
 #memoryTiles button{
   min-height:85px;border-radius:16px;
@@ -302,12 +341,50 @@ body.welcome .nav{display:none}
 }
 .diff-pic-box{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 
+/* COLOR CLASH (5TH GAME) */
+.color-arena{
+  background:radial-gradient(circle at 50% 30%,#232533,#101117 75%);
+  border:2px solid #3c3e4f;border-radius:22px;padding:24px 16px;
+  text-align:center;transition:border-color .25s,box-shadow .25s;
+}
+.color-arena.fever{
+  border-color:#ffd54f;
+  box-shadow:0 0 32px rgba(255,213,79,.32),inset 0 0 24px rgba(255,213,79,.12);
+}
+.clash-rule-badge{
+  display:inline-block;padding:6px 14px;border-radius:99px;font-size:11px;font-weight:900;
+  letter-spacing:.12em;background:#262836;color:var(--gold2);border:1px solid rgba(216,180,92,.4);
+  margin-bottom:14px;
+}
+.clash-rule-badge.flip{
+  background:#3b1d28;color:#ff8fa3;border-color:#ff6b8b;
+}
+.clash-word{
+  font-size:clamp(44px,12vw,74px);font-weight:1000;letter-spacing:.06em;
+  margin:10px 0 18px;text-shadow:0 6px 24px rgba(0,0,0,.7);
+  user-select:none;transition:transform .12s ease;
+}
+.clash-btn-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;max-width:440px;margin:auto;
+}
+.clash-btn-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.clash-choice{
+  padding:16px 10px;border-radius:16px;border:2px solid rgba(255,255,255,.16);
+  font-weight:900;font-size:15px;letter-spacing:.08em;color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.65);
+  box-shadow:0 6px 16px rgba(0,0,0,.35);
+  transition:transform .1s,filter .15s;
+}
+.clash-choice:active{transform:scale(.93)}
+
 @media(max-width:560px){
   .grid{grid-template-columns:1fr}
   .hero{padding:21px 17px}
-  .app{padding:12px 12px 34px}
+  .app{padding:12px 12px 92px}
   #differencePictures{grid-template-columns:1fr 1fr!important;gap:6px!important}
   #differencePictures.stacked{grid-template-columns:1fr!important}
+  .dock-btn{font-size:9px;padding:5px 2px}
+  .dock-btn span.ico{font-size:16px}
 }
 @media(max-width:430px){
   .number-levels{grid-template-columns:1fr}
@@ -318,7 +395,7 @@ body.welcome .nav{display:none}
 }
 </style>
 </head>
-<body>
+<body class="welcome">
 <canvas id="confettiCanvas"></canvas>
 <div id="toastContainer"></div>
 
@@ -361,12 +438,12 @@ body.welcome .nav{display:none}
 
 <section id="home" class="screen">
   <div class="hero">
-    <div class="tag">FOCUS · MEMORY · REFLEX · OBSERVATION</div>
+    <div class="tag">FOCUS · MEMORY · REFLEX · OBSERVATION · AGILITY</div>
     <h1>Train your mind.<br><span class="gold">Master your speed.</span></h1>
-    <p>Four playable brain challenges. Build your streak, beat your best scores and sharpen your skills one round at a time.</p>
+    <p>Five high-energy brain challenges. Build your streak, climb the global leaderboard, and sharpen your reflexes.</p>
     <div class="row">
       <button class="btn secondary" onclick="show('help')">How to Play</button>
-      <button class="btn ghost" onclick="show('profile')">Player Profile</button>
+      <button class="btn ghost" id="homeAuthQuickBtn" onclick="openAuthPopup()">☁️ Cloud Sign In</button>
     </div>
   </div>
 
@@ -376,7 +453,7 @@ body.welcome .nav{display:none}
     <div class="stat"><b id="homeStreak">0</b><span>DAY STREAK</span></div>
   </div>
 
-  <div class="card section" style="border:1px solid rgba(216,180,92,.45);background:linear-gradient(135deg,#241b0c,#121318)">
+  <div class="card section" style="border:1px solid rgba(216,180,92,.48);background:linear-gradient(135deg,#241b0c,#121318)">
     <div class="between">
       <div>
         <div class="tag gold">GLOBAL COMPETITION</div>
@@ -389,7 +466,7 @@ body.welcome .nav{display:none}
 
   <div class="section between">
     <h2>Choose your challenge</h2>
-    <span class="tag">4 GAME MODES</span>
+    <span class="tag">5 GAME MODES</span>
   </div>
 
   <div class="grid">
@@ -397,36 +474,63 @@ body.welcome .nav{display:none}
       <div>
         <div class="gameicon">◉</div>
         <h3>Number Rush</h3>
-        <p>Find numbers in order while the ring rotates.</p>
+        <p>Find numbers 1 to 40 in order while the ring rotates.</p>
       </div>
-      <button class="btn" onclick="startGame('number')">Play Now →</button>
+      <div>
+        <span class="game-best-chip" id="homeBestNumber">BEST: 0</span>
+        <button class="btn" style="width:100%" onclick="startGame('number')">Play Now →</button>
+      </div>
     </div>
 
     <div class="card gamecard" data-num="02">
       <div>
         <div class="gameicon">▦</div>
         <h3>Memory Rush</h3>
-        <p>Remember the sequence and repeat it correctly.</p>
+        <p>Remember the glowing sequence and repeat it accurately.</p>
       </div>
-      <button class="btn" onclick="show('memoryLobby')">Play Now →</button>
+      <div>
+        <span class="game-best-chip" id="homeBestMemory">BEST: 0</span>
+        <button class="btn" style="width:100%" onclick="show('memoryLobby')">Play Now →</button>
+      </div>
     </div>
 
     <div class="card gamecard" data-num="03">
       <div>
         <div class="gameicon">🔨</div>
         <h3>Reflex Rush</h3>
-        <p>Smash the moles. Test your speed and precision.</p>
+        <p>Smash the angry moles. Avoid traps and hit golden bonuses.</p>
       </div>
-      <button class="btn" onclick="show('reflexLobby')">Play Now →</button>
+      <div>
+        <span class="game-best-chip" id="homeBestReflex">BEST: 0</span>
+        <button class="btn" style="width:100%" onclick="show('reflexLobby')">Play Now →</button>
+      </div>
     </div>
 
     <div class="card gamecard" data-num="04">
       <div>
         <div class="gameicon">🔍</div>
         <h3>Find The Difference</h3>
-        <p>Spot 5 micro-differences in dense, detailed scenes across 50 levels.</p>
+        <p>Spot 5 micro-differences in dense scenes across 50 levels.</p>
       </div>
-      <button class="btn" onclick="show('differenceLobby'); differenceUpdateLobby()">Play Now →</button>
+      <div>
+        <span class="game-best-chip" id="homeBestDiff">LEVELS: 0/50</span>
+        <button class="btn" style="width:100%" onclick="show('differenceLobby'); differenceUpdateLobby()">Play Now →</button>
+      </div>
+    </div>
+
+    <div class="card gamecard" data-num="05" style="border-color:rgba(216,180,92,.45);grid-column:1/-1">
+      <div class="between" style="align-items:flex-start">
+        <div>
+          <div class="tag gold" style="margin-bottom:8px">🔥 ADDICTIVE NEW MODE</div>
+          <h3>🎨 Color Clash — Stroop Frenzy</h3>
+          <p style="max-width:560px">Don't read the word—tap the INK COLOR! Build streaks to trigger 5x FEVER MODE and beat your 30-second high score.</p>
+        </div>
+        <div style="font-size:36px">🎨</div>
+      </div>
+      <div class="between" style="margin-top:8px">
+        <span class="game-best-chip" id="homeBestClash" style="margin:0">BEST: 0</span>
+        <button class="btn" onclick="show('clashLobby')">Play Color Clash →</button>
+      </div>
     </div>
   </div>
 
@@ -442,6 +546,89 @@ body.welcome .nav{display:none}
       <p class="muted tiny">Track personal bests, accuracy and recent rounds.</p>
       <button class="btn secondary" onclick="show('stats')">View statistics</button>
     </div>
+  </div>
+</section>
+
+<!-- 5TH GAME LOBBY: COLOR CLASH -->
+<section id="clashLobby" class="screen">
+  <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
+
+  <div style="text-align:center;padding:14px 0 22px">
+    <div class="tag gold">NEURO-AGILITY CHALLENGE</div>
+    <h1 style="font-size:34px;margin:12px 0">COLOR <span class="gold">CLASH</span></h1>
+    <p class="muted tiny">Your eyes read the word. Your brain must tap the ink color.</p>
+    <div style="font-size:50px;margin:14px">🎨</div>
+    <h2>Trigger 5x Fever Mode</h2>
+    <p class="muted tiny">Every 4 correct hits in a row boosts your score multiplier up to 5x!</p>
+  </div>
+
+  <div class="section">
+    <div class="between">
+      <h3>CHOOSE DIFFICULTY</h3>
+      <span class="tag gold">3 INTENSITIES</span>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr;gap:10px">
+      <div class="card" id="clashEasy" onclick="selectClashDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
+        <div class="between"><h3>🌱 EASY · 4 COLORS</h3><span class="tag gold">CLASSIC STROOP</span></div>
+        <p class="tiny muted">Red, Blue, Green, Yellow. Always tap the INK COLOR.</p>
+        <div class="tiny gold" id="clashEasyStatus">✓ SELECTED</div>
+      </div>
+
+      <div class="card" id="clashMedium" onclick="selectClashDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
+        <div class="between"><h3>⚡ MEDIUM · 6 COLORS + SHUFFLE</h3><span class="tag">DYNAMIC</span></div>
+        <p class="tiny muted">6 colors and buttons shuffle positions every 3 hits!</p>
+        <div class="tiny muted" id="clashMediumStatus">TAP TO SELECT</div>
+      </div>
+
+      <div class="card" id="clashHard" onclick="selectClashDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
+        <div class="between"><h3>🔥 HARD · RULE FLIP TRAP</h3><span class="tag">MIND BENDER</span></div>
+        <p class="tiny muted">Switches randomly between "TAP INK COLOR" and "TAP WORD MEANING"!</p>
+        <div class="tiny muted" id="clashHardStatus">TAP TO SELECT</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card section">
+    <div class="between">
+      <span class="tiny muted">YOUR COLOR CLASH BEST</span>
+      <b class="gold" id="clashLobbyBest">0</b>
+    </div>
+  </div>
+
+  <button class="btn" onclick="startClashGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">START COLOR CLASH →</button>
+</section>
+
+<!-- 5TH GAME PLAY SCREEN: COLOR CLASH -->
+<section id="clashPlay" class="screen">
+  <button class="btn secondary" onclick="quitClashGame()" style="width:auto;margin-bottom:14px">← Quit Round</button>
+
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+    <div class="card" style="text-align:center;padding:10px 4px">
+      <div class="tiny muted">TIME</div>
+      <h2 id="clashTime" style="margin:0">30s</h2>
+    </div>
+    <div class="card" style="text-align:center;padding:10px 4px">
+      <div class="tiny muted">SCORE</div>
+      <h2 id="clashScore" style="margin:0">0</h2>
+    </div>
+    <div class="card" style="text-align:center;padding:10px 4px">
+      <div class="tiny muted">STREAK</div>
+      <h2 id="clashStreak" style="margin:0">0</h2>
+    </div>
+    <div class="card" style="text-align:center;padding:10px 4px">
+      <div class="tiny muted">MULTI</div>
+      <h2 id="clashMulti" class="gold" style="margin:0">1x</h2>
+    </div>
+  </div>
+
+  <div class="progress" style="margin-bottom:14px"><i id="clashFeverBar"></i></div>
+
+  <div class="color-arena" id="clashArena">
+    <div class="clash-rule-badge" id="clashRuleBadge">TAP THE INK COLOR</div>
+    <div class="clash-word" id="clashWord" style="color:#ff5252">BLUE</div>
+    <p class="tiny muted" id="clashFeedback" style="margin-bottom:16px">React fast! Wrong tap resets multiplier & costs 2s.</p>
+    <div class="clash-btn-grid" id="clashButtons"></div>
   </div>
 </section>
 
@@ -486,9 +673,9 @@ body.welcome .nav{display:none}
     </div>
   </div>
 
-  <p class="tiny muted" style="text-align:center;margin:15px 0">
-    Sign in through your Profile to access the Elite Leaderboard.
-  </p>
+  <div style="text-align:center;margin:15px 0">
+    <button class="btn ghost" id="lbSignInPromptBtn" onclick="openAuthPopup()">Sign in to sync & join Leaderboard</button>
+  </div>
 
   <div class="section">
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
@@ -507,110 +694,48 @@ body.welcome .nav{display:none}
   <div class="card" id="lbList">
     <p class="muted tiny">Leaderboard will appear here.</p>
   </div>
-
-  <p class="tiny muted section">Rankings are based on account-submitted game data and are not yet server-verified.</p>
 </section>
 
 <section id="help" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back</button>
-
-  <div class="hero" style="padding-bottom:12px">
+  <div class="hero" style="padding-bottom:14px">
     <div class="tag gold">PLAYER GUIDE</div>
     <h1>HOW TO <span class="gold">PLAY</span></h1>
-    <p>Everything you need to know before starting. Learn the objective, controls, difficulty levels and scoring for all four playable games.</p>
+    <p>Master all five brain challenges in the arcade. Learn the rules, scoring multipliers, and pro tips.</p>
   </div>
 
   <div class="card section" style="border:1px solid #c49a43">
     <div class="tag gold">01 · NUMBER RUSH</div>
     <h2 style="margin:10px 0">Find all 40 numbers</h2>
-    <p class="muted">A speed and focus challenge. Numbers from 1 to 40 appear in a shuffled layout. Your job is to find them in the correct ascending order before the timer runs out.</p>
-
-    <div class="card section">
-      <h3>THE 3 DIFFICULTY LEVELS</h3>
-      <div class="listitem">
-        <b class="gold">🌱 EASY · Static Grid</b>
-        <p class="tiny muted">All 40 numbers stay in a fixed 5-column grid. Nothing rotates, so you can focus on learning the sequence and building speed.</p>
-      </div>
-      <div class="listitem">
-        <b class="gold">⚡ MEDIUM · One Rotating Ring</b>
-        <p class="tiny muted">All 40 numbers are placed around one circular ring that rotates clockwise. Keep tracking the next number as the ring moves.</p>
-      </div>
-      <div class="listitem">
-        <b class="gold">🔥 HARD · Three Concentric Rings</b>
-        <p class="tiny muted">The outer ring rotates clockwise, the middle ring also rotates clockwise, and the inner ring rotates anticlockwise. All three rings move at the same time.</p>
-      </div>
-    </div>
-
-    <div class="card section">
-      <h3>HOW A ROUND WORKS</h3>
-      <ol class="tiny">
-        <li>Every round begins with 60 seconds on the clock.</li>
-        <li>Find and tap <b>1</b>, then <b>2</b>, then <b>3</b> — continue in order until <b>40</b>.</li>
-        <li>Correct taps add 10 base points plus a combo bonus.</li>
-        <li>A wrong tap resets your combo and removes 2 seconds from the timer.</li>
-      </ol>
-    </div>
+    <p class="tiny muted">Tap numbers 1 to 40 in ascending order before the 60-second clock expires. Choose Easy (Static Grid), Medium (1 Rotating Ring), or Hard (3 Concentric Rings). Wrong taps cost 2 seconds.</p>
   </div>
 
   <div class="card section">
     <div class="tag gold">02 · MEMORY RUSH</div>
     <h2 style="margin:10px 0">Watch. Remember. Repeat.</h2>
-    <p class="muted">Memory Rush tests how carefully you can observe and remember a sequence of glowing tiles.</p>
-    <div class="listitem">
-      <b>01 · WATCH THE SEQUENCE</b>
-      <p class="tiny muted">Tiles light up one after another. Watch closely and remember the exact order.</p>
-    </div>
-    <div class="listitem">
-      <b>02 · REPEAT IT</b>
-      <p class="tiny muted">When the sequence finishes, tap the same tiles in precisely the same order.</p>
-    </div>
-    <div class="listitem">
-      <b>03 · DIFFICULTIES</b>
-      <p class="tiny muted">Easy (6 tiles), Medium (9 tiles), and Hard (12 tiles).</p>
-    </div>
+    <p class="tiny muted">Observe the glowing tile sequence and repeat it in exact order across Easy (6 tiles), Medium (9 tiles), or Hard (12 tiles).</p>
   </div>
 
   <div class="card section">
     <div class="tag gold">03 · REFLEX RUSH</div>
     <h2 style="margin:10px 0">React fast. Choose wisely.</h2>
-    <p class="muted">A 30-second reaction challenge played on a 3×3 board.</p>
-    <div class="listitem">
-      <b>😠 ANGRY MOLE · HIT IT</b>
-      <p class="tiny muted">Tap the Angry Mole to earn 10+ points with combo bonuses.</p>
-    </div>
-    <div class="listitem">
-      <b>😊 HAPPY MOLE · AVOID IT</b>
-      <p class="tiny muted">Do not tap the Happy Mole. Hitting it deducts 5 points and breaks your combo.</p>
-    </div>
-    <div class="listitem">
-      <b>✨ GOLDEN MOLE · BONUS</b>
-      <p class="tiny muted">In Hard difficulty, hit the Golden Mole to earn 30 bonus points.</p>
-    </div>
+    <p class="tiny muted">30-second 3×3 mole smasher. Hit 😠 Angry Moles (+11 to +20 pts), avoid 😊 Happy Moles (-5 pts), and catch rare 🌟 Golden Moles (+30 pts).</p>
   </div>
 
   <div class="card section">
     <div class="tag gold">04 · FIND THE DIFFERENCE</div>
-    <h2 style="margin:10px 0">Eagle-Eye Micro-Puzzle</h2>
-    <p class="muted">A 50-level extreme observation challenge. Each picture contains 60+ detailed elements with 5 subtle micro-differences.</p>
-    <div class="listitem">
-      <b>👆 PRECISION TAPPING</b>
-      <p class="tiny muted">Zoom in with your eyes—look at tiny shapes, colors, missing bolts, stars, and angles. Wrong taps deduct 4 to 5 seconds!</p>
-    </div>
-    <div class="listitem">
-      <b>💡 USE YOUR HINTS</b>
-      <p class="tiny muted">You get 3 hints per level to highlight an unfound difference.</p>
-    </div>
-    <div class="listitem">
-      <b>🏆 LEVELS & XP</b>
-      <p class="tiny muted">First-time completion awards 100 base XP plus remaining time bonus (5 XP per second left).</p>
-    </div>
+    <h2 style="margin:10px 0">Eagle-Eye 50-Level Puzzle</h2>
+    <p class="tiny muted">Compare Picture A and Picture B to spot 5 subtle micro-differences per level. Use 3 hints if stuck. First completion grants 100 XP + time bonus.</p>
   </div>
 
-  <button class="btn" onclick="show('home')" style="width:100%;margin:8px 0">GOT IT · BACK TO HOME</button>
+  <div class="card section" style="border:1px solid #c49a43">
+    <div class="tag gold">05 · COLOR CLASH</div>
+    <h2 style="margin:10px 0">Beat the Stroop Effect</h2>
+    <p class="tiny muted">A color word appears painted in a different ink color. Follow the rule badge at the top (<b>TAP THE INK COLOR</b> or <b>TAP WORD MEANING</b> in Hard mode). Build streaks to unlock <b>5x FEVER MODE</b>!</p>
+  </div>
 </section>
 
 <section id="memoryLobby" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back to Home</button>
+  <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
 
   <div style="text-align:center;padding:18px 0 24px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
@@ -653,7 +778,6 @@ body.welcome .nav{display:none}
       <span class="tiny muted">YOUR PERSONAL BEST</span>
       <b class="gold" id="memoryLobbyBest">0</b>
     </div>
-    <p class="tiny muted" style="margin-bottom:0">Your best Memory Rush score.</p>
   </div>
 
   <button class="btn" onclick="startMemoryGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">START GAME →</button>
@@ -701,8 +825,6 @@ body.welcome .nav{display:none}
   <div class="card section">
     <div class="tag gold">HOW TO PLAY</div>
     <h2 style="margin:10px 0">Master Your Reflexes</h2>
-    <p class="tiny muted">You have 30 seconds. Hit the right moles, avoid wrong ones and score as high as possible!</p>
-
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
         <img src="angry_mole.png" style="width:72px;height:72px;object-fit:contain">
@@ -713,7 +835,6 @@ body.welcome .nav{display:none}
         </div>
       </div>
     </div>
-
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
         <img src="happy_mole.png" style="width:72px;height:72px;object-fit:contain">
@@ -724,7 +845,6 @@ body.welcome .nav{display:none}
         </div>
       </div>
     </div>
-
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
         <img src="golden_mole.png" style="width:72px;height:72px;object-fit:contain">
@@ -779,23 +899,6 @@ body.welcome .nav{display:none}
       <div id="differenceProgressBar" style="height:100%;width:0%;background:#c49a43;border-radius:20px;transition:width .3s ease"></div>
     </div>
     <p class="tiny muted" id="differenceNextLevel" style="margin-top:12px">Complete Level 1 to unlock Level 2.</p>
-  </div>
-
-  <div class="card section">
-    <div class="tag gold">DIFFICULTY TIERS</div>
-    <h2 style="margin:10px 0">Progressive Challenge</h2>
-    <div class="listitem">
-      <b>🔍 LEVELS 1–15 · SHARP MODE</b>
-      <p class="tiny muted">Dense scenes with 60+ objects. 60 seconds timer, -4s wrong tap penalty.</p>
-    </div>
-    <div class="listitem">
-      <b>⚡ LEVELS 16–35 · MASTER MODE</b>
-      <p class="tiny muted">Smaller precision tap zones and subtler color/geometry shifts.</p>
-    </div>
-    <div class="listitem">
-      <b>🔥 LEVELS 36–50 · INSANE MODE</b>
-      <p class="tiny muted">50 seconds clock, ultra-tight hitboxes, and -5s wrong tap penalty!</p>
-    </div>
   </div>
 
   <div class="card section">
@@ -857,7 +960,6 @@ body.welcome .nav{display:none}
     </div>
   </div>
 
-  <!-- VICTORY / FAIL SUMMARY CARD -->
   <div id="differenceEndCard" class="card section hidden" style="border:2px solid var(--gold);background:linear-gradient(145deg,#251d0e,#131419);text-align:center">
     <div class="tag gold" id="diffEndTag">LEVEL COMPLETE</div>
     <h2 id="diffEndTitle" style="margin:10px 0 6px">🏆 Awesome Job!</h2>
@@ -960,91 +1062,126 @@ body.welcome .nav{display:none}
   </div>
 </section>
 
+<!-- UPGRADED PROFILE PAGE -->
 <section id="profile" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">← Back</button>
-  <div class="card section" id="accountCard">
-    <h3>☁️ Number Rush Account</h3>
+  <div class="hero" style="margin-bottom:16px">
+    <div class="between">
+      <div class="row">
+        <div style="font-size:48px;background:#1e2028;width:72px;height:72px;display:grid;place-items:center;border-radius:20px;border:1px solid var(--gold)" id="avatarView">⚡</div>
+        <div>
+          <div class="tag gold" id="profileRankTag">BEGINNER</div>
+          <h2 id="profileName" style="margin:6px 0 2px;font-size:24px">Player</h2>
+          <div class="tiny" id="profileLevel">Level 1 · 0 XP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card section" id="accountCard" style="border:1px solid rgba(216,180,92,.35)">
+    <div class="between">
+      <h3>☁️ Cloud Sync & Account</h3>
+      <span class="tag" id="cloudBadge">LOCAL</span>
+    </div>
     <p class="tiny" id="authStatus">Not signed in · Progress saved locally</p>
-    <p class="tiny" id="authMessage">Sign in to sync your progress.</p>
+    <p class="tiny muted" id="authMessage">Sign in to backup XP, levels & join the Elite Leaderboard.</p>
 
     <div id="loginOptions" style="display:none">
-      <button class="btn" onclick="googleLogin()">Continue with Google</button>
-      <div class="section">
+      <button class="btn" style="width:100%" onclick="googleLogin()">Continue with Google</button>
+      <div class="section" style="margin-bottom:0">
         <input class="field" id="authEmail" type="email" placeholder="Email address">
         <input class="field" id="authPassword" type="password" placeholder="Password" style="margin-top:9px">
-        <div class="row section">
-          <button class="btn secondary" onclick="emailSignup()">Create account</button>
-          <button class="btn secondary" onclick="emailLogin()">Sign in</button>
+        <div class="row" style="margin-top:10px">
+          <button class="btn secondary" style="flex:1" onclick="emailSignup()">Create account</button>
+          <button class="btn secondary" style="flex:1" onclick="emailLogin()">Sign in</button>
         </div>
       </div>
     </div>
 
-    <button id="signOutBtn" class="btn danger" onclick="logoutUser()" style="display:none">Sign out</button>
+    <button id="signOutBtn" class="btn danger" onclick="logoutUser()" style="display:none;margin-top:10px">Sign out</button>
   </div>
 
-  <h2>Player Profile</h2>
   <div class="card section">
-    <div class="row">
-      <div style="font-size:38px" id="avatarView">⚡</div>
-      <div>
-        <h3 id="profileName">Player</h3>
-        <div class="tiny" id="profileLevel">Level 1 · Beginner</div>
-      </div>
-    </div>
+    <h3>Customize Identity</h3>
     <div class="section">
-      <label class="tiny">PLAYER NAME</label>
-      <input id="nameInput" class="field" maxlength="18" placeholder="Choose a display name">
+      <label class="tiny">PLAYER DISPLAY NAME</label>
+      <input id="nameInput" class="field" maxlength="18" placeholder="Choose a display name" style="margin-top:6px">
     </div>
-    <label class="tiny">CHOOSE AVATAR</label>
+    <label class="tiny">SELECT AVATAR</label>
     <div class="row section" id="avatars"></div>
-    <button class="btn" onclick="saveProfile()">Save profile</button>
+    <button class="btn" style="width:100%" onclick="saveProfile()">Save Profile Changes</button>
   </div>
-  <p class="tiny">Sign in to sync your progress across devices. You can also play without signing in.</p>
 </section>
 
+<!-- UPGRADED STATS PAGE -->
 <section id="stats" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">← Back</button>
-  <h2>Performance Statistics</h2>
+  <div class="hero" style="padding:20px">
+    <div class="tag gold">ANALYTICS</div>
+    <h1 style="font-size:28px;margin:8px 0 4px">Performance <span class="gold">Stats</span></h1>
+    <p class="tiny muted" style="margin:0">Your cognitive speed, accuracy, and high-score breakdown.</p>
+  </div>
+
   <div class="statgrid section">
     <div class="stat"><b id="sGames">0</b><span>ROUNDS</span></div>
     <div class="stat"><b id="sAccuracy">—</b><span>ACCURACY</span></div>
     <div class="stat"><b id="sXP">0</b><span>TOTAL XP</span></div>
   </div>
-  <div class="card section"><h3>Personal bests</h3><div id="bests"></div></div>
-  <div class="card section"><h3>Recent activity</h3><div id="history" class="tiny">Finish a round to see your activity here.</div></div>
-</section>
 
-<section id="achievements" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">← Back</button>
-  <h2>Achievements</h2>
-  <p class="muted tiny">Earn milestones as you play.</p>
-  <div class="card section" id="badges"></div>
-</section>
-
-<section id="settings" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">← Back</button>
-  <h2>Settings & Privacy</h2>
   <div class="card section">
-    <div class="listitem between"><span>Sound effects & music</span><input type="checkbox" id="soundToggle" checked onchange="setPref('sound',this.checked)"></div>
-    <div class="listitem between"><span>Vibration (where supported)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
-    <div class="listitem between"><span>Reduced motion</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
+    <div class="between">
+      <h3>Personal Bests Breakdown</h3>
+      <span class="tag gold" id="statsBrainScoreTag">BRAIN SCORE: 0</span>
+    </div>
+    <div id="bests"></div>
+  </div>
+
+  <div class="card section">
+    <h3>Recent Activity</h3>
+    <div id="history" class="tiny">Finish a round to see your activity here.</div>
+  </div>
+</section>
+
+<!-- UPGRADED ACHIEVEMENTS PAGE -->
+<section id="achievements" class="screen">
+  <div class="hero" style="padding:20px">
+    <div class="between">
+      <div>
+        <div class="tag gold">MILESTONES</div>
+        <h1 style="font-size:28px;margin:8px 0 4px">Arcade <span class="gold">Awards</span></h1>
+        <p class="tiny muted" style="margin:0">Unlock trophies by mastering all five brain games.</p>
+      </div>
+      <div class="pill" id="badgeCounterPill">0 / 9</div>
+    </div>
+  </div>
+  <div class="grid section" id="badges"></div>
+</section>
+
+<!-- UPGRADED SETTINGS PAGE -->
+<section id="settings" class="screen">
+  <div class="hero" style="padding:20px">
+    <div class="tag gold">PREFERENCES</div>
+    <h1 style="font-size:28px;margin:8px 0 4px">Settings & <span class="gold">Themes</span></h1>
+    <p class="tiny muted" style="margin:0">Customize audio, haptics, and arcade color accents.</p>
+  </div>
+
+  <div class="card section">
+    <h3>Audio & Feedback</h3>
+    <div class="listitem between"><span>Sound effects & ambient music</span><input type="checkbox" id="soundToggle" checked onchange="setPref('sound',this.checked)"></div>
+    <div class="listitem between"><span>Haptic vibration (mobile)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
+    <div class="listitem between"><span>Reduced motion effects</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
     <div class="listitem">
-      <label class="tiny">COLOUR THEME</label>
-      <select class="field" id="themeSelect" onchange="setTheme(this.value)">
-        <option value="gold">Midnight Gold</option>
-        <option value="blue">Electric Blue</option>
-        <option value="purple">Royal Purple</option>
-        <option value="green">Emerald</option>
+      <label class="tiny">ARCADE ACCENT THEME</label>
+      <select class="field" id="themeSelect" onchange="setTheme(this.value)" style="margin-top:6px">
+        <option value="gold">Midnight Gold (Default)</option>
+        <option value="blue">Electric Cyber Blue</option>
+        <option value="purple">Royal Neon Purple</option>
+        <option value="green">Emerald Matrix</option>
       </select>
     </div>
   </div>
+
   <div class="card section">
-    <h3>Privacy & data</h3>
-    <p class="tiny">Your profile and game progress are stored locally in this browser and synced to your Number Rush account if you sign in.</p>
-  </div>
-  <div class="card section">
-    <h3>Terms & Conditions</h3>
-    <p class="tiny">For entertainment and practice. No guaranteed improvement in intelligence, memory or academic results. Designed for a general audience aged 8 and above.</p>
+    <h3>Privacy & Terms</h3>
+    <p class="tiny">Progress is stored locally on your device and synced securely when signed in. Designed for entertainment and cognitive practice for ages 8+.</p>
   </div>
 </section>
 
@@ -1110,16 +1247,16 @@ body.welcome .nav{display:none}
     </div>
   </div>
   <div class="row">
-    <button class="btn" id="againBtn" onclick="lastMode === 'reflex' ? startReflexGame() : startGame(lastMode, true)">Play Again</button>
+    <button class="btn" id="againBtn" onclick="replayLastMode()">Play Again ↻</button>
     <button class="btn ghost" onclick="show('home')">Home</button>
   </div>
 </section>
 
 <section id="feedback" class="screen">
-  <div class="hero">
-    <div class="tag">FEEDBACK CENTER</div>
-    <h1>Your Voice.<br><span class="gold">Our Upgrade.</span></h1>
-    <p>Help us make Number Rush better. Every suggestion matters.</p>
+  <div class="hero" style="padding:20px">
+    <div class="tag gold">FEEDBACK CENTER</div>
+    <h1 style="font-size:28px;margin:8px 0 4px">Your Voice. <span class="gold">Our Upgrade.</span></h1>
+    <p class="tiny muted" style="margin:0">Report a bug, request a feature, or share your score feedback.</p>
   </div>
 
   <div class="card section">
@@ -1134,7 +1271,7 @@ body.welcome .nav{display:none}
     <label class="check"><input type="checkbox" name="feedbackType" value="Appreciation"> ❤️ I love Number Rush</label>
 
     <h3 class="gold section">Tell us more</h3>
-    <textarea class="field" id="feedbackMessage" rows="5" placeholder="Write your feedback here..."></textarea>
+    <textarea class="field" id="feedbackMessage" rows="4" placeholder="Write your feedback here..."></textarea>
 
     <div class="row section">
       <button class="btn" id="feedbackSubmitBtn" onclick="submitFeedback()">Submit Feedback →</button>
@@ -1144,18 +1281,21 @@ body.welcome .nav{display:none}
 </section>
 </main>
 
-<div class="nav section">
-  <button class="btn secondary" onclick="show('home')">Home</button>
-  <button class="btn secondary" onclick="show('help')">Help</button>
-  <button class="btn secondary" onclick="show('profile')">Profile</button>
-  <button class="btn secondary" onclick="show('stats')">Stats</button>
-  <button class="btn secondary" onclick="show('achievements')">Awards</button>
-  <button class="btn secondary" onclick="show('settings')">Settings</button>
-  <button class="btn" onclick="show('feedback')">✦ Feedback</button>
-</div>
-<div class="footer">CREATED BY KUNAL SINGLA · BRAIN TRAINING ARCADE<br>Progress is saved automatically.</div>
+<!-- MODERN FLOATING DOCK NAVIGATION -->
+<nav class="dock-nav" id="dockNav">
+  <button class="dock-btn active" data-nav="home" onclick="show('home')"><span class="ico">🎮</span>Arcade</button>
+  <button class="dock-btn" data-nav="help" onclick="show('help')"><span class="ico">📘</span>Guide</button>
+  <button class="dock-btn" data-nav="profile" onclick="show('profile')"><span class="ico">👤</span>Profile</button>
+  <button class="dock-btn" data-nav="stats" onclick="show('stats')"><span class="ico">📊</span>Stats</button>
+  <button class="dock-btn" data-nav="achievements" onclick="show('achievements')"><span class="ico">🏅</span>Awards</button>
+  <button class="dock-btn" data-nav="settings" onclick="show('settings')"><span class="ico">⚙️</span>Settings</button>
+  <button class="dock-btn" data-nav="feedback" onclick="show('feedback')"><span class="ico">💬</span>Feedback</button>
+</nav>
+
+<div class="footer">CREATED BY KUNAL SINGLA · BRAIN TRAINING ARCADE<br>Progress is saved locally & synced with cloud account.</div>
 </div>
 
+<!-- TERMS MODAL -->
 <div id="termsModal" class="modal hidden">
   <div class="modalbox">
     <div class="brand" style="font-size:23px"><div>NUMBER RUSH<small>BRAIN TRAINING ARCADE</small></div></div>
@@ -1172,6 +1312,37 @@ body.welcome .nav{display:none}
   </div>
 </div>
 
+<!-- POST-LOADING SIGN-IN / LOGIN POPUP MODAL -->
+<div id="authPopupModal" class="modal hidden">
+  <div class="modalbox">
+    <div class="between" style="margin-bottom:8px">
+      <span class="tag gold">CLOUD SAVE & LEADERBOARD</span>
+      <button type="button" class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="closeAuthPopup()">✕</button>
+    </div>
+    <h2 class="gold" style="margin:6px 0">Save Your Progress</h2>
+    <p class="tiny muted">Sign in to sync your XP, 50-level progress, and compete on the Global Top 100 Leaderboard.</p>
+
+    <button class="btn" style="width:100%;padding:13px;font-size:15px;margin:8px 0" onclick="googleLogin()">
+      🚀 Continue with Google
+    </button>
+
+    <div style="text-align:center;margin:10px 0;font-size:11px;color:var(--muted);letter-spacing:.1em">— OR USE EMAIL —</div>
+
+    <input class="field" id="popupEmail" type="email" placeholder="Email address">
+    <input class="field" id="popupPassword" type="password" placeholder="Password (min 6 chars)" style="margin-top:9px">
+    <p class="tiny" id="popupAuthMsg" style="color:var(--bad);margin:8px 0 0;min-height:16px"></p>
+
+    <div class="row" style="margin-top:10px">
+      <button class="btn secondary" style="flex:1" onclick="popupEmailLogin()">Sign In</button>
+      <button class="btn secondary" style="flex:1" onclick="popupEmailSignup()">Create Account</button>
+    </div>
+
+    <button type="button" class="btn ghost" style="width:100%;margin-top:14px" onclick="closeAuthPopup()">
+      Play as Guest (Skip for now) →
+    </button>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id), KEY = 'nr_arcade_proto_v1';
 const defaults = {
@@ -1185,7 +1356,7 @@ const defaults = {
   lastDay: '',
   missionDay: '',
   missionCount: 0,
-  bests: { number: 0, memory: 0, reflex: 0, difference: 0 },
+  bests: { number: 0, memory: 0, reflex: 0, difference: 0, clash: 0 },
   history: [],
   achievements: [],
   prefs: { sound: true, vibe: true, reduced: false, theme: 'gold' },
@@ -1202,7 +1373,8 @@ try {
     number: Number(rawBests.number) || 0,
     memory: Number(rawBests.memory) || 0,
     reflex: Number(rawBests.reflex) || 0,
-    difference: Number(rawBests.difference) || 0
+    difference: Number(rawBests.difference) || 0,
+    clash: Number(rawBests.clash) || 0
   };
 } catch (e) {
   data = { ...defaults };
@@ -1213,10 +1385,12 @@ const modes = {
   number: ['Number Rush', 'Tap numbers in ascending order.'],
   memory: ['Memory Rush', 'Watch, remember, repeat.'],
   reflex: ['Reflex Rush', 'Smash the angry moles.'],
-  difference: ['Find The Difference', 'Spot all 5 micro-differences.']
+  difference: ['Find The Difference', 'Spot all 5 micro-differences.'],
+  clash: ['Color Clash', 'Tap the ink color, not the word!']
 };
 
 window.nrGetGameData = () => data;
+window.nrIsSignedIn = false;
 
 function showToast(msg) {
   const box = $('toastContainer');
@@ -1239,8 +1413,8 @@ function launchConfetti() {
   const ctx = canvas.getContext('2d');
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  const colors = ['#f6e2a6', '#d8b45c', '#6ee7a8', '#ff8a65', '#65b8ff'];
-  const pieces = Array.from({ length: 70 }, () => ({
+  const colors = ['#f7e4aa', '#d8b45c', '#6ee7a8', '#ff8a65', '#65b8ff'];
+  const pieces = Array.from({ length: 75 }, () => ({
     x: Math.random() * canvas.width,
     y: -20 - Math.random() * 120,
     w: 6 + Math.random() * 6,
@@ -1290,13 +1464,22 @@ function show(id, fromPop = false) {
   }
 
   currentScreen = id;
-  document.querySelector('.nav').style.display = id === 'home' ? 'flex' : 'none';
+  const hideDockScreens = ['welcome', 'loading', 'play', 'memoryPlay', 'reflexPlay', 'differencePlay', 'clashPlay'];
+  const dock = $('dockNav');
+  if (dock) {
+    dock.style.display = hideDockScreens.includes(id) ? 'none' : 'flex';
+    document.querySelectorAll('.dock-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.nav === id);
+    });
+  }
+
   document.body.classList.toggle('welcome', id === 'welcome');
+  document.body.classList.toggle('loading', id === 'loading');
 
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
 
-  if (data.prefs.sound && id !== 'welcome') {
+  if (data.prefs.sound && id !== 'welcome' && id !== 'loading') {
     startAmbientSound();
   } else {
     stopAmbientSound();
@@ -1311,13 +1494,30 @@ function goBack() {
   show(previous, true);
 }
 
+function openAuthPopup() {
+  const modal = $('authPopupModal');
+  if (modal) {
+    $('popupAuthMsg').textContent = '';
+    modal.classList.remove('hidden');
+  }
+}
+
+function closeAuthPopup() {
+  const modal = $('authPopupModal');
+  if (modal) modal.classList.add('hidden');
+}
+
 function startLoading() {
   show('loading');
   setTimeout(() => {
     $('loading').classList.remove('active');
     $('welcome').classList.remove('active');
     show('home');
-  }, 1600);
+    // Show Sign In / Login popup right after loading ends if not signed in
+    if (!window.nrIsSignedIn) {
+      setTimeout(() => openAuthPopup(), 250);
+    }
+  }, 1500);
 }
 
 window.addEventListener('popstate', () => {
@@ -1348,6 +1548,7 @@ function boot() {
   renderAll();
   $('reflexLobbyBest').textContent = data.bests?.reflex || 0;
   $('memoryLobbyBest').textContent = data.bests?.memory || 0;
+  $('clashLobbyBest').textContent = data.bests?.clash || 0;
   $('soundToggle').checked = data.prefs.sound;
   $('vibeToggle').checked = data.prefs.vibe;
   $('motionToggle').checked = data.prefs.reduced;
@@ -1363,12 +1564,22 @@ function renderAll() {
   $('homeScore').textContent = brainScore();
   $('homeGames').textContent = data.games;
   $('homeStreak').textContent = data.streak;
+
+  if ($('homeBestNumber')) $('homeBestNumber').textContent = 'BEST: ' + (data.bests.number || 0);
+  if ($('homeBestMemory')) $('homeBestMemory').textContent = 'BEST: ' + (data.bests.memory || 0);
+  if ($('homeBestReflex')) $('homeBestReflex').textContent = 'BEST: ' + (data.bests.reflex || 0);
+  if ($('homeBestDiff')) $('homeBestDiff').textContent = 'COMPLETED: ' + differenceCompletedLevels.length + '/50';
+  if ($('homeBestClash')) $('homeBestClash').textContent = 'BEST: ' + (data.bests.clash || 0);
+
   $('profileName').textContent = data.name;
-  $('profileLevel').textContent = `Level ${lvl} · ${rank()}`;
+  $('profileLevel').textContent = `Level ${lvl} · ${data.xp} XP`;
+  if ($('profileRankTag')) $('profileRankTag').textContent = rank().toUpperCase();
   $('avatarView').textContent = data.avatar;
   $('sGames').textContent = data.games;
   $('sXP').textContent = data.xp;
   $('sAccuracy').textContent = data.totalAttempts ? Math.round((data.totalCorrect / data.totalAttempts) * 100) + '%' : '—';
+  if ($('statsBrainScoreTag')) $('statsBrainScoreTag').textContent = 'BRAIN SCORE: ' + brainScore();
+
   $('missionCount').textContent = `${data.missionCount} / 3 completed`;
   $('missionBar').style.width = Math.min(100, (data.missionCount / 3) * 100) + '%';
   $('missionText').textContent = 'Play 3 rounds today to complete your daily mission.';
@@ -1389,12 +1600,13 @@ function brainScore() {
     ((Number(data.bests.number) || 0) +
       (Number(data.bests.memory) || 0) +
       (Number(data.bests.reflex) || 0) +
-      (Number(data.bests.difference) || 0)) / 4
+      (Number(data.bests.difference) || 0) +
+      (Number(data.bests.clash) || 0)) / 5
   );
 }
 
 function renderProfile() {
-  $('avatars').innerHTML = ['⚡', '🧠', '🚀', '🎯', '🌟', '🦊', '🐼', '🦁']
+  $('avatars').innerHTML = ['⚡', '🧠', '🚀', '🎯', '🌟', '🦊', '🐼', '🦁', '👑', '🔥']
     .map(a => `<button class="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar === a ? 'var(--gold)' : 'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`)
     .join('');
 }
@@ -1408,9 +1620,18 @@ function saveProfile() {
 }
 
 function renderBests() {
-  $('bests').innerHTML = Object.entries(data.bests)
-    .filter(([k]) => modes[k])
-    .map(([k, v]) => `<div class="listitem between"><span>${modes[k][0]}</span><b class="gold">${v}</b></div>`)
+  const entries = Object.entries(data.bests).filter(([k]) => modes[k]);
+  const maxVal = Math.max(100, ...entries.map(([, v]) => Number(v) || 0));
+  $('bests').innerHTML = entries
+    .map(([k, v]) => {
+      const pct = Math.min(100, Math.round(((Number(v) || 0) / maxVal) * 100));
+      return `
+        <div class="stat-bar-row">
+          <div class="between"><span>${modes[k][0]}</span><b class="gold">${v}</b></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    })
     .join('');
 }
 
@@ -1427,13 +1648,31 @@ const awards = [
   ['memory', 'Memory Builder', 'Complete a Memory Rush run.'],
   ['reflex', 'Quick Thinker', 'Complete a Reflex Rush round.'],
   ['spotter', 'Eagle Eye', 'Complete 5 levels in Find The Difference.'],
-  ['all', 'Arcade Explorer', 'Play all four arcade game modes.'],
+  ['clash', 'Stroop Master', 'Score 300+ points in Color Clash.'],
+  ['all', 'Arcade Explorer', 'Play all five arcade game modes.'],
   ['streak', 'Consistent Player', 'Play on 3 different days.']
 ];
 
 function renderBadges() {
+  const unlockedCount = awards.filter(a => data.achievements.includes(a[0])).length;
+  if ($('badgeCounterPill')) $('badgeCounterPill').textContent = `${unlockedCount} / ${awards.length}`;
+
   $('badges').innerHTML = awards
-    .map(a => `<div class="listitem between"><div><b>${data.achievements.includes(a[0]) ? '🏅' : '🔒'} ${a[1]}</b><div class="tiny">${a[2]}</div></div><span class="tag">${data.achievements.includes(a[0]) ? 'UNLOCKED' : 'LOCKED'}</span></div>`)
+    .map(a => {
+      const isUnlocked = data.achievements.includes(a[0]);
+      return `
+        <div class="badge-card ${isUnlocked ? 'unlocked' : ''}">
+          <div class="between">
+            <span style="font-size:24px">${isUnlocked ? '🏅' : '🔒'}</span>
+            <span class="tag">${isUnlocked ? 'UNLOCKED' : 'LOCKED'}</span>
+          </div>
+          <div>
+            <b>${a[1]}</b>
+            <div class="tiny" style="margin-top:3px">${a[2]}</div>
+          </div>
+        </div>
+      `;
+    })
     .join('');
 }
 
@@ -1468,7 +1707,7 @@ function startAmbientSound() {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(melody[noteIndex], now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.075, now + 0.04);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
       osc.connect(gain);
       gain.connect(ambientAudio.destination);
@@ -1534,13 +1773,13 @@ document.addEventListener('click', function (e) {
   if (!btn || btn.disabled) return;
   if (data.prefs.sound) {
     sound();
-    if (currentScreen !== 'welcome') startAmbientSound();
+    if (currentScreen !== 'welcome' && currentScreen !== 'loading') startAmbientSound();
   }
 }, true);
 
 function setTheme(t, doSave = true) {
   let themes = {
-    gold: ['#d8b45c', '#f6e2a6'],
+    gold: ['#d8b45c', '#f7e4aa'],
     blue: ['#65b8ff', '#b5e0ff'],
     purple: ['#b99aff', '#e0d0ff'],
     green: ['#67d6a2', '#b5f5d5']
@@ -1556,6 +1795,12 @@ function setTheme(t, doSave = true) {
 
 function buzz() {
   if (data.prefs.vibe && navigator.vibrate) navigator.vibrate(18);
+}
+
+function replayLastMode() {
+  if (lastMode === 'reflex') startReflexGame();
+  else if (lastMode === 'clash') startClashGame();
+  else startGame(lastMode, true);
 }
 
 /* NUMBER RUSH */
@@ -1743,8 +1988,9 @@ function recordActivity(modeKey, score, combo = 0) {
   if (combo >= 5) unlock('combo');
   if (modeKey === 'memory') unlock('memory');
   if (modeKey === 'reflex') unlock('reflex');
+  if (modeKey === 'clash' && score >= 300) unlock('clash');
   if (data.streak >= 3) unlock('streak');
-  if (['number', 'memory', 'reflex', 'difference'].every(m => data.history.some(h => h.mode === m || (m === 'difference' && String(h.mode).startsWith('Find The Difference'))))) {
+  if (['number', 'memory', 'reflex', 'difference', 'clash'].every(m => data.history.some(h => h.mode === m || (m === 'difference' && String(h.mode).startsWith('Find The Difference'))))) {
     unlock('all');
   }
   save();
@@ -1760,7 +2006,8 @@ window.nrSetGameData = cloudData => {
       number: Number(rawBests.number) || 0,
       memory: Number(rawBests.memory) || 0,
       reflex: Number(rawBests.reflex) || 0,
-      difference: Number(rawBests.difference) || 0
+      difference: Number(rawBests.difference) || 0,
+      clash: Number(rawBests.clash) || 0
     }
   };
   localStorage.setItem(KEY, JSON.stringify(data));
@@ -1769,6 +2016,212 @@ window.nrSetGameData = cloudData => {
 };
 
 boot();
+
+// ==================================================
+// 5TH GAME: COLOR CLASH (STROOP FRENZY ENGINE)
+// ==================================================
+let clashDifficulty = 'easy';
+let clashTimer = null;
+let clashTimeLeft = 30;
+let clashScore = 0;
+let clashStreak = 0;
+let clashBestStreak = 0;
+let clashHits = 0;
+let clashAttempts = 0;
+let clashActive = false;
+let clashTargetKey = '';
+let clashRuleMode = 'INK'; // 'INK' or 'WORD'
+let clashButtonOrder = [];
+
+const clashColors = [
+  { key: 'RED', label: 'RED', hex: '#ff4d5e', bg: 'linear-gradient(145deg,#c92a3e,#8a1826)' },
+  { key: 'BLUE', label: 'BLUE', hex: '#4dabf7', bg: 'linear-gradient(145deg,#1971c2,#10467a)' },
+  { key: 'GREEN', label: 'GREEN', hex: '#51cf66', bg: 'linear-gradient(145deg,#2b8a3e,#185424)' },
+  { key: 'YELLOW', label: 'YELLOW', hex: '#ffd43b', bg: 'linear-gradient(145deg,#d99b16,#8f6308)' },
+  { key: 'PURPLE', label: 'PURPLE', hex: '#cc5de8', bg: 'linear-gradient(145deg,#862e9c,#521961)' },
+  { key: 'ORANGE', label: 'ORANGE', hex: '#ff922b', bg: 'linear-gradient(145deg,#d96b14,#8a4006)' }
+];
+
+window.selectClashDifficulty = level => {
+  if (!['easy', 'medium', 'hard'].includes(level)) return;
+  clashDifficulty = level;
+  ['easy', 'medium', 'hard'].forEach(opt => {
+    const name = opt.charAt(0).toUpperCase() + opt.slice(1);
+    const card = $('clash' + name);
+    const status = $('clash' + name + 'Status');
+    const selected = opt === level;
+    card.style.border = selected ? '2px solid #c49a43' : '1px solid #383838';
+    card.style.background = selected ? '#241b0c' : '';
+    status.textContent = selected ? '✓ SELECTED' : 'TAP TO SELECT';
+    status.className = selected ? 'tiny gold' : 'tiny muted';
+  });
+};
+
+function getClashMultiplier() {
+  if (clashStreak >= 12) return 5;
+  if (clashStreak >= 8) return 3;
+  if (clashStreak >= 4) return 2;
+  return 1;
+}
+
+function clashUpdateHUD() {
+  $('clashTime').textContent = clashTimeLeft + 's';
+  $('clashScore').textContent = clashScore;
+  $('clashStreak').textContent = clashStreak;
+  const multi = getClashMultiplier();
+  $('clashMulti').textContent = multi + 'x';
+  $('clashFeverBar').style.width = Math.min(100, (clashStreak / 12) * 100) + '%';
+  $('clashArena').classList.toggle('fever', multi === 5);
+}
+
+function clashRenderButtons() {
+  const box = $('clashButtons');
+  box.className = 'clash-btn-grid' + (clashButtonOrder.length > 4 ? ' cols-3' : '');
+  box.innerHTML = clashButtonOrder
+    .map(c => `<button type="button" class="clash-choice" style="background:${c.bg}" onclick="clashTap('${c.key}')">${c.label}</button>`)
+    .join('');
+}
+
+function clashNextRound() {
+  const poolSize = clashDifficulty === 'easy' ? 4 : 6;
+  const pool = clashColors.slice(0, poolSize);
+
+  // Pick word and ink color (ensure mismatch 85% of time for Stroop tension)
+  const wordObj = pool[Math.floor(Math.random() * pool.length)];
+  let inkObj = pool[Math.floor(Math.random() * pool.length)];
+  if (Math.random() < 0.85 && inkObj.key === wordObj.key) {
+    const others = pool.filter(c => c.key !== wordObj.key);
+    inkObj = others[Math.floor(Math.random() * others.length)];
+  }
+
+  // Hard mode flips rule occasionally
+  if (clashDifficulty === 'hard') {
+    clashRuleMode = Math.random() < 0.38 ? 'WORD' : 'INK';
+  } else {
+    clashRuleMode = 'INK';
+  }
+
+  clashTargetKey = clashRuleMode === 'INK' ? inkObj.key : wordObj.key;
+
+  const badge = $('clashRuleBadge');
+  badge.textContent = clashRuleMode === 'INK' ? '🎨 TAP THE INK COLOR' : '📖 TAP THE WORD MEANING';
+  badge.classList.toggle('flip', clashRuleMode === 'WORD');
+
+  const wordEl = $('clashWord');
+  wordEl.textContent = wordObj.label;
+  wordEl.style.color = inkObj.hex;
+  wordEl.style.transform = 'scale(1.08)';
+  setTimeout(() => { if (wordEl) wordEl.style.transform = 'scale(1)'; }, 90);
+
+  if (clashDifficulty === 'medium' && clashHits > 0 && clashHits % 3 === 0) {
+    clashButtonOrder = [...pool].sort(() => Math.random() - 0.5);
+    clashRenderButtons();
+  }
+}
+
+window.clashTap = key => {
+  if (!clashActive) return;
+  clashAttempts++;
+
+  if (key === clashTargetKey) {
+    clashHits++;
+    clashStreak++;
+    clashBestStreak = Math.max(clashBestStreak, clashStreak);
+    const multi = getClashMultiplier();
+    const earned = 15 * multi;
+    clashScore += earned;
+    sound();
+    buzz();
+    $('clashFeedback').textContent = multi === 5
+      ? `🔥 FEVER MODE! +${earned} pts!`
+      : `✓ Nice! +${earned} pts (${multi}x)`;
+    clashUpdateHUD();
+    clashNextRound();
+  } else {
+    clashStreak = 0;
+    clashTimeLeft = Math.max(0, clashTimeLeft - 2);
+    errorSound();
+    buzz();
+    $('clashFeedback').textContent = '❌ Trap! Streak reset & -2s!';
+    clashUpdateHUD();
+    if (clashTimeLeft <= 0) {
+      finishClashGame();
+    } else {
+      clashNextRound();
+    }
+  }
+};
+
+window.startClashGame = () => {
+  lastMode = 'clash';
+  clearInterval(clashTimer);
+
+  clashTimeLeft = 30;
+  clashScore = 0;
+  clashStreak = 0;
+  clashBestStreak = 0;
+  clashHits = 0;
+  clashAttempts = 0;
+  clashActive = true;
+
+  const poolSize = clashDifficulty === 'easy' ? 4 : 6;
+  clashButtonOrder = clashColors.slice(0, poolSize);
+  clashRenderButtons();
+  $('clashFeedback').textContent = 'Build a 12-streak for 5x FEVER MODE!';
+  clashUpdateHUD();
+  clashNextRound();
+  show('clashPlay');
+
+  clashTimer = setInterval(() => {
+    if (!clashActive) return;
+    clashTimeLeft--;
+    clashUpdateHUD();
+    if (clashTimeLeft <= 0) {
+      finishClashGame();
+    }
+  }, 1000);
+};
+
+window.quitClashGame = () => {
+  if (!clashActive) {
+    show('clashLobby');
+    return;
+  }
+  if (!confirm('Quit this round? Your score will not be saved.')) return;
+  clashActive = false;
+  clearInterval(clashTimer);
+  clashTimer = null;
+  show('clashLobby');
+};
+
+function finishClashGame() {
+  if (!clashActive) return;
+  clashActive = false;
+  clearInterval(clashTimer);
+  clashTimer = null;
+
+  const accuracy = clashAttempts ? Math.round((clashHits / clashAttempts) * 100) : 0;
+  const xp = Math.max(10, Math.round(clashScore / 4));
+
+  data.games++;
+  data.totalCorrect += clashHits;
+  data.totalAttempts += clashAttempts;
+  data.xp += xp;
+  data.bests.clash = Math.max(data.bests.clash || 0, clashScore);
+
+  recordActivity('clash', clashScore, clashBestStreak);
+  winSound();
+  if (clashScore >= 250) launchConfetti();
+
+  $('clashLobbyBest').textContent = data.bests.clash;
+  $('resultTitle').textContent = clashScore >= 300 ? '🔥 Stroop Master!' : clashScore > 0 ? 'Sharp Reflexes!' : 'Keep Practising!';
+  $('resultDesc').textContent = `Color Clash · ${clashHits} hits · Best Streak ${clashBestStreak} · ${accuracy}% accuracy`;
+  $('rScore').textContent = clashScore;
+  $('rAccuracy').textContent = accuracy + '%';
+  $('rXP').textContent = xp;
+
+  show('result');
+}
 
 // ==================================================
 // FIND THE DIFFERENCE — HARDCORE EAGLE-EYE 50 LEVELS
@@ -1866,237 +2319,134 @@ function differenceUpdateLobby() {
   }
 }
 
-// 5 ULTRA-DETAILED, CLUTTERED SCENES — EACH HAS 10 MICRO-DIFFERENCE SPOTS
 const differenceThemes = [
   {
     name: "CLOCKWORK WORKSHOP",
     spots: [
-      { x: 14, y: 12 }, // 0: Tiny gear tooth on top-left cog
-      { x: 50, y: 14 }, // 1: Clock hand angle on center wall clock
-      { x: 86, y: 13 }, // 2: Extra tiny rivet on top-right pipe
-      { x: 22, y: 36 }, // 3: Book spine stripe on upper shelf
-      { x: 76, y: 35 }, // 4: Bottle liquid level on right shelf
-      { x: 46, y: 50 }, // 5: Wrench jaw notch in center board
-      { x: 18, y: 66 }, // 6: Lamp shade tiny button on left desk
-      { x: 54, y: 69 }, // 7: Blueprint corner fold on table
-      { x: 83, y: 67 }, // 8: Hourglass sand grain pile on right
-      { x: 35, y: 88 }  // 9: Floor tile crack line
+      { x: 14, y: 12 }, { x: 50, y: 14 }, { x: 86, y: 13 }, { x: 22, y: 36 }, { x: 76, y: 35 },
+      { x: 46, y: 50 }, { x: 18, y: 66 }, { x: 54, y: 69 }, { x: 83, y: 67 }, { x: 35, y: 88 }
     ],
     render: (level, diff) => `
       <rect width="300" height="360" fill="#231f20"/>
-      <!-- Wall paneling & pipes -->
       <g stroke="#342f31" stroke-width="2">
         <line x1="0" y1="60" x2="300" y2="60"/><line x1="0" y1="120" x2="300" y2="120"/>
         <line x1="0" y1="180" x2="300" y2="180"/><line x1="0" y1="240" x2="300" y2="240"/>
         <line x1="75" y1="0" x2="75" y2="260"/><line x1="150" y1="0" x2="150" y2="260"/><line x1="225" y1="0" x2="225" y2="260"/>
       </g>
-      <!-- Top Pipes -->
       <rect x="0" y="24" width="300" height="8" fill="#5d534a"/>
       <rect x="245" y="18" width="16" height="20" rx="2" fill="#8c7a6b"/>
       <circle cx="253" cy="23" r="1.8" fill="#231f20"/><circle cx="253" cy="33" r="1.8" fill="#231f20"/>
       ${diff(2) ? `<circle cx="258" cy="28" r="2.2" fill="#e0b354"/>` : `<circle cx="258" cy="28" r="2.2" fill="#231f20"/>`}
-
-      <!-- Spot 0: Top-left Gear -->
       <g transform="translate(42 44)">
-        <circle r="18" fill="#8c6d3f" stroke="#c9a35e" stroke-width="2"/>
-        <circle r="7" fill="#231f20"/>
-        <rect x="-2" y="-23" width="4" height="6" fill="#c9a35e"/>
-        <rect x="-2" y="17" width="4" height="6" fill="#c9a35e"/>
-        <rect x="-23" y="-2" width="6" height="4" fill="#c9a35e"/>
-        <rect x="17" y="-2" width="6" height="4" fill="#c9a35e"/>
+        <circle r="18" fill="#8c6d3f" stroke="#c9a35e" stroke-width="2"/><circle r="7" fill="#231f20"/>
+        <rect x="-2" y="-23" width="4" height="6" fill="#c9a35e"/><rect x="-2" y="17" width="4" height="6" fill="#c9a35e"/>
+        <rect x="-23" y="-2" width="6" height="4" fill="#c9a35e"/><rect x="17" y="-2" width="6" height="4" fill="#c9a35e"/>
         ${diff(0) ? `<rect x="11" y="-15" width="5" height="5" transform="rotate(45 13 -13)" fill="#c9a35e"/>` : ""}
       </g>
-
-      <!-- Spot 1: Center Clock -->
       <g transform="translate(150 50)">
         <circle r="24" fill="#f3ebd9" stroke="#9e7b47" stroke-width="4"/>
         <circle cx="0" cy="-17" r="1.5" fill="#231f20"/><circle cx="17" cy="0" r="1.5" fill="#231f20"/>
         <circle cx="0" cy="17" r="1.5" fill="#231f20"/><circle cx="-17" cy="0" r="1.5" fill="#231f20"/>
         <line x1="0" y1="0" x2="0" y2="-13" stroke="#231f20" stroke-width="2.5" stroke-linecap="round"/>
-        ${diff(1)
-          ? `<line x1="0" y1="0" x2="11" y2="6" stroke="#b93b3b" stroke-width="2" stroke-linecap="round"/>`
-          : `<line x1="0" y1="0" x2="-10" y2="7" stroke="#b93b3b" stroke-width="2" stroke-linecap="round"/>`}
+        ${diff(1) ? `<line x1="0" y1="0" x2="11" y2="6" stroke="#b93b3b" stroke-width="2" stroke-linecap="round"/>` : `<line x1="0" y1="0" x2="-10" y2="7" stroke="#b93b3b" stroke-width="2" stroke-linecap="round"/>`}
         <circle r="2.5" fill="#231f20"/>
       </g>
-
-      <!-- Shelves -->
-      <rect x="16" y="148" width="102" height="7" fill="#6b442a"/>
-      <rect x="182" y="148" width="102" height="7" fill="#6b442a"/>
-
-      <!-- Spot 3: Books on Left Shelf -->
-      <rect x="24" y="110" width="12" height="38" fill="#8f3d38"/>
-      <rect x="37" y="114" width="11" height="34" fill="#3a6b7c"/>
-      <rect x="49" y="108" width="13" height="40" fill="#4f7942"/>
-      <rect x="63" y="116" width="11" height="32" fill="#b3843d"/>
+      <rect x="16" y="148" width="102" height="7" fill="#6b442a"/><rect x="182" y="148" width="102" height="7" fill="#6b442a"/>
+      <rect x="24" y="110" width="12" height="38" fill="#8f3d38"/><rect x="37" y="114" width="11" height="34" fill="#3a6b7c"/>
+      <rect x="49" y="108" width="13" height="40" fill="#4f7942"/><rect x="63" y="116" width="11" height="32" fill="#b3843d"/>
       <rect x="75" y="112" width="12" height="36" fill="#6a4c7a"/>
       ${diff(3) ? `<rect x="63" y="124" width="11" height="3" fill="#f3ebd9"/>` : `<rect x="63" y="136" width="11" height="3" fill="#f3ebd9"/>`}
       <circle cx="102" cy="138" r="10" fill="#555"/><rect x="98" y="123" width="8" height="6" fill="#999"/>
-
-      <!-- Spot 4: Potions / Bottles on Right Shelf -->
-      <rect x="195" y="118" width="16" height="30" rx="3" fill="#5da3a8" opacity="0.7"/>
-      <rect x="199" y="112" width="8" height="6" fill="#c49a6c"/>
+      <rect x="195" y="118" width="16" height="30" rx="3" fill="#5da3a8" opacity="0.7"/><rect x="199" y="112" width="8" height="6" fill="#c49a6c"/>
       <rect x="220" y="114" width="18" height="34" rx="4" fill="#394956" stroke="#7fb3b8" stroke-width="1.5"/>
       <rect x="222" y="${diff(4) ? "124" : "133"}" width="14" height="${diff(4) ? "22" : "13"}" fill="#6ee7a8"/>
-      <rect x="248" y="122" width="22" height="26" fill="#7c5638"/>
-      <circle cx="259" cy="122" r="7" fill="#c9a35e"/>
-
-      <!-- Spot 5: Tool Rack in Center -->
+      <rect x="248" y="122" width="22" height="26" fill="#7c5638"/><circle cx="259" cy="122" r="7" fill="#c9a35e"/>
       <rect x="115" y="164" width="70" height="40" rx="4" fill="#322c2a" stroke="#524844" stroke-width="2"/>
-      <line x1="128" y1="170" x2="128" y2="198" stroke="#9aa5ad" stroke-width="3"/>
-      <circle cx="128" cy="171" r="4" fill="#9aa5ad"/>
+      <line x1="128" y1="170" x2="128" y2="198" stroke="#9aa5ad" stroke-width="3"/><circle cx="128" cy="171" r="4" fill="#9aa5ad"/>
       <line x1="142" y1="172" x2="142" y2="196" stroke="#c9a35e" stroke-width="4"/>
       ${diff(5) ? `<circle cx="142" cy="171" r="5" fill="#c9a35e"/>` : `<rect x="138" y="168" width="8" height="5" fill="#c9a35e"/>`}
-      <line x1="158" y1="170" x2="158" y2="198" stroke="#9aa5ad" stroke-width="2.5"/>
-      <line x1="172" y1="173" x2="172" y2="197" stroke="#b94d42" stroke-width="3.5"/>
-
-      <!-- Workbench Table -->
-      <rect x="0" y="255" width="300" height="14" fill="#7c4f30"/>
-      <rect x="0" y="269" width="300" height="91" fill="#181617"/>
+      <line x1="158" y1="170" x2="158" y2="198" stroke="#9aa5ad" stroke-width="2.5"/><line x1="172" y1="173" x2="172" y2="197" stroke="#b94d42" stroke-width="3.5"/>
+      <rect x="0" y="255" width="300" height="14" fill="#7c4f30"/><rect x="0" y="269" width="300" height="91" fill="#181617"/>
       <g stroke="#292527" stroke-width="2">
         <line x1="0" y1="298" x2="300" y2="298"/><line x1="0" y1="328" x2="300" y2="328"/>
         <line x1="100" y1="269" x2="100" y2="360"/><line x1="200" y1="269" x2="200" y2="360"/>
       </g>
       ${diff(9) ? `<path d="M92 312 L108 322 L102 332" fill="none" stroke="#474043" stroke-width="2"/>` : ""}
-
-      <!-- Spot 6: Desk Lamp Left -->
       <rect x="34" y="248" width="32" height="7" rx="2" fill="#8c6d3f"/>
       <path d="M50 248 L42 222 L62 206" fill="none" stroke="#c9a35e" stroke-width="3"/>
       <polygon points="54,202 74,212 66,222 48,212" fill="#3a6b7c"/>
       ${diff(6) ? `<circle cx="44" cy="251" r="2.2" fill="#ff6b6b"/>` : `<circle cx="56" cy="251" r="2.2" fill="#6ee7a8"/>`}
-
-      <!-- Spot 7: Blueprint Scroll Center -->
       <rect x="118" y="242" width="84" height="13" fill="#2b547e"/>
       <line x1="126" y1="246" x2="184" y2="246" stroke="#90caf9" stroke-width="1.5" stroke-dasharray="4 3"/>
       <line x1="126" y1="250" x2="176" y2="250" stroke="#90caf9" stroke-width="1.5"/>
       ${diff(7) ? `<polygon points="194,242 202,242 202,249" fill="#e3f2fd"/>` : ""}
-
-      <!-- Spot 8: Hourglass Right -->
-      <rect x="234" y="218" width="28" height="4" fill="#8c6d3f"/>
-      <rect x="234" y="251" width="28" height="4" fill="#8c6d3f"/>
-      <polygon points="238,222 258,222 248,236" fill="#a8dadc" opacity="0.5"/>
-      <polygon points="248,236 258,251 238,251" fill="#a8dadc" opacity="0.5"/>
+      <rect x="234" y="218" width="28" height="4" fill="#8c6d3f"/><rect x="234" y="251" width="28" height="4" fill="#8c6d3f"/>
+      <polygon points="238,222 258,222 248,236" fill="#a8dadc" opacity="0.5"/><polygon points="248,236 258,251 238,251" fill="#a8dadc" opacity="0.5"/>
       <polygon points="${diff(8) ? "242,251 254,251 248,242" : "245,251 251,251 248,247"}" fill="#f3dc9b"/>
     `
   },
   {
     name: "METROPOLIS ROOFTOP",
     spots: [
-      { x: 16, y: 14 }, // 0: Moon crater dot
-      { x: 52, y: 12 }, // 1: Constellation star count
-      { x: 84, y: 16 }, // 2: Airplane blinking wing light
-      { x: 20, y: 38 }, // 3: Water tower ladder rung
-      { x: 50, y: 42 }, // 4: Skyscraper antenna tip
-      { x: 80, y: 45 }, // 5: Billboard letter accent
-      { x: 18, y: 65 }, // 6: AC unit fan grille line
-      { x: 52, y: 68 }, // 7: Rooftop skylight pane
-      { x: 82, y: 66 }, // 8: Potted plant flower bud
-      { x: 48, y: 88 }  // 9: Brick wall missing mortar dot
+      { x: 16, y: 14 }, { x: 52, y: 12 }, { x: 84, y: 16 }, { x: 20, y: 38 }, { x: 50, y: 42 },
+      { x: 80, y: 45 }, { x: 18, y: 65 }, { x: 52, y: 68 }, { x: 82, y: 66 }, { x: 48, y: 88 }
     ],
     render: (level, diff) => `
       <rect width="300" height="360" fill="#0d1324"/>
-      <!-- Distant city silhouettes -->
-      <rect x="10" y="130" width="38" height="150" fill="#162038"/>
-      <rect x="55" y="105" width="44" height="175" fill="#1b2742"/>
-      <rect x="108" y="85" width="46" height="195" fill="#141d33"/>
-      <rect x="162" y="115" width="42" height="165" fill="#1b2742"/>
-      <rect x="212" y="95" width="48" height="185" fill="#162038"/>
-      <rect x="266" y="125" width="28" height="155" fill="#141d33"/>
-
-      <!-- Tiny distant windows grid -->
+      <rect x="10" y="130" width="38" height="150" fill="#162038"/><rect x="55" y="105" width="44" height="175" fill="#1b2742"/>
+      <rect x="108" y="85" width="46" height="195" fill="#141d33"/><rect x="162" y="115" width="42" height="165" fill="#1b2742"/>
+      <rect x="212" y="95" width="48" height="185" fill="#162038"/><rect x="266" y="125" width="28" height="155" fill="#141d33"/>
       <g fill="#ffd54f" opacity="0.65">
         <rect x="64" y="118" width="4" height="6"/><rect x="74" y="118" width="4" height="6"/><rect x="84" y="130" width="4" height="6"/>
         <rect x="118" y="102" width="4" height="6"/><rect x="136" y="116" width="4" height="6"/><rect x="126" y="130" width="4" height="6"/>
         <rect x="222" y="112" width="4" height="6"/><rect x="240" y="124" width="4" height="6"/><rect x="230" y="138" width="4" height="6"/>
       </g>
-
-      <!-- Spot 0: Moon -->
-      <circle cx="48" cy="48" r="20" fill="#f7f1d5"/>
-      <circle cx="42" cy="43" r="3.5" fill="#dcd4b4"/>
-      <circle cx="53" cy="52" r="2.5" fill="#dcd4b4"/>
+      <circle cx="48" cy="48" r="20" fill="#f7f1d5"/><circle cx="42" cy="43" r="3.5" fill="#dcd4b4"/><circle cx="53" cy="52" r="2.5" fill="#dcd4b4"/>
       ${diff(0) ? `<circle cx="53" cy="41" r="2.2" fill="#dcd4b4"/>` : ""}
-
-      <!-- Spot 1: Stars -->
       <g fill="#fff">
-        <circle cx="135" cy="34" r="1.8"/><circle cx="152" cy="48" r="2.2"/><circle cx="170" cy="32" r="1.6"/>
-        <circle cx="162" cy="56" r="1.5"/>
+        <circle cx="135" cy="34" r="1.8"/><circle cx="152" cy="48" r="2.2"/><circle cx="170" cy="32" r="1.6"/><circle cx="162" cy="56" r="1.5"/>
         ${diff(1) ? `<circle cx="146" cy="26" r="2"/>` : ""}
       </g>
-
-      <!-- Spot 2: Distant Plane -->
       <g transform="translate(250 56)">
-        <line x1="-14" y1="0" x2="14" y2="0" stroke="#90a4ae" stroke-width="2.5"/>
-        <polygon points="-2,0 4,-8 7,0" fill="#90a4ae"/>
+        <line x1="-14" y1="0" x2="14" y2="0" stroke="#90a4ae" stroke-width="2.5"/><polygon points="-2,0 4,-8 7,0" fill="#90a4ae"/>
         <circle cx="14" cy="0" r="2.2" fill="${diff(2) ? "#ff5252" : "#69f0ae"}"/>
       </g>
-
-      <!-- Spot 3: Water Tower Left -->
-      <line x1="46" y1="162" x2="40" y2="195" stroke="#5d4037" stroke-width="2.5"/>
-      <line x1="74" y1="162" x2="80" y2="195" stroke="#5d4037" stroke-width="2.5"/>
-      <rect x="42" y="126" width="36" height="36" fill="#795548" stroke="#4e342e" stroke-width="2"/>
-      <polygon points="38,126 60,110 82,126" fill="#5d4037"/>
-      <line x1="56" y1="128" x2="56" y2="160" stroke="#cfd8dc" stroke-width="1.5"/>
-      <line x1="64" y1="128" x2="64" y2="160" stroke="#cfd8dc" stroke-width="1.5"/>
+      <line x1="46" y1="162" x2="40" y2="195" stroke="#5d4037" stroke-width="2.5"/><line x1="74" y1="162" x2="80" y2="195" stroke="#5d4037" stroke-width="2.5"/>
+      <rect x="42" y="126" width="36" height="36" fill="#795548" stroke="#4e342e" stroke-width="2"/><polygon points="38,126 60,110 82,126" fill="#5d4037"/>
+      <line x1="56" y1="128" x2="56" y2="160" stroke="#cfd8dc" stroke-width="1.5"/><line x1="64" y1="128" x2="64" y2="160" stroke="#cfd8dc" stroke-width="1.5"/>
       ${diff(3) ? `<line x1="56" y1="142" x2="64" y2="142" stroke="#cfd8dc" stroke-width="2"/>` : ""}
-
-      <!-- Spot 4: Center Antenna -->
       <line x1="150" y1="140" x2="150" y2="195" stroke="#b0bec5" stroke-width="2.5"/>
-      <line x1="140" y1="154" x2="160" y2="154" stroke="#b0bec5" stroke-width="2"/>
-      <line x1="143" y1="168" x2="157" y2="168" stroke="#b0bec5" stroke-width="2"/>
+      <line x1="140" y1="154" x2="160" y2="154" stroke="#b0bec5" stroke-width="2"/><line x1="143" y1="168" x2="157" y2="168" stroke="#b0bec5" stroke-width="2"/>
       <circle cx="150" cy="138" r="${diff(4) ? "4" : "2"}" fill="#ff5252"/>
-
-      <!-- Spot 5: Neon Sign Right -->
       <rect x="210" y="144" width="60" height="28" rx="3" fill="#1e2235" stroke="#d8b45c" stroke-width="2"/>
       <text x="240" y="162" fill="#f6e2a6" font-size="11" font-weight="bold" text-anchor="middle">${diff(5) ? "OPEN!" : "OPEN"}</text>
-
-      <!-- Rooftop Floor & Parapet -->
-      <rect x="0" y="195" width="300" height="105" fill="#2c303a"/>
-      <rect x="0" y="295" width="300" height="65" fill="#4e342e"/>
+      <rect x="0" y="195" width="300" height="105" fill="#2c303a"/><rect x="0" y="295" width="300" height="65" fill="#4e342e"/>
       <g stroke="#3e2723" stroke-width="2">
         <line x1="0" y1="316" x2="300" y2="316"/><line x1="0" y1="338" x2="300" y2="338"/>
         <line x1="60" y1="295" x2="60" y2="360"/><line x1="120" y1="295" x2="120" y2="360"/>
         <line x1="180" y1="295" x2="180" y2="360"/><line x1="240" y1="295" x2="240" y2="360"/>
       </g>
       ${diff(9) ? `<rect x="136" y="322" width="12" height="8" fill="#6d4c41"/>` : ""}
-
-      <!-- Spot 6: AC Unit Left -->
-      <rect x="26" y="218" width="54" height="38" rx="3" fill="#90a4ae" stroke="#546e7a" stroke-width="2"/>
-      <circle cx="45" cy="237" r="12" fill="#37474f"/>
+      <rect x="26" y="218" width="54" height="38" rx="3" fill="#90a4ae" stroke="#546e7a" stroke-width="2"/><circle cx="45" cy="237" r="12" fill="#37474f"/>
       <line x1="35" y1="237" x2="55" y2="237" stroke="#90a4ae" stroke-width="2"/>
       ${diff(6) ? `<line x1="45" y1="227" x2="45" y2="247" stroke="#90a4ae" stroke-width="2"/>` : ""}
-
-      <!-- Spot 7: Skylight Center -->
       <polygon points="124,256 188,256 178,228 134,228" fill="#4fc3f7" opacity="0.55" stroke="#cfd8dc" stroke-width="2.5"/>
       <line x1="156" y1="228" x2="156" y2="256" stroke="#cfd8dc" stroke-width="2"/>
       ${diff(7) ? `<line x1="129" y1="242" x2="183" y2="242" stroke="#cfd8dc" stroke-width="2"/>` : ""}
-
-      <!-- Spot 8: Rooftop Planter Right -->
-      <rect x="226" y="238" width="38" height="20" fill="#8d6e63"/>
-      <circle cx="238" cy="230" r="9" fill="#43a047"/><circle cx="252" cy="228" r="10" fill="#2e7d32"/>
+      <rect x="226" y="238" width="38" height="20" fill="#8d6e63"/><circle cx="238" cy="230" r="9" fill="#43a047"/><circle cx="252" cy="228" r="10" fill="#2e7d32"/>
       ${diff(8) ? `<circle cx="246" cy="222" r="3.5" fill="#ff4081"/>` : ""}
     `
   },
   {
     name: "CORAL REEF RUINS",
     spots: [
-      { x: 18, y: 15 }, // 0: Sunbeam ray width
-      { x: 52, y: 18 }, // 1: Jellyfish tentacle
-      { x: 82, y: 16 }, // 2: Bubble cluster size
-      { x: 22, y: 42 }, // 3: Ancient pillar crack
-      { x: 54, y: 45 }, // 4: Sea turtle shell spot
-      { x: 80, y: 44 }, // 5: Seahorse tail curl
-      { x: 18, y: 72 }, // 6: Clam shell pearl
-      { x: 50, y: 74 }, // 7: Sunken anchor ring
-      { x: 82, y: 72 }, // 8: Starfish arm tip
-      { x: 36, y: 90 }  // 9: Sand pebble
+      { x: 18, y: 15 }, { x: 52, y: 18 }, { x: 82, y: 16 }, { x: 22, y: 42 }, { x: 54, y: 45 },
+      { x: 80, y: 44 }, { x: 18, y: 72 }, { x: 50, y: 74 }, { x: 82, y: 72 }, { x: 36, y: 90 }
     ],
     render: (level, diff) => `
-      <rect width="300" height="360" fill="#083358"/>
-      <rect width="300" height="160" fill="#0d477a"/>
-      <!-- Light rays -->
+      <rect width="300" height="360" fill="#083358"/><rect width="300" height="160" fill="#0d477a"/>
       <polygon points="30,0 65,0 95,180 15,180" fill="#4fc3f7" opacity="${diff(0) ? "0.18" : "0.07"}"/>
       <polygon points="140,0 185,0 225,180 120,180" fill="#4fc3f7" opacity="0.08"/>
-
-      <!-- Spot 1: Jellyfish -->
       <g transform="translate(155 62)">
         <path d="M-16 0 A16 14 0 0 1 16 0 Z" fill="#f48fb1" opacity="0.85"/>
         <line x1="-10" y1="2" x2="-12" y2="20" stroke="#f8bbd0" stroke-width="1.8"/>
@@ -2104,59 +2454,36 @@ const differenceThemes = [
         <line x1="10" y1="2" x2="12" y2="20" stroke="#f8bbd0" stroke-width="1.8"/>
         ${diff(1) ? `<line x1="-5" y1="2" x2="-5" y2="18" stroke="#f8bbd0" stroke-width="1.8"/>` : ""}
       </g>
-
-      <!-- Spot 2: Bubbles -->
       <g fill="none" stroke="#b3e5fc" stroke-width="2">
         <circle cx="242" cy="64" r="6"/><circle cx="252" cy="48" r="4"/>
         ${diff(2) ? `<circle cx="238" cy="42" r="5"/>` : `<circle cx="248" cy="34" r="2.5"/>`}
       </g>
-
-      <!-- Spot 3: Broken Temple Pillar Left -->
       <rect x="46" y="115" width="34" height="175" fill="#78909c" stroke="#455a64" stroke-width="2"/>
       <rect x="40" y="108" width="46" height="10" fill="#90a4ae"/>
-      <line x1="56" y1="122" x2="56" y2="282" stroke="#546e7a" stroke-width="2"/>
-      <line x1="70" y1="122" x2="70" y2="282" stroke="#546e7a" stroke-width="2"/>
+      <line x1="56" y1="122" x2="56" y2="282" stroke="#546e7a" stroke-width="2"/><line x1="70" y1="122" x2="70" y2="282" stroke="#546e7a" stroke-width="2"/>
       ${diff(3) ? `<path d="M46 154 L62 162 L54 170" fill="none" stroke="#263238" stroke-width="2"/>` : ""}
-
-      <!-- Spot 4: Sea Turtle Center -->
       <g transform="translate(160 162)">
-        <ellipse cx="0" cy="0" rx="26" ry="15" fill="#2e7d32"/>
-        <ellipse cx="0" cy="-2" rx="18" ry="9" fill="#66bb6a"/>
-        <circle cx="28" cy="-2" r="7" fill="#43a047"/>
-        <circle cx="30" cy="-4" r="1.8" fill="#111"/>
-        <path d="M-8 12 L-18 22 L-4 14 Z" fill="#43a047"/>
-        <path d="M10 12 L18 23 L16 11 Z" fill="#43a047"/>
+        <ellipse cx="0" cy="0" rx="26" ry="15" fill="#2e7d32"/><ellipse cx="0" cy="-2" rx="18" ry="9" fill="#66bb6a"/>
+        <circle cx="28" cy="-2" r="7" fill="#43a047"/><circle cx="30" cy="-4" r="1.8" fill="#111"/>
+        <path d="M-8 12 L-18 22 L-4 14 Z" fill="#43a047"/><path d="M10 12 L18 23 L16 11 Z" fill="#43a047"/>
         ${diff(4) ? `<circle cx="-4" cy="-2" r="4" fill="#1b5e20"/>` : `<circle cx="5" cy="-2" r="4" fill="#1b5e20"/>`}
       </g>
-
-      <!-- Spot 5: Seahorse Right -->
       <g transform="translate(242 158)">
         <path d="M0 -18 C10 -18 12 -6 4 2 C-4 10 8 18 0 24" fill="none" stroke="#ffb74d" stroke-width="6" stroke-linecap="round"/>
         <circle cx="4" cy="-16" r="2" fill="#111"/>
         ${diff(5) ? `<circle cx="-3" cy="24" r="3.5" fill="none" stroke="#ffb74d" stroke-width="2.5"/>` : ""}
       </g>
-
-      <!-- Sandy Seabed -->
       <path d="M0 285 Q80 272 150 285 T300 285 V360 H0 Z" fill="#d4b46a"/>
       <circle cx="105" cy="322" r="3" fill="#a68846"/><circle cx="116" cy="326" r="2" fill="#a68846"/>
       ${diff(9) ? `<circle cx="110" cy="316" r="2.8" fill="#8d6e32"/>` : ""}
-
-      <!-- Spot 6: Giant Clam Left -->
       <g transform="translate(54 264)">
-        <path d="M-22 6 Q0 -16 22 6 Z" fill="#ab47bc"/>
-        <path d="M-22 6 Q0 18 22 6 Z" fill="#8e24aa"/>
+        <path d="M-22 6 Q0 -16 22 6 Z" fill="#ab47bc"/><path d="M-22 6 Q0 18 22 6 Z" fill="#8e24aa"/>
         ${diff(6) ? `<circle cx="0" cy="4" r="4.5" fill="#fff"/>` : `<circle cx="0" cy="4" r="2.2" fill="#f8bbd0"/>`}
       </g>
-
-      <!-- Spot 7: Sunken Anchor Center -->
       <g transform="translate(150 264)" stroke="#455a64" stroke-width="4" fill="none">
-        <line x1="0" y1="-22" x2="0" y2="16"/>
-        <line x1="-12" y1="-12" x2="12" y2="-12"/>
-        <path d="M-18 6 A18 14 0 0 0 18 6"/>
+        <line x1="0" y1="-22" x2="0" y2="16"/><line x1="-12" y1="-12" x2="12" y2="-12"/><path d="M-18 6 A18 14 0 0 0 18 6"/>
         <circle cx="0" cy="-26" r="${diff(7) ? "6" : "3.5"}" stroke-width="2.5"/>
       </g>
-
-      <!-- Spot 8: Starfish Right -->
       <g transform="translate(245 262)">
         <polygon points="0,-16 4,-5 16,-5 6,3 10,15 0,8 -10,15 -6,3 -16,-5 -4,-5" fill="#ff7043"/>
         ${diff(8) ? `<circle cx="0" cy="-12" r="2.5" fill="#fff59d"/>` : ""}
@@ -2166,90 +2493,50 @@ const differenceThemes = [
   {
     name: "LIBRARY OF SECRETS",
     spots: [
-      { x: 18, y: 15 }, // 0: Hanging lantern tassel
-      { x: 52, y: 16 }, // 1: Arch window keystone
-      { x: 84, y: 15 }, // 2: Top scroll ribbon
-      { x: 20, y: 40 }, // 3: Globe tilt ring
-      { x: 50, y: 42 }, // 4: Portrait frame gem
-      { x: 80, y: 40 }, // 5: Telescope lens cap
-      { x: 20, y: 68 }, // 6: Candle flame height
-      { x: 52, y: 66 }, // 7: Open book bookmark
-      { x: 82, y: 68 }, // 8: Inkwell feather barb
-      { x: 50, y: 90 }  // 9: Rug fringe thread
+      { x: 18, y: 15 }, { x: 52, y: 16 }, { x: 84, y: 15 }, { x: 20, y: 40 }, { x: 50, y: 42 },
+      { x: 80, y: 40 }, { x: 20, y: 68 }, { x: 52, y: 66 }, { x: 82, y: 68 }, { x: 50, y: 90 }
     ],
     render: (level, diff) => `
       <rect width="300" height="360" fill="#241914"/>
-      <!-- Bookshelf background grid -->
-      <g fill="#36241c">
-        <rect x="14" y="18" width="82" height="225"/><rect x="204" y="18" width="82" height="225"/>
-      </g>
+      <g fill="#36241c"><rect x="14" y="18" width="82" height="225"/><rect x="204" y="18" width="82" height="225"/></g>
       <g fill="#5c3d2e">
         <rect x="14" y="75" width="82" height="6"/><rect x="14" y="135" width="82" height="6"/><rect x="14" y="195" width="82" height="6"/>
         <rect x="204" y="75" width="82" height="6"/><rect x="204" y="135" width="82" height="6"/><rect x="204" y="195" width="82" height="6"/>
       </g>
-
-      <!-- Spot 0: Hanging Lantern Top-Left -->
       <line x1="54" y1="0" x2="54" y2="34" stroke="#8c6d3f" stroke-width="2"/>
       <polygon points="44,34 64,34 60,56 48,56" fill="#ffca28" stroke="#8c6d3f" stroke-width="2"/>
       ${diff(0) ? `<line x1="54" y1="56" x2="54" y2="66" stroke="#e53935" stroke-width="2.5"/>` : ""}
-
-      <!-- Spot 1: Gothic Window Center -->
       <path d="M116 110 V52 Q150 18 184 52 V110 Z" fill="#1a2639" stroke="#6d4c41" stroke-width="4"/>
-      <line x1="150" y1="32" x2="150" y2="110" stroke="#6d4c41" stroke-width="2.5"/>
-      <line x1="116" y1="74" x2="184" y2="74" stroke="#6d4c41" stroke-width="2.5"/>
+      <line x1="150" y1="32" x2="150" y2="110" stroke="#6d4c41" stroke-width="2.5"/><line x1="116" y1="74" x2="184" y2="74" stroke="#6d4c41" stroke-width="2.5"/>
       ${diff(1) ? `<polygon points="146,28 154,28 150,38" fill="#d8b45c"/>` : ""}
-
-      <!-- Spot 2: Top-Right Scroll -->
-      <rect x="220" y="44" width="52" height="14" rx="4" fill="#e6d5b8"/>
-      <rect x="242" y="43" width="8" height="16" fill="#b71c1c"/>
+      <rect x="220" y="44" width="52" height="14" rx="4" fill="#e6d5b8"/><rect x="242" y="43" width="8" height="16" fill="#b71c1c"/>
       ${diff(2) ? `<path d="M242 59 L238 68 L244 65" fill="#b71c1c"/>` : ""}
-
-      <!-- Spot 3: Antique Globe Left -->
       <g transform="translate(56 164)">
-        <circle r="18" fill="#4db6ac"/>
-        <path d="M-8 -8 Q0 -2 6 -10 Q12 0 4 8 Q-6 10 -8 -8 Z" fill="#81c784"/>
+        <circle r="18" fill="#4db6ac"/><path d="M-8 -8 Q0 -2 6 -10 Q12 0 4 8 Q-6 10 -8 -8 Z" fill="#81c784"/>
         <path d="M-21 -6 A22 22 0 0 0 21 6" fill="none" stroke="#d8b45c" stroke-width="2.5"/>
         ${diff(3) ? `<line x1="0" y1="18" x2="0" y2="29" stroke="#8c6d3f" stroke-width="3"/>` : `<line x1="-4" y1="18" x2="4" y2="29" stroke="#8c6d3f" stroke-width="3"/>`}
       </g>
-
-      <!-- Spot 4: Portrait Frame Center -->
       <rect x="122" y="126" width="56" height="68" fill="#4e342e" stroke="#d8b45c" stroke-width="3"/>
-      <circle cx="150" cy="152" r="10" fill="#d7ccc8"/>
-      <path d="M134 184 Q150 164 166 184 Z" fill="#5d4037"/>
+      <circle cx="150" cy="152" r="10" fill="#d7ccc8"/><path d="M134 184 Q150 164 166 184 Z" fill="#5d4037"/>
       <circle cx="150" cy="126" r="3" fill="${diff(4) ? "#ff5252" : "#4fc3f7"}"/>
-
-      <!-- Spot 5: Brass Telescope Right -->
       <g transform="translate(242 166)">
         <line x1="-22" y1="10" x2="22" y2="-10" stroke="#d8b45c" stroke-width="7" stroke-linecap="round"/>
-        <line x1="0" y1="2" x2="-10" y2="26" stroke="#5d4037" stroke-width="2.5"/>
-        <line x1="0" y1="2" x2="10" y2="26" stroke="#5d4037" stroke-width="2.5"/>
+        <line x1="0" y1="2" x2="-10" y2="26" stroke="#5d4037" stroke-width="2.5"/><line x1="0" y1="2" x2="10" y2="26" stroke="#5d4037" stroke-width="2.5"/>
         ${diff(5) ? `<circle cx="24" cy="-11" r="4" fill="#81d4fa"/>` : ""}
       </g>
-
-      <!-- Study Desk -->
-      <rect x="0" y="254" width="300" height="14" fill="#5d3a24"/>
-      <rect x="0" y="268" width="300" height="92" fill="#2e1d14"/>
+      <rect x="0" y="254" width="300" height="14" fill="#5d3a24"/><rect x="0" y="268" width="300" height="92" fill="#2e1d14"/>
       <rect x="55" y="294" width="190" height="52" fill="#4a251c" stroke="#d8b45c" stroke-width="1.5"/>
       ${diff(9) ? `<line x1="150" y1="346" x2="150" y2="356" stroke="#d8b45c" stroke-width="2"/>` : ""}
-
-      <!-- Spot 6: Candle Left -->
-      <rect x="46" y="224" width="14" height="30" fill="#f5f5f5"/>
-      <ellipse cx="53" cy="${diff(6) ? "214" : "218"}" rx="4" ry="${diff(6) ? "8" : "5"}" fill="#ffb300"/>
-
-      <!-- Spot 7: Open Book Center -->
+      <rect x="46" y="224" width="14" height="30" fill="#f5f5f5"/><ellipse cx="53" cy="${diff(6) ? "214" : "218"}" rx="4" ry="${diff(6) ? "8" : "5"}" fill="#ffb300"/>
       <path d="M116 250 Q135 242 150 250 Q165 242 184 250 V232 Q165 224 150 232 Q135 224 116 232 Z" fill="#f5eedc" stroke="#8d6e63" stroke-width="2"/>
       ${diff(7) ? `<line x1="156" y1="232" x2="160" y2="256" stroke="#e53935" stroke-width="2.5"/>` : ""}
-
-      <!-- Spot 8: Inkwell & Quill Right -->
-      <rect x="236" y="240" width="18" height="14" rx="3" fill="#263238"/>
-      <path d="M246 240 Q256 218 266 212 Q256 226 248 240 Z" fill="#eceff1"/>
+      <rect x="236" y="240" width="18" height="14" rx="3" fill="#263238"/><path d="M246 240 Q256 218 266 212 Q256 226 248 240 Z" fill="#eceff1"/>
       ${diff(8) ? `<line x1="258" y1="220" x2="264" y2="222" stroke="#cfd8dc" stroke-width="1.5"/>` : ""}
     `
   }
 ];
 
 function pickFiveSpotsForLevel(level) {
-  // Deterministic pseudo-random shuffle of [0..9] based on level so A & B match
   const indices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   let seed = level * 7919 + 104729;
   for (let i = indices.length - 1; i > 0; i--) {
@@ -2264,8 +2551,6 @@ function differenceScene(level, side) {
   const themeIndex = (level - 1) % differenceThemes.length;
   const theme = differenceThemes[themeIndex];
   const offset = side === "B" ? 1 : 0;
-
-  // Only the 5 selected spots for this level can differ between Picture A and Picture B
   const isDifferent = index => {
     if (!differenceActiveSpots.includes(index)) return false;
     return ((level + index + offset) % 2 === 0);
@@ -2297,7 +2582,6 @@ function differenceRender() {
     tagEl.textContent = "LVL " + differenceGameLevel + " · " + theme.name + " [" + tierLabel + "]";
   }
 
-  // Tighter hitbox on higher levels
   const hitboxSize = differenceGameLevel >= 36 ? "12%" : differenceGameLevel >= 16 ? "14%" : "16%";
   const wrongPenalty = differenceGameLevel >= 36 ? 5 : 4;
 
@@ -2620,9 +2904,13 @@ window.googleLogin = async () => {
   googleLoginInProgress = true;
   try {
     await signInWithPopup(auth, provider);
+    closeAuthPopup();
   } catch (e) {
     console.error("Google Login Error:", e);
-    message("Login Error: " + e.code + " — " + e.message);
+    const errText = "Login Error: " + e.code;
+    message(errText);
+    const popMsg = document.getElementById("popupAuthMsg");
+    if (popMsg) popMsg.textContent = errText;
   } finally {
     googleLoginInProgress = false;
   }
@@ -2633,6 +2921,7 @@ window.emailSignup = async () => {
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
     await createUserWithEmailAndPassword(auth, email, password);
+    closeAuthPopup();
   } catch (e) {
     message("Signup failed. Check your email and password.");
   }
@@ -2643,8 +2932,33 @@ window.emailLogin = async () => {
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
     await signInWithEmailAndPassword(auth, email, password);
+    closeAuthPopup();
   } catch (e) {
     message("Login failed. Check your details.");
+  }
+};
+
+window.popupEmailSignup = async () => {
+  const popMsg = document.getElementById("popupAuthMsg");
+  try {
+    const email = document.getElementById("popupEmail").value.trim();
+    const password = document.getElementById("popupPassword").value;
+    await createUserWithEmailAndPassword(auth, email, password);
+    closeAuthPopup();
+  } catch (e) {
+    if (popMsg) popMsg.textContent = "Signup failed: " + (e.message || "Check email & password.");
+  }
+};
+
+window.popupEmailLogin = async () => {
+  const popMsg = document.getElementById("popupAuthMsg");
+  try {
+    const email = document.getElementById("popupEmail").value.trim();
+    const password = document.getElementById("popupPassword").value;
+    await signInWithEmailAndPassword(auth, email, password);
+    closeAuthPopup();
+  } catch (e) {
+    if (popMsg) popMsg.textContent = "Login failed: " + (e.message || "Check credentials.");
   }
 };
 
@@ -2915,7 +3229,7 @@ function reflexTap(index, cellEl) {
     reflexCombo++;
     reflexScore += 30;
     popupText = "+30";
-    popupColor = "#f6e2a6";
+    popupColor = "#f7e4aa";
     sound();
     buzz();
     document.getElementById("reflexMessage").textContent = "GOLDEN BONUS! +30";
@@ -3198,21 +3512,32 @@ window.memoryTileTap = index => {
 
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
+  window.nrIsSignedIn = !!user;
   const status = document.getElementById("authStatus");
   const loginOptions = document.getElementById("loginOptions");
   const signOutBtn = document.getElementById("signOutBtn");
+  const cloudBadge = document.getElementById("cloudBadge");
+  const homeAuthBtn = document.getElementById("homeAuthQuickBtn");
+  const lbSignBtn = document.getElementById("lbSignInPromptBtn");
 
   if (!user) {
     status.textContent = "Not signed in · Progress saved locally";
     message("Sign in to sync your progress.");
     loginOptions.style.display = "block";
     signOutBtn.style.display = "none";
+    if (cloudBadge) cloudBadge.textContent = "LOCAL";
+    if (homeAuthBtn) homeAuthBtn.style.display = "inline-block";
+    if (lbSignBtn) lbSignBtn.style.display = "inline-block";
     return;
   }
 
+  closeAuthPopup();
   status.textContent = "Signed in: " + user.email;
   loginOptions.style.display = "none";
   signOutBtn.style.display = "inline-block";
+  if (cloudBadge) cloudBadge.textContent = "CLOUD SYNCED ✓";
+  if (homeAuthBtn) homeAuthBtn.style.display = "none";
+  if (lbSignBtn) lbSignBtn.style.display = "none";
 
   try {
     const ref = doc(db, "users", user.uid);
