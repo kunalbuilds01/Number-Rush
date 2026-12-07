@@ -1746,6 +1746,93 @@ window.loadLeaderboard = async (mode = "xp") => {
 
 let reflexDifficulty = "easy";
 
+// FIND THE DIFFERENCE — PROGRESS SYSTEM
+
+let differenceUnlocked = 1;
+let differenceCompletedLevels = [];
+
+function differenceSaveProgress() {
+  localStorage.setItem("nr_difference_progress", JSON.stringify({
+    unlocked: differenceUnlocked,
+    completed: differenceCompletedLevels
+  }));
+}
+
+function differenceLoadProgress() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("nr_difference_progress")
+    );
+
+    if (saved) {
+      differenceUnlocked = Math.max(
+        1,
+        Math.min(50, Number(saved.unlocked) || 1)
+      );
+
+      differenceCompletedLevels = Array.isArray(saved.completed)
+        ? saved.completed.filter(level =>
+            Number.isInteger(level) && level >= 1 && level <= 50
+          )
+        : [];
+    }
+  } catch (error) {
+    differenceUnlocked = 1;
+    differenceCompletedLevels = [];
+  }
+}
+
+function differenceUpdateLobby() {
+  const completed = differenceCompletedLevels.length;
+  const percent = Math.round((completed / 50) * 100);
+
+  document.getElementById("differenceCompleted").textContent =
+    completed + "/50";
+
+  document.getElementById("differenceProgress").textContent =
+    percent + "%";
+
+  document.getElementById("differenceProgressBar").style.width =
+    percent + "%";
+
+  document.getElementById("differenceNextLevel").textContent =
+    completed === 50
+      ? "🏆 All 50 levels completed!"
+      : "Next unlocked level: " + differenceUnlocked;
+
+  const grid = document.getElementById("differenceLevelGrid");
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  for (let i = 1; i <= 50; i++) {
+    const unlocked = i <= differenceUnlocked;
+    const done = differenceCompletedLevels.includes(i);
+
+    const button = document.createElement("button");
+    button.className = "card";
+    button.type = "button";
+    button.textContent = done ? "✓ " + i : unlocked ? i : "🔒";
+
+    button.disabled = !unlocked;
+    button.style.cssText =
+      "padding:13px 2px;font-weight:bold;" +
+      (done
+        ? "border:1px solid #c49a43;color:#c49a43;"
+        : unlocked
+          ? "border:1px solid #555;"
+          : "opacity:.4;");
+
+    if (unlocked) {
+      button.onclick = () => startDifferenceGame(i);
+    }
+
+    grid.appendChild(button);
+  }
+}
+
+differenceLoadProgress();
+  
 window.selectReflexDifficulty = (level) => {
   const options = ["easy", "medium", "hard"];
   if (!options.includes(level)) return;
