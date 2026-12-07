@@ -90,7 +90,7 @@ h3{font-size:16px;margin-bottom:6px}
   box-shadow:0 8px 24px rgba(0,0,0,.3);
   transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
-.gamecard{position:relative;overflow:hidden;min-height:175px;display:flex;flex-direction:column;justify-content:space-between}
+.gamecard{position:relative;overflow:hidden;min-height:178px;display:flex;flex-direction:column;justify-content:space-between}
 .gamecard:hover{transform:translateY(-3px);border-color:rgba(216,180,92,.6);box-shadow:0 16px 34px rgba(0,0,0,.48)}
 .gamecard:after{content:attr(data-num);position:absolute;right:14px;top:-4px;font-size:66px;font-weight:900;color:rgba(216,180,92,.08);pointer-events:none}
 .gameicon{font-size:28px;margin-bottom:8px}
@@ -171,7 +171,7 @@ h3{font-size:16px;margin-bottom:6px}
   width:min(96vw,760px);z-index:40;
   display:none;justify-content:space-around;align-items:center;gap:4px;
   padding:7px 8px;
-  background:rgba(18,19,25,.9);
+  background:rgba(18,19,25,.92);
   backdrop-filter:blur(16px);
   -webkit-backdrop-filter:blur(16px);
   border:1px solid rgba(216,180,92,.35);
@@ -353,16 +353,22 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   box-shadow:0 0 32px rgba(255,213,79,.32),inset 0 0 24px rgba(255,213,79,.12);
 }
 .clash-rule-badge{
-  display:inline-block;padding:6px 14px;border-radius:99px;font-size:11px;font-weight:900;
-  letter-spacing:.12em;background:#262836;color:var(--gold2);border:1px solid rgba(216,180,92,.4);
-  margin-bottom:14px;
+  display:block;width:100%;max-width:440px;margin:0 auto 16px;
+  padding:13px 18px;border-radius:16px;
+  font-size:clamp(16px,4.4vw,21px);font-weight:950;
+  letter-spacing:.1em;text-transform:uppercase;
+  background:linear-gradient(135deg,#2b2517,#1b1d26);
+  color:var(--gold2);border:2px solid var(--gold);
+  box-shadow:0 6px 20px rgba(216,180,92,.22);
 }
 .clash-rule-badge.flip{
-  background:#3b1d28;color:#ff8fa3;border-color:#ff6b8b;
+  background:linear-gradient(135deg,#421b28,#22141b);
+  color:#ff9eb3;border-color:#ff5c7c;
+  box-shadow:0 6px 22px rgba(255,92,124,.28);
 }
 .clash-word{
-  font-size:clamp(44px,12vw,74px);font-weight:1000;letter-spacing:.06em;
-  margin:10px 0 18px;text-shadow:0 6px 24px rgba(0,0,0,.7);
+  font-size:clamp(46px,13vw,78px);font-weight:1000;letter-spacing:.06em;
+  margin:10px 0 18px;text-shadow:0 6px 24px rgba(0,0,0,.75);
   user-select:none;transition:transform .12s ease;
 }
 .clash-btn-grid{
@@ -370,8 +376,8 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 }
 .clash-btn-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .clash-choice{
-  padding:16px 10px;border-radius:16px;border:2px solid rgba(255,255,255,.16);
-  font-weight:900;font-size:15px;letter-spacing:.08em;color:#fff;
+  padding:17px 10px;border-radius:16px;border:2px solid rgba(255,255,255,.18);
+  font-weight:900;font-size:16px;letter-spacing:.08em;color:#fff;
   text-shadow:0 1px 4px rgba(0,0,0,.65);
   box-shadow:0 6px 16px rgba(0,0,0,.35);
   transition:transform .1s,filter .15s;
@@ -519,18 +525,15 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
       </div>
     </div>
 
-    <div class="card gamecard" data-num="05" style="border-color:rgba(216,180,92,.48);grid-column:1/-1">
-      <div class="between" style="align-items:flex-start">
-        <div>
-          <div class="tag gold" style="margin-bottom:8px">🔥 ADDICTIVE NEW MODE</div>
-          <h3>🎨 Color Clash — Stroop Frenzy</h3>
-          <p style="max-width:560px">Don't read the word—tap the INK COLOR! Build streaks to trigger 5x FEVER MODE and beat your 30-second high score.</p>
-        </div>
-        <div style="font-size:36px">🎨</div>
+    <div class="card gamecard" data-num="05" style="grid-column:1/-1">
+      <div>
+        <div class="gameicon">🎨</div>
+        <h3>Color Clash</h3>
+        <p>Don't get fooled by the word—tap the ink color and trigger 5x Fever Mode.</p>
       </div>
-      <div class="between" style="margin-top:8px">
-        <span class="game-best-chip" id="homeBestClash" style="margin:0">BEST: 0</span>
-        <button class="btn" onclick="show('clashLobby')">Play Color Clash →</button>
+      <div>
+        <span class="game-best-chip" id="homeBestClash">BEST: 0</span>
+        <button class="btn" style="width:100%" onclick="show('clashLobby')">Play Now →</button>
       </div>
     </div>
   </div>
@@ -554,37 +557,46 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 <section id="clashLobby" class="screen">
   <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
 
-  <div style="text-align:center;padding:14px 0 22px">
-    <div class="tag gold">NEURO-AGILITY CHALLENGE</div>
+  <div style="text-align:center;padding:10px 0 18px">
+    <div class="tag gold">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:34px;margin:12px 0">COLOR <span class="gold">CLASH</span></h1>
-    <p class="muted tiny">Your eyes read the word. Your brain must tap the ink color.</p>
-    <div style="font-size:50px;margin:14px">🎨</div>
-    <h2>Trigger 5x Fever Mode</h2>
-    <p class="muted tiny">Every 4 correct hits in a row boosts your score multiplier up to 5x!</p>
+    <p class="muted tiny">Don't read the word. Follow the rule and tap fast!</p>
+    <div style="font-size:48px;margin:12px">🎨</div>
+    <h2>How It Works (Quick Example)</h2>
+  </div>
+
+  <!-- CRYSTAL CLEAR VISUAL EXAMPLE CARD -->
+  <div class="card section" style="border:1px solid rgba(216,180,92,.45);background:#15161e;text-align:center">
+    <div class="tag gold" style="margin-bottom:10px">EXAMPLE ROUND</div>
+    <div style="font-size:13px;font-weight:800;color:var(--gold2);margin-bottom:6px">Rule says: TAP THE INK COLOR</div>
+    <div style="font-size:34px;font-weight:1000;color:#ff4d5e;letter-spacing:.06em;margin:6px 0">BLUE</div>
+    <p class="tiny" style="color:#e2dfd5;margin-bottom:0">
+      Even though the word says <b>"BLUE"</b>, the letters are painted in <b style="color:#ff6b7a">RED</b> color—so you must tap the <b style="color:#ff6b7a">RED</b> button!
+    </p>
   </div>
 
   <div class="section">
     <div class="between">
       <h3>CHOOSE DIFFICULTY</h3>
-      <span class="tag gold">3 INTENSITIES</span>
+      <span class="tag gold">3 MODES</span>
     </div>
 
     <div class="grid" style="grid-template-columns:1fr;gap:10px">
       <div class="card" id="clashEasy" onclick="selectClashDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
-        <div class="between"><h3>🌱 EASY · 4 COLORS</h3><span class="tag gold">CLASSIC STROOP</span></div>
-        <p class="tiny muted">Red, Blue, Green, Yellow. Always tap the INK COLOR.</p>
+        <div class="between"><h3>🌱 EASY · 4 COLORS</h3><span class="tag gold">BEGINNER</span></div>
+        <p class="tiny muted">Only 4 color buttons (Red, Blue, Green, Yellow). The rule is always <b>TAP THE INK COLOR</b>. Great for warming up and building speed.</p>
         <div class="tiny gold" id="clashEasyStatus">✓ SELECTED</div>
       </div>
 
       <div class="card" id="clashMedium" onclick="selectClashDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
-        <div class="between"><h3>⚡ MEDIUM · 6 COLORS + SHUFFLE</h3><span class="tag">DYNAMIC</span></div>
-        <p class="tiny muted">6 colors and buttons shuffle positions every 3 hits!</p>
+        <div class="between"><h3>⚡ MEDIUM · 6 COLORS + SHUFFLE</h3><span class="tag">CHALLENGING</span></div>
+        <p class="tiny muted">Adds Purple & Orange (6 buttons total). Every 3 correct answers, all color buttons swap places so you can't memorize button spots!</p>
         <div class="tiny muted" id="clashMediumStatus">TAP TO SELECT</div>
       </div>
 
       <div class="card" id="clashHard" onclick="selectClashDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
-        <div class="between"><h3>🔥 HARD · RULE FLIP TRAP</h3><span class="tag">MIND BENDER</span></div>
-        <p class="tiny muted">Switches randomly between "TAP INK COLOR" and "TAP WORD MEANING"!</p>
+        <div class="between"><h3>🔥 HARD · RULE FLIP TRAP</h3><span class="tag">EXTREME FOCUS</span></div>
+        <p class="tiny muted">6 colors + the top rule banner switches between <b>TAP THE INK COLOR</b> (tap the paint color) and <b>TAP THE WORD MEANING</b> (read the actual word)!</p>
         <div class="tiny muted" id="clashHardStatus">TAP TO SELECT</div>
       </div>
     </div>
@@ -597,12 +609,15 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     </div>
   </div>
 
-  <button class="btn" onclick="startClashGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">START COLOR CLASH →</button>
+  <button class="btn" onclick="startClashGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">START GAME →</button>
 </section>
 
 <!-- 5TH GAME PLAY SCREEN: COLOR CLASH -->
 <section id="clashPlay" class="screen">
-  <button class="btn secondary" onclick="quitClashGame()" style="width:auto;margin-bottom:14px">← Quit Round</button>
+  <div class="between" style="margin-bottom:14px">
+    <button class="btn secondary" onclick="quitClashGame()" style="width:auto">← Quit Round</button>
+    <span class="tag gold" id="clashModePill">EASY MODE</span>
+  </div>
 
   <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
     <div class="card" style="text-align:center;padding:10px 4px">
@@ -626,9 +641,9 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   <div class="progress" style="margin-bottom:14px"><i id="clashFeverBar"></i></div>
 
   <div class="color-arena" id="clashArena">
-    <div class="clash-rule-badge" id="clashRuleBadge">TAP THE INK COLOR</div>
+    <div class="clash-rule-badge" id="clashRuleBadge">🎨 TAP THE INK COLOR</div>
     <div class="clash-word" id="clashWord" style="color:#ff5252">BLUE</div>
-    <p class="tiny muted" id="clashFeedback" style="margin-bottom:16px">React fast! Wrong tap resets multiplier & costs 2s.</p>
+    <p class="tiny muted" id="clashFeedback" style="margin-bottom:16px">Build a 12-streak to activate 5x FEVER MODE!</p>
     <div class="clash-btn-grid" id="clashButtons"></div>
   </div>
 </section>
@@ -697,42 +712,157 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
 </section>
 
+<!-- FULL DETAILED PLAYER GUIDE -->
 <section id="help" class="screen">
   <div class="hero" style="padding-bottom:14px">
-    <div class="tag gold">PLAYER GUIDE</div>
+    <div class="tag gold">COMPLETE PLAYER GUIDE</div>
     <h1>HOW TO <span class="gold">PLAY</span></h1>
-    <p>Master all five brain challenges in the arcade. Learn the rules, scoring multipliers, and pro tips.</p>
+    <p>New to Number Rush? Read this complete guide to learn the rules, controls, difficulty levels, and scoring for all 5 games.</p>
   </div>
 
+  <!-- 01 NUMBER RUSH -->
   <div class="card section" style="border:1px solid #c49a43">
     <div class="tag gold">01 · NUMBER RUSH</div>
-    <h2 style="margin:10px 0">Find all 40 numbers</h2>
-    <p class="tiny muted">Tap numbers 1 to 40 in ascending order before the 60-second clock expires. Choose Easy (Static Grid), Medium (1 Rotating Ring), or Hard (3 Concentric Rings). Wrong taps cost 2 seconds.</p>
+    <h2 style="margin:10px 0">Find all 40 numbers in order</h2>
+    <p class="muted">A speed and visual scanning challenge. Numbers from 1 to 40 appear shuffled on screen. Your goal is to tap them in ascending order (1 → 2 → 3 … → 40) before the 60-second timer ends.</p>
+
+    <div class="card section">
+      <h3>THE 3 DIFFICULTY LEVELS</h3>
+      <div class="listitem">
+        <b class="gold">🌱 EASY · Static Grid</b>
+        <p class="tiny muted">All 40 numbers stay in a fixed 5-column grid. Nothing rotates, making it ideal for learning the board and building speed.</p>
+      </div>
+      <div class="listitem">
+        <b class="gold">⚡ MEDIUM · One Rotating Ring</b>
+        <p class="tiny muted">All 40 numbers are arranged in a single circular ring that rotates clockwise continuously.</p>
+      </div>
+      <div class="listitem">
+        <b class="gold">🔥 HARD · Three Concentric Rings</b>
+        <p class="tiny muted">Outer and middle rings rotate clockwise while the inner ring rotates anticlockwise at the same time.</p>
+      </div>
+    </div>
+
+    <div class="card section">
+      <h3>RULES, SCORING & TIPS</h3>
+      <ol class="tiny">
+        <li>You have <b>60 seconds</b> to find all 40 numbers.</li>
+        <li>Correct taps award <b>10 base points + combo bonus</b> (up to +20 extra per tap).</li>
+        <li>A wrong tap resets your combo and deducts <b>2 seconds</b> from the clock.</li>
+        <li><b>Tip:</b> Scan ahead for the next number while tapping the current one, and avoid random guessing.</li>
+      </ol>
+    </div>
   </div>
 
+  <!-- 02 MEMORY RUSH -->
   <div class="card section">
     <div class="tag gold">02 · MEMORY RUSH</div>
     <h2 style="margin:10px 0">Watch. Remember. Repeat.</h2>
-    <p class="tiny muted">Observe the glowing tile sequence and repeat it in exact order across Easy (6 tiles), Medium (9 tiles), or Hard (12 tiles).</p>
+    <p class="muted">Memory Rush tests your short-term visual memory. Tiles flash in a pattern—your job is to repeat that exact sequence.</p>
+
+    <div class="listitem">
+      <b>01 · WATCH PHASE</b>
+      <p class="tiny muted">Wait while the tiles light up one by one. Do not tap during the WATCH phase.</p>
+    </div>
+    <div class="listitem">
+      <b>02 · YOUR TURN</b>
+      <p class="tiny muted">Once the banner switches to <b>YOUR TURN</b>, tap the exact same tiles in the exact same order.</p>
+    </div>
+    <div class="listitem">
+      <b>03 · DIFFICULTY LEVELS</b>
+      <p class="tiny muted"><b>🌱 Easy:</b> 6 tiles · <b>⚡ Medium:</b> 9 tiles · <b>🔥 Hard:</b> 12 tiles.</p>
+    </div>
+    <div class="listitem">
+      <b>04 · SCORING</b>
+      <p class="tiny muted">Each completed round adds one extra step to the sequence and awards <b>Sequence Length × 10 points</b>. One wrong tile ends the run.</p>
+    </div>
   </div>
 
+  <!-- 03 REFLEX RUSH -->
   <div class="card section">
     <div class="tag gold">03 · REFLEX RUSH</div>
     <h2 style="margin:10px 0">React fast. Choose wisely.</h2>
-    <p class="tiny muted">30-second 3×3 mole smasher. Hit 😠 Angry Moles (+11 to +20 pts), avoid 😊 Happy Moles (-5 pts), and catch rare 🌟 Golden Moles (+30 pts).</p>
+    <p class="muted">A 30-second reaction speed challenge played on a 3×3 grid of mole holes.</p>
+
+    <div class="listitem">
+      <b>😠 ANGRY MOLE · HIT IT (+11 to +20 PTS)</b>
+      <p class="tiny muted">Tap the Angry Mole as fast as possible to score points and build your combo streak.</p>
+    </div>
+    <div class="listitem">
+      <b>😊 HAPPY MOLE · AVOID IT (−5 PTS)</b>
+      <p class="tiny muted">Never tap the Happy Mole! Hitting it subtracts 5 points and resets your combo to 0.</p>
+    </div>
+    <div class="listitem">
+      <b>🌟 GOLDEN MOLE · BONUS (+30 PTS)</b>
+      <p class="tiny muted">Appears in Hard difficulty. Smash it for an instant +30 point boost.</p>
+    </div>
+    <div class="listitem">
+      <b>DIFFICULTY LEVELS</b>
+      <p class="tiny muted"><b>🌱 Easy:</b> Angry Moles only · <b>⚡ Medium:</b> Angry + Happy Moles · <b>🔥 Hard:</b> Faster speed with Angry, Happy & Golden Moles.</p>
+    </div>
   </div>
 
+  <!-- 04 FIND THE DIFFERENCE -->
   <div class="card section">
     <div class="tag gold">04 · FIND THE DIFFERENCE</div>
-    <h2 style="margin:10px 0">Eagle-Eye 50-Level Puzzle</h2>
-    <p class="tiny muted">Compare Picture A and Picture B to spot 5 subtle micro-differences per level. Use 3 hints if stuck. First completion grants 100 XP + time bonus.</p>
+    <h2 style="margin:10px 0">50-Level Eagle-Eye Puzzle</h2>
+    <p class="muted">Compare Picture A and Picture B carefully. Both scenes look nearly identical, but <b>5 tiny micro-differences</b> are hidden between them.</p>
+
+    <div class="listitem">
+      <b>👆 HOW TO PLAY</b>
+      <p class="tiny muted">Tap the spot where something looks different (a missing bolt, changed color, extra star, or tilted hand) on either Picture A or Picture B. Each find earns <b>+100 points</b>.</p>
+    </div>
+    <div class="listitem">
+      <b>⚠️ WRONG TAP PENALTY & ZOOM VIEW</b>
+      <p class="tiny muted">Tapping an empty spot deducts <b>4 to 5 seconds</b>. On mobile, use the <b>⇅ Stack View (Zoom)</b> button at the top to make both pictures larger!</p>
+    </div>
+    <div class="listitem">
+      <b>💡 HINTS & 50 LEVELS</b>
+      <p class="tiny muted">You get <b>3 hints</b> per level. Complete a level within the timer to unlock the next one (up to Level 50). First-time completion gives <b>100 XP + 5 XP per second left</b>.</p>
+    </div>
   </div>
 
+  <!-- 05 COLOR CLASH -->
   <div class="card section" style="border:1px solid #c49a43">
     <div class="tag gold">05 · COLOR CLASH</div>
-    <h2 style="margin:10px 0">Beat the Stroop Effect</h2>
-    <p class="tiny muted">A color word appears painted in a different ink color. Follow the rule badge at the top (<b>TAP THE INK COLOR</b> or <b>TAP WORD MEANING</b> in Hard mode). Build streaks to unlock <b>5x FEVER MODE</b>!</p>
+    <h2 style="margin:10px 0">Beat the Stroop Brain Trap</h2>
+    <p class="muted">Your brain automatically wants to read words, while your eyes see ink color. Color Clash forces your brain to separate the two under a 30-second clock!</p>
+
+    <div class="card section">
+      <h3>STEP-BY-STEP HOW TO PLAY</h3>
+      <ol class="tiny">
+        <li>Look at the big rule banner at the top of the arena:
+          <ul>
+            <li>If it says <b>🎨 TAP THE INK COLOR</b> → Ignore the word text and tap the button matching the <b>color of the letters</b>.</li>
+            <li>If it says <b>📖 TAP THE WORD MEANING</b> (Hard mode only) → Ignore the paint color and tap the button matching what the <b>word spells</b>.</li>
+          </ul>
+        </li>
+        <li>Example: The word <b>"GREEN"</b> is written in <b>YELLOW</b> paint. If the rule says <b>TAP THE INK COLOR</b>, tap <b>YELLOW</b>!</li>
+        <li>A wrong tap resets your streak multiplier and deducts <b>2 seconds</b>.</li>
+      </ol>
+    </div>
+
+    <div class="card section">
+      <h3>DIFFICULTY LEVELS & 5x FEVER MODE</h3>
+      <div class="listitem">
+        <b class="gold">🌱 EASY · 4 Colors</b>
+        <p class="tiny muted">Uses Red, Blue, Green, and Yellow. The rule is always <b>TAP THE INK COLOR</b>.</p>
+      </div>
+      <div class="listitem">
+        <b class="gold">⚡ MEDIUM · 6 Colors + Button Shuffle</b>
+        <p class="tiny muted">Uses 6 colors (adds Purple & Orange), and the color buttons shuffle their positions every 3 correct hits.</p>
+      </div>
+      <div class="listitem">
+        <b class="gold">🔥 HARD · Rule Flip Trap</b>
+        <p class="tiny muted">6 colors, and the rule flips randomly between <b>TAP THE INK COLOR</b> and <b>TAP THE WORD MEANING</b>—watch the top banner every single turn!</p>
+      </div>
+      <div class="listitem">
+        <b class="gold">🔥 5x FEVER MODE</b>
+        <p class="tiny muted">Every 4 correct answers in a row increases your multiplier (<b>1x → 2x → 3x → 5x FEVER MODE</b> at 12 streak), giving up to <b>75 points per tap</b>!</p>
+      </div>
+    </div>
   </div>
+
+  <button class="btn" onclick="show('home')" style="width:100%;margin:8px 0">GOT IT · BACK TO ARCADE</button>
 </section>
 
 <section id="memoryLobby" class="screen">
@@ -2103,7 +2233,7 @@ function clashNextRound() {
   }
 
   if (clashDifficulty === 'hard') {
-    clashRuleMode = Math.random() < 0.38 ? 'WORD' : 'INK';
+    clashRuleMode = Math.random() < 0.4 ? 'WORD' : 'INK';
   } else {
     clashRuleMode = 'INK';
   }
@@ -2170,6 +2300,8 @@ window.startClashGame = () => {
   clashHits = 0;
   clashAttempts = 0;
   clashActive = true;
+
+  if ($('clashModePill')) $('clashModePill').textContent = clashDifficulty.toUpperCase() + ' MODE';
 
   const poolSize = clashDifficulty === 'easy' ? 4 : 6;
   clashButtonOrder = clashColors.slice(0, poolSize);
