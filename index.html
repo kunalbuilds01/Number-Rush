@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Number Rush">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="number-rush-logo.jpg">
 <title>Number Rush — Brain Training Arcade</title>
 <link rel="icon" type="image/jpeg" href="number-rush-logo.jpg">
 <style>
@@ -34,6 +39,16 @@ body{
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .app{max-width:980px;margin:auto;padding:16px 16px 104px}
+
+/* SCREEN SHAKE JUICE */
+@keyframes screenShake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-5px,3px)}
+  40%{transform:translate(5px,-3px)}
+  60%{transform:translate(-4px,-2px)}
+  80%{transform:translate(4px,2px)}
+}
+.shake-fx{animation:screenShake .28s ease-in-out}
 
 /* TOP HEADER */
 .top{
@@ -134,7 +149,9 @@ h3{font-size:16px;margin-bottom:6px}
 .btn.secondary:hover:not(:disabled){border-color:var(--gold)}
 .btn.ghost{background:transparent;color:var(--gold2);border:1px solid #756035;box-shadow:none}
 .btn.danger{background:#3a2022;color:#ffb4b4;border:1px solid #673438;box-shadow:none}
+.btn.claim{background:linear-gradient(135deg,#6ee7a8,#2ea068);color:#061c11;animation:pulseClaim 1.4s infinite}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+@keyframes pulseClaim{0%,100%{box-shadow:0 0 0 0 rgba(110,231,168,.55)}50%{box-shadow:0 0 0 8px rgba(110,231,168,0)}}
 
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -179,10 +196,10 @@ h3{font-size:16px;margin-bottom:6px}
 .choice.hit-flash{background:var(--good)!important;color:#0b1911!important;border-color:var(--good)!important}
 .choice.miss-flash{background:var(--bad)!important;color:#1f0909!important;border-color:var(--bad)!important}
 
-.progress{height:8px;background:#262730;border-radius:99px;overflow:hidden;margin:12px 0}
+.progress{height:8px;background:#262730;border-radius:99px;overflow:hidden;margin:10px 0}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#a47a2d,var(--gold2));width:0%;transition:width .25s ease}
 
-/* MODALS (TERMS + SIGN IN POPUP) */
+/* MODALS */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;z-index:80}
 .modalbox{width:min(100%,460px);max-height:88vh;overflow:auto;background:linear-gradient(160deg,#1c1d24,#121318);border:1px solid rgba(216,180,92,.45);border-radius:22px;padding:24px;box-shadow:0 28px 90px #000;animation:screenIn .25s ease-out}
 .check{display:flex;gap:9px;align-items:flex-start;color:#d6d1c5;font-size:13px;margin:14px 0}
@@ -232,6 +249,22 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   background:linear-gradient(145deg,#241d11,#14151b);
   box-shadow:0 8px 24px rgba(216,180,92,.1);
 }
+
+/* PROFILE FRAMES */
+.avatar-frame{
+  font-size:48px;background:#1e2028;width:74px;height:74px;
+  display:grid;place-items:center;border-radius:20px;border:2px solid var(--gold);
+  transition:all .25s ease;
+}
+.avatar-frame.frame-royal{border:2px solid #ffd54f;box-shadow:0 0 22px rgba(255,213,79,.45)}
+.avatar-frame.frame-cyber{border:2px solid #4dabf7;box-shadow:0 0 22px rgba(77,171,247,.45)}
+.avatar-frame.frame-emerald{border:2px solid #6ee7a8;box-shadow:0 0 22px rgba(110,231,168,.45)}
+
+/* DAILY MISSION ITEM */
+.mission-row{
+  padding:11px;border-radius:13px;background:#101116;border:1px solid var(--line);margin-bottom:9px;
+}
+.mission-row.done{border-color:rgba(110,231,168,.5);background:rgba(110,231,168,.06)}
 
 /* TOAST & CONFETTI */
 #toastContainer{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:10001;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,380px)}
@@ -429,7 +462,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 <canvas id="confettiCanvas"></canvas>
 <div id="toastContainer"></div>
 
-<div class="app">
+<div class="app" id="appRoot">
 <header class="top">
   <div class="brand" onclick="show('home')" style="cursor:pointer">
     <img src="number-rush-logo.jpg" alt="Number Rush Logo" style="width:46px;height:46px;object-fit:contain;border-radius:10px;margin-right:10px;">
@@ -467,6 +500,18 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 </section>
 
 <section id="home" class="screen">
+  <!-- INCOMING FRIEND CHALLENGE BANNER -->
+  <div id="challengeBanner" class="card section hidden" style="border:2px solid #ff7043;background:linear-gradient(135deg,#2c1614,#14151b)">
+    <div class="between">
+      <div>
+        <div class="tag" style="border-color:#ff7043;color:#ffab91">⚔️ INCOMING FRIEND CHALLENGE</div>
+        <h3 id="challengeBannerTitle" style="margin:6px 0 2px">Beat your friend's score!</h3>
+        <p class="tiny" id="challengeBannerSub" style="margin:0;color:#e6dfd8">Accept the challenge and prove you're faster.</p>
+      </div>
+      <button class="btn" id="challengeAcceptBtn" onclick="acceptIncomingChallenge()">PLAY NOW →</button>
+    </div>
+  </div>
+
   <div class="hero">
     <div class="tag">FOCUS · MEMORY · REFLEX · OBSERVATION · AGILITY</div>
     <h1>Train your mind.<br><span class="gold">Master your speed.</span></h1>
@@ -474,13 +519,59 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <div class="row">
       <button class="btn secondary" onclick="show('help')">How to Play</button>
       <button class="btn ghost" id="homeAuthQuickBtn" onclick="openAuthPopup()">☁️ Cloud Sign In</button>
+      <button class="btn" id="installAppBtn" onclick="installNumberRushApp()" style="display:none">📲 Install App</button>
     </div>
   </div>
 
   <div class="statgrid">
     <div class="stat"><b id="homeScore">0</b><span>BRAIN SCORE</span></div>
     <div class="stat"><b id="homeGames">0</b><span>GAMES PLAYED</span></div>
-    <div class="stat"><b id="homeStreak">0</b><span>DAY STREAK</span></div>
+    <div class="stat"><b id="homeStreak">0</b><span id="homeStreakLabel">DAY STREAK</span></div>
+  </div>
+
+  <!-- DAILY BONUS CHEST + STREAK SHIELD BAR -->
+  <div class="card section" style="border:1px solid rgba(216,180,92,.45);background:linear-gradient(135deg,#211c12,#121318)">
+    <div class="between">
+      <div>
+        <div class="tag gold">DAILY LOGIN REWARD · 🛡️ <span id="shieldCountText">0</span> SHIELD</div>
+        <h3 style="margin:7px 0 3px" id="chestHeadline">🎁 Daily Mystery Chest Ready!</h3>
+        <p class="tiny muted" style="margin:0" id="chestSubtext">Open once every day for +25 to +150 bonus XP.</p>
+      </div>
+      <button class="btn" id="openChestBtn" onclick="openDailyChest()">OPEN 🎁</button>
+    </div>
+  </div>
+
+  <!-- 3 DAILY MISSIONS BOARD -->
+  <div class="card section" style="border:1px solid rgba(216,180,92,.35)">
+    <div class="between" style="margin-bottom:10px">
+      <div>
+        <div class="tag gold">RESETS DAILY</div>
+        <h3 style="margin:6px 0 0">🎯 Daily Missions</h3>
+      </div>
+      <button class="btn secondary" id="claimAllMissionsBtn" onclick="claimAllClearBonus()" style="font-size:11px;padding:7px 11px" disabled>
+        ALL-CLEAR +200 XP
+      </button>
+    </div>
+    <div id="dailyMissionsList"></div>
+  </div>
+
+  <!-- SPECIAL MODES: DAILY GLOBAL CHALLENGE + 1V1 PASS & PLAY -->
+  <div class="grid section">
+    <div class="card" style="border:1px solid rgba(101,184,255,.45);background:linear-gradient(145deg,#131c29,#121318)">
+      <div class="tag" style="border-color:#65b8ff;color:#b5e0ff">SAME SEED FOR ALL</div>
+      <h3 style="margin:8px 0 4px">🌍 Daily Seed Rush</h3>
+      <p class="tiny muted" style="margin-bottom:10px">Today's fixed Number Rush pattern. Same layout for every player!</p>
+      <div class="tiny gold" id="dailySeedBestText" style="margin-bottom:8px">TODAY'S BEST: 0</div>
+      <button class="btn" style="width:100%" onclick="startDailySeedGame()">Play Today's Seed →</button>
+    </div>
+
+    <div class="card" style="border:1px solid rgba(255,138,101,.45);background:linear-gradient(145deg,#261614,#121318)">
+      <div class="tag" style="border-color:#ff8a65;color:#ffccbc">2 PLAYERS · 1 PHONE</div>
+      <h3 style="margin:8px 0 4px">⚔️ 1v1 Pass & Play</h3>
+      <p class="tiny muted" style="margin-bottom:10px">Challenge a friend sitting next to you in a 30s Color Clash battle!</p>
+      <div class="tiny gold" style="margin-bottom:8px">HEAD-TO-HEAD DUEL</div>
+      <button class="btn" style="width:100%" onclick="openPassAndPlaySetup()">Start 1v1 Duel →</button>
+    </div>
   </div>
 
   <div class="card section" style="border:1px solid rgba(216,180,92,.48);background:linear-gradient(135deg,#241b0c,#121318)">
@@ -560,20 +651,6 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
       </div>
     </div>
   </div>
-
-  <div class="section grid">
-    <div class="card">
-      <h3>Daily mission</h3>
-      <p class="muted tiny" id="missionText">Play 3 rounds today.</p>
-      <div class="progress"><i id="missionBar"></i></div>
-      <span class="tiny" id="missionCount">0 / 3 completed</span>
-    </div>
-    <div class="card">
-      <h3>Your journey</h3>
-      <p class="muted tiny">Track personal bests, accuracy and recent rounds.</p>
-      <button class="btn secondary" onclick="show('stats')">View statistics</button>
-    </div>
-  </div>
 </section>
 
 <!-- 5TH GAME LOBBY: COLOR CLASH -->
@@ -588,7 +665,6 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <h2>How It Works (Quick Example)</h2>
   </div>
 
-  <!-- CRYSTAL CLEAR VISUAL EXAMPLE CARD -->
   <div class="card section" style="border:1px solid rgba(216,180,92,.45);background:#15161e;text-align:center">
     <div class="tag gold" style="margin-bottom:10px">EXAMPLE ROUND</div>
     <div style="font-size:13px;font-weight:800;color:var(--gold2);margin-bottom:6px">Rule says: TAP THE INK COLOR</div>
@@ -607,19 +683,19 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <div class="grid" style="grid-template-columns:1fr;gap:10px">
       <div class="card" id="clashEasy" onclick="selectClashDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
         <div class="between"><h3>🌱 EASY · 4 COLORS</h3><span class="tag gold">BEGINNER</span></div>
-        <p class="tiny muted">Only 4 color buttons (Red, Blue, Green, Yellow). The rule is always <b>TAP THE INK COLOR</b>. Great for warming up and building speed.</p>
+        <p class="tiny muted">Only 4 color buttons (Red, Blue, Green, Yellow). The rule is always <b>TAP THE INK COLOR</b>.</p>
         <div class="tiny gold" id="clashEasyStatus">✓ SELECTED</div>
       </div>
 
       <div class="card" id="clashMedium" onclick="selectClashDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
         <div class="between"><h3>⚡ MEDIUM · 6 COLORS + SHUFFLE</h3><span class="tag">CHALLENGING</span></div>
-        <p class="tiny muted">Adds Purple & Orange (6 buttons total). Every 3 correct answers, all color buttons swap places so you can't memorize button spots!</p>
+        <p class="tiny muted">Adds Purple & Orange (6 buttons total). Every 3 correct answers, all color buttons swap places!</p>
         <div class="tiny muted" id="clashMediumStatus">TAP TO SELECT</div>
       </div>
 
       <div class="card" id="clashHard" onclick="selectClashDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
         <div class="between"><h3>🔥 HARD · RULE FLIP TRAP</h3><span class="tag">EXTREME FOCUS</span></div>
-        <p class="tiny muted">6 colors + the top rule banner switches between <b>TAP THE INK COLOR</b> (tap the paint color) and <b>TAP THE WORD MEANING</b> (read the actual word)!</p>
+        <p class="tiny muted">6 colors + top rule switches between <b>TAP THE INK COLOR</b> and <b>TAP THE WORD MEANING</b>!</p>
         <div class="tiny muted" id="clashHardStatus">TAP TO SELECT</div>
       </div>
     </div>
@@ -668,6 +744,47 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <div class="clash-word" id="clashWord" style="color:#ff5252">BLUE</div>
     <p class="tiny muted" id="clashFeedback" style="margin-bottom:16px">Build a 12-streak to activate 5x FEVER MODE!</p>
     <div class="clash-btn-grid" id="clashButtons"></div>
+  </div>
+</section>
+
+<!-- 1V1 PASS & PLAY SCREEN -->
+<section id="duelScreen" class="screen">
+  <button class="btn secondary" onclick="cancelDuel()" style="width:auto;margin-bottom:14px">← Exit 1v1 Duel</button>
+
+  <div id="duelSetupBox" class="card">
+    <div class="tag gold">LOCAL 2-PLAYER BATTLE</div>
+    <h1 style="font-size:28px;margin:10px 0 6px">⚔️ 1v1 <span class="gold">Pass & Play</span></h1>
+    <p class="tiny muted">Both players play a 30-second Color Clash round on the same phone. Highest score wins!</p>
+
+    <div class="section">
+      <label class="tiny">PLAYER 1 NAME</label>
+      <input class="field" id="duelP1Input" maxlength="14" value="Player 1" style="margin-top:5px">
+    </div>
+    <div class="section">
+      <label class="tiny">PLAYER 2 NAME</label>
+      <input class="field" id="duelP2Input" maxlength="14" value="Player 2" style="margin-top:5px">
+    </div>
+    <button class="btn" style="width:100%;padding:15px" onclick="beginDuelTurn(1)">START PLAYER 1 TURN →</button>
+  </div>
+
+  <div id="duelHandoffBox" class="card hidden" style="text-align:center;padding:28px 18px">
+    <div class="tag gold">TURN COMPLETE</div>
+    <h2 id="duelHandoffTitle" style="margin:12px 0 6px">Player 1 Scored: 0</h2>
+    <p class="tiny muted" id="duelHandoffDesc">Pass the phone to Player 2!</p>
+    <button class="btn" style="width:100%;padding:15px;margin-top:14px" onclick="beginDuelTurn(2)">START PLAYER 2 TURN →</button>
+  </div>
+
+  <div id="duelResultBox" class="card hidden" style="text-align:center;padding:26px 18px;border:2px solid var(--gold)">
+    <div class="tag gold">FINAL DUEL VERDICT</div>
+    <h1 id="duelWinnerHeading" style="font-size:30px;margin:12px 0 6px">🏆 Player 1 Wins!</h1>
+    <div class="statgrid" style="grid-template-columns:1fr 1fr;margin:16px 0">
+      <div class="stat"><b id="duelFinalP1Score">0</b><span id="duelFinalP1Name">PLAYER 1</span></div>
+      <div class="stat"><b id="duelFinalP2Score">0</b><span id="duelFinalP2Name">PLAYER 2</span></div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" onclick="openPassAndPlaySetup()">Rematch ↻</button>
+      <button class="btn secondary" onclick="show('home')">Home</button>
+    </div>
   </div>
 </section>
 
@@ -743,146 +860,39 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <p>New to Number Rush? Read this complete guide to learn the rules, controls, difficulty levels, and scoring for all 5 games.</p>
   </div>
 
-  <!-- 01 NUMBER RUSH -->
   <div class="card section" style="border:1px solid #c49a43">
     <div class="tag gold">01 · NUMBER RUSH</div>
     <h2 style="margin:10px 0">Find all 40 numbers in order</h2>
-    <p class="muted">A speed and visual scanning challenge. Numbers from 1 to 40 appear shuffled on screen. Your goal is to tap them in ascending order (1 → 2 → 3 … → 40) before the 60-second timer ends.</p>
-
-    <div class="card section">
-      <h3>THE 3 DIFFICULTY LEVELS</h3>
-      <div class="listitem">
-        <b class="gold">🌱 EASY · Static Grid</b>
-        <p class="tiny muted">All 40 numbers stay in a fixed 5-column grid. Nothing rotates, making it ideal for learning the board and building speed.</p>
-      </div>
-      <div class="listitem">
-        <b class="gold">⚡ MEDIUM · One Rotating Ring</b>
-        <p class="tiny muted">All 40 numbers are arranged in a single circular ring that rotates clockwise continuously.</p>
-      </div>
-      <div class="listitem">
-        <b class="gold">🔥 HARD · Three Concentric Rings</b>
-        <p class="tiny muted">Outer and middle rings rotate clockwise while the inner ring rotates anticlockwise at the same time.</p>
-      </div>
-    </div>
-
-    <div class="card section">
-      <h3>RULES, SCORING & TIPS</h3>
-      <ol class="tiny">
-        <li>You have <b>60 seconds</b> to find all 40 numbers.</li>
-        <li>Correct taps award <b>10 base points + combo bonus</b> (up to +20 extra per tap).</li>
-        <li>A wrong tap resets your combo and deducts <b>2 seconds</b> from the clock.</li>
-        <li><b>Tip:</b> Scan ahead for the next number while tapping the current one, and avoid random guessing.</li>
-      </ol>
-    </div>
+    <p class="muted">A speed and visual scanning challenge. Numbers from 1 to 40 appear shuffled on screen. Tap them in ascending order (1 → 2 → 3 … → 40) before the 60-second timer ends.</p>
+    <div class="listitem"><b class="gold">🌱 EASY · Static Grid</b><p class="tiny muted">All 40 numbers stay in a fixed 5-column grid.</p></div>
+    <div class="listitem"><b class="gold">⚡ MEDIUM · One Rotating Ring</b><p class="tiny muted">All 40 numbers rotate clockwise in a single circular ring.</p></div>
+    <div class="listitem"><b class="gold">🔥 HARD · Three Concentric Rings</b><p class="tiny muted">Outer and middle rings rotate clockwise while the inner ring rotates anticlockwise.</p></div>
   </div>
 
-  <!-- 02 MEMORY RUSH -->
   <div class="card section">
     <div class="tag gold">02 · MEMORY RUSH</div>
     <h2 style="margin:10px 0">Watch. Remember. Repeat.</h2>
-    <p class="muted">Memory Rush tests your short-term visual memory. Tiles flash in a pattern—your job is to repeat that exact sequence.</p>
-
-    <div class="listitem">
-      <b>01 · WATCH PHASE</b>
-      <p class="tiny muted">Wait while the tiles light up one by one. Do not tap during the WATCH phase.</p>
-    </div>
-    <div class="listitem">
-      <b>02 · YOUR TURN</b>
-      <p class="tiny muted">Once the banner switches to <b>YOUR TURN</b>, tap the exact same tiles in the exact same order.</p>
-    </div>
-    <div class="listitem">
-      <b>03 · DIFFICULTY LEVELS</b>
-      <p class="tiny muted"><b>🌱 Easy:</b> 6 tiles · <b>⚡ Medium:</b> 9 tiles · <b>🔥 Hard:</b> 12 tiles.</p>
-    </div>
-    <div class="listitem">
-      <b>04 · SCORING</b>
-      <p class="tiny muted">Each completed round adds one extra step to the sequence and awards <b>Sequence Length × 10 points</b>. One wrong tile ends the run.</p>
-    </div>
+    <p class="muted">Tiles flash in a sequence—repeat the exact order once the banner says <b>YOUR TURN</b>. Easy: 6 tiles · Medium: 9 tiles · Hard: 12 tiles.</p>
   </div>
 
-  <!-- 03 REFLEX RUSH -->
   <div class="card section">
     <div class="tag gold">03 · REFLEX RUSH</div>
     <h2 style="margin:10px 0">React fast. Choose wisely.</h2>
-    <p class="muted">A 30-second reaction speed challenge played on a 3×3 grid of mole holes.</p>
-
-    <div class="listitem">
-      <b><img src="angry_mole.png" alt="Angry Mole" class="mole-inline"> ANGRY MOLE · HIT IT (+11 to +20 PTS)</b>
-      <p class="tiny muted">Tap the Angry Mole as fast as possible to score points and build your combo streak.</p>
-    </div>
-    <div class="listitem">
-      <b><img src="happy_mole.png" alt="Happy Mole" class="mole-inline"> HAPPY MOLE · AVOID IT (−5 PTS)</b>
-      <p class="tiny muted">Never tap the Happy Mole! Hitting it subtracts 5 points and resets your combo to 0.</p>
-    </div>
-    <div class="listitem">
-      <b><img src="golden_mole.png" alt="Golden Mole" class="mole-inline"> GOLDEN MOLE · BONUS (+30 PTS)</b>
-      <p class="tiny muted">Appears in Hard difficulty. Smash it for an instant +30 point boost.</p>
-    </div>
-    <div class="listitem">
-      <b>DIFFICULTY LEVELS</b>
-      <p class="tiny muted"><b>🌱 Easy:</b> Angry Moles only · <b>⚡ Medium:</b> Angry + Happy Moles · <b>🔥 Hard:</b> Faster speed with Angry, Happy & Golden Moles.</p>
-    </div>
+    <div class="listitem"><b><img src="angry_mole.png" alt="Angry Mole" class="mole-inline"> ANGRY MOLE · HIT IT (+11 to +20 PTS)</b></div>
+    <div class="listitem"><b><img src="happy_mole.png" alt="Happy Mole" class="mole-inline"> HAPPY MOLE · AVOID IT (−5 PTS)</b></div>
+    <div class="listitem"><b><img src="golden_mole.png" alt="Golden Mole" class="mole-inline"> GOLDEN MOLE · BONUS (+30 PTS)</b></div>
   </div>
 
-  <!-- 04 FIND THE DIFFERENCE -->
   <div class="card section">
     <div class="tag gold">04 · FIND THE DIFFERENCE</div>
     <h2 style="margin:10px 0">50-Level Eagle-Eye Puzzle</h2>
-    <p class="muted">Compare Picture A and Picture B carefully. Both scenes look nearly identical, but <b>5 tiny micro-differences</b> are hidden between them.</p>
-
-    <div class="listitem">
-      <b>👆 HOW TO PLAY</b>
-      <p class="tiny muted">Tap the spot where something looks different (a missing bolt, changed color, extra star, or tilted hand) on either Picture A or Picture B. Each find earns <b>+100 points</b>.</p>
-    </div>
-    <div class="listitem">
-      <b>⚠️ WRONG TAP PENALTY & ZOOM VIEW</b>
-      <p class="tiny muted">Tapping an empty spot deducts <b>4 to 5 seconds</b>. On mobile, use the <b>⇅ Stack View (Zoom)</b> button at the top to make both pictures larger!</p>
-    </div>
-    <div class="listitem">
-      <b>💡 HINTS & 50 LEVELS</b>
-      <p class="tiny muted">You get <b>3 hints</b> per level. Complete a level within the timer to unlock the next one (up to Level 50). First-time completion gives <b>100 XP + 5 XP per second left</b>.</p>
-    </div>
+    <p class="muted">Spot 5 micro-differences between Picture A and Picture B across 50 levels. Use <b>⇅ Stack View (Zoom)</b> on mobile for closer inspection.</p>
   </div>
 
-  <!-- 05 COLOR CLASH -->
   <div class="card section" style="border:1px solid #c49a43">
     <div class="tag gold">05 · COLOR CLASH</div>
     <h2 style="margin:10px 0">Beat the Stroop Brain Trap</h2>
-    <p class="muted">Your brain automatically wants to read words, while your eyes see ink color. Color Clash forces your brain to separate the two under a 30-second clock!</p>
-
-    <div class="card section">
-      <h3>STEP-BY-STEP HOW TO PLAY</h3>
-      <ol class="tiny">
-        <li>Look at the big rule banner at the top of the arena:
-          <ul>
-            <li>If it says <b>🎨 TAP THE INK COLOR</b> → Ignore the word text and tap the button matching the <b>color of the letters</b>.</li>
-            <li>If it says <b>📖 TAP THE WORD MEANING</b> (Hard mode only) → Ignore the paint color and tap the button matching what the <b>word spells</b>.</li>
-          </ul>
-        </li>
-        <li>Example: The word <b>"GREEN"</b> is written in <b>YELLOW</b> paint. If the rule says <b>TAP THE INK COLOR</b>, tap <b>YELLOW</b>!</li>
-        <li>A wrong tap resets your streak multiplier and deducts <b>2 seconds</b>.</li>
-      </ol>
-    </div>
-
-    <div class="card section">
-      <h3>DIFFICULTY LEVELS & 5x FEVER MODE</h3>
-      <div class="listitem">
-        <b class="gold">🌱 EASY · 4 Colors</b>
-        <p class="tiny muted">Uses Red, Blue, Green, and Yellow. The rule is always <b>TAP THE INK COLOR</b>.</p>
-      </div>
-      <div class="listitem">
-        <b class="gold">⚡ MEDIUM · 6 Colors + Button Shuffle</b>
-        <p class="tiny muted">Uses 6 colors (adds Purple & Orange), and the color buttons shuffle their positions every 3 correct hits.</p>
-      </div>
-      <div class="listitem">
-        <b class="gold">🔥 HARD · Rule Flip Trap</b>
-        <p class="tiny muted">6 colors, and the rule flips randomly between <b>TAP THE INK COLOR</b> and <b>TAP THE WORD MEANING</b>—watch the top banner every single turn!</p>
-      </div>
-      <div class="listitem">
-        <b class="gold">🔥 5x FEVER MODE</b>
-        <p class="tiny muted">Every 4 correct answers in a row increases your multiplier (<b>1x → 2x → 3x → 5x FEVER MODE</b> at 12 streak), giving up to <b>75 points per tap</b>!</p>
-      </div>
-    </div>
+    <p class="muted">Follow the top banner: tap the <b>INK COLOR</b> of the letters (or the <b>WORD MEANING</b> in Hard mode). Reach a 12-streak for <b>5x FEVER MODE</b>!</p>
   </div>
 
   <button class="btn" onclick="show('home')" style="width:100%;margin:8px 0">GOT IT · BACK TO ARCADE</button>
@@ -890,84 +900,51 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 
 <section id="memoryLobby" class="screen">
   <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
-
   <div style="text-align:center;padding:18px 0 24px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:34px;margin:12px 0">MEMORY <span class="gold">RUSH</span></h1>
     <p class="muted tiny">Watch. Remember. Repeat.</p>
     <div style="font-size:48px;margin:15px">🧠</div>
-    <h2>Train Your Memory</h2>
-    <p class="muted tiny">Challenge your focus, sharpen your mind and beat your best.</p>
   </div>
-
   <div class="section">
-    <div class="between">
-      <h3>CHOOSE DIFFICULTY</h3>
-      <span class="tag gold">3 LEVELS</span>
-    </div>
-
     <div class="grid" style="grid-template-columns:1fr;gap:10px">
       <div class="card" id="memoryEasy" onclick="selectMemoryDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
         <div class="between"><h3>🌱 EASY</h3><span class="tag gold">6 TILES</span></div>
-        <p class="tiny muted">Beginner-friendly memory challenge.</p>
         <div class="tiny gold" id="memoryEasyStatus">✓ SELECTED</div>
       </div>
-
       <div class="card" id="memoryMedium" onclick="selectMemoryDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
         <div class="between"><h3>⚡ MEDIUM</h3><span class="tag">9 TILES</span></div>
-        <p class="tiny muted">Test your focus and memory.</p>
         <div class="tiny muted" id="memoryMediumStatus">TAP TO SELECT</div>
       </div>
-
       <div class="card" id="memoryHard" onclick="selectMemoryDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
         <div class="between"><h3>🔥 HARD</h3><span class="tag">12 TILES</span></div>
-        <p class="tiny muted">For serious memory challenges.</p>
         <div class="tiny muted" id="memoryHardStatus">TAP TO SELECT</div>
       </div>
     </div>
   </div>
-
-  <div class="card section">
-    <div class="between">
-      <span class="tiny muted">YOUR PERSONAL BEST</span>
-      <b class="gold" id="memoryLobbyBest">0</b>
-    </div>
-  </div>
-
+  <div class="card section"><div class="between"><span class="tiny muted">YOUR PERSONAL BEST</span><b class="gold" id="memoryLobbyBest">0</b></div></div>
   <button class="btn" onclick="startMemoryGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">START GAME →</button>
 </section>
 
 <section id="reflexLobby" class="screen">
   <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
-
   <div style="text-align:center;padding:18px 0 24px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:34px;margin:12px 0">REFLEX <span class="gold">RUSH</span></h1>
-    <p class="muted tiny">Stay sharp. Strike fast. Score big.</p>
     <div style="font-size:48px;margin:15px">🔨</div>
-    <h2>Test Your Reflexes</h2>
-    <p class="muted tiny">Hit the right moles, avoid mistakes and beat your high score.</p>
   </div>
-
   <div class="section">
-    <div class="between">
-      <h3>CHOOSE DIFFICULTY</h3>
-      <span class="tag gold">3 LEVELS</span>
-    </div>
-
     <div class="grid" style="grid-template-columns:1fr;gap:10px">
       <div class="card" id="reflexEasy" onclick="selectReflexDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
         <div class="between"><h3>🌱 EASY</h3><span class="tag gold">BEGINNER</span></div>
         <p class="tiny muted">Slow moles. Angry Mole only.</p>
         <div class="tiny gold" id="reflexEasyStatus">✓ SELECTED</div>
       </div>
-
       <div class="card" id="reflexMedium" onclick="selectReflexDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
         <div class="between"><h3>⚡ MEDIUM</h3><span class="tag">NORMAL</span></div>
         <p class="tiny muted">Faster moles. Angry and Happy Mole.</p>
         <div class="tiny muted" id="reflexMediumStatus">TAP TO SELECT</div>
       </div>
-
       <div class="card" id="reflexHard" onclick="selectReflexDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
         <div class="between"><h3>🔥 HARD</h3><span class="tag">ADVANCED</span></div>
         <p class="tiny muted">Fast moles. Angry, Happy and Golden Mole.</p>
@@ -978,95 +955,54 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 
   <div class="card section">
     <div class="tag gold">HOW TO PLAY</div>
-    <h2 style="margin:10px 0">Master Your Reflexes</h2>
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="angry_mole.png" alt="Angry Mole" style="width:72px;height:72px;object-fit:contain">
-        <div>
-          <b>ANGRY MOLE — HIT!</b>
-          <p class="tiny muted">Tap this mole to earn points + combo bonus.</p>
-          <b class="gold tiny">+11 to +20 POINTS</b>
-        </div>
+        <img src="angry_mole.png" alt="Angry Mole" style="width:68px;height:68px;object-fit:contain">
+        <div><b>ANGRY MOLE — HIT!</b><p class="tiny muted">+11 to +20 points + combo.</p></div>
       </div>
     </div>
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="happy_mole.png" alt="Happy Mole" style="width:72px;height:72px;object-fit:contain">
-        <div>
-          <b>HAPPY MOLE — AVOID!</b>
-          <p class="tiny muted">Never tap this mole. Deducts points and resets combo.</p>
-          <b class="gold tiny">−5 POINTS</b>
-        </div>
+        <img src="happy_mole.png" alt="Happy Mole" style="width:68px;height:68px;object-fit:contain">
+        <div><b>HAPPY MOLE — AVOID!</b><p class="tiny muted">−5 points & resets combo.</p></div>
       </div>
     </div>
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="golden_mole.png" alt="Golden Mole" style="width:72px;height:72px;object-fit:contain">
-        <div>
-          <b>GOLDEN MOLE — BONUS!</b>
-          <p class="tiny muted">Rare bonus target in Hard mode.</p>
-          <b class="gold tiny">+30 POINTS</b>
-        </div>
+        <img src="golden_mole.png" alt="Golden Mole" style="width:68px;height:68px;object-fit:contain">
+        <div><b>GOLDEN MOLE — BONUS!</b><p class="tiny muted">+30 bonus points in Hard mode.</p></div>
       </div>
     </div>
   </div>
 
-  <div class="card section">
-    <div class="between">
-      <span class="tiny muted">YOUR PERSONAL BEST</span>
-      <b class="gold" id="reflexLobbyBest">0</b>
-    </div>
-  </div>
-
+  <div class="card section"><div class="between"><span class="tiny muted">YOUR PERSONAL BEST</span><b class="gold" id="reflexLobbyBest">0</b></div></div>
   <button class="btn" onclick="startReflexGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">START GAME →</button>
 </section>
 
 <section id="differenceLobby" class="screen">
   <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
-
   <div style="text-align:center;padding:18px 0 24px">
     <div class="tag gold">HARDCORE OBSERVATION MODE</div>
     <h1 style="font-size:34px;margin:12px 0">FIND THE <span class="gold">DIFFERENCE</span></h1>
-    <p class="muted tiny">60+ details per scene. Micro-changes. Pure eagle-eye focus.</p>
     <div style="font-size:55px;margin:15px">🔍</div>
     <h2>50 Eagle-Eye Levels</h2>
-    <p class="muted tiny">Every scene has 10 hidden spots and 5 randomized micro-differences.</p>
   </div>
-
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
-    <div class="card" style="text-align:center">
-      <div class="tiny muted">TOTAL LEVELS</div>
-      <h2 class="gold">50</h2>
-    </div>
-    <div class="card" style="text-align:center">
-      <div class="tiny muted">COMPLETED</div>
-      <h2 id="differenceCompleted">0/50</h2>
-    </div>
+    <div class="card" style="text-align:center"><div class="tiny muted">TOTAL LEVELS</div><h2 class="gold">50</h2></div>
+    <div class="card" style="text-align:center"><div class="tiny muted">COMPLETED</div><h2 id="differenceCompleted">0/50</h2></div>
   </div>
-
   <div class="card section">
-    <div class="between">
-      <h3>YOUR PROGRESS</h3>
-      <span class="tag gold" id="differenceProgress">0%</span>
-    </div>
+    <div class="between"><h3>YOUR PROGRESS</h3><span class="tag gold" id="differenceProgress">0%</span></div>
     <div style="height:9px;background:#292929;border-radius:20px;overflow:hidden;margin-top:12px">
       <div id="differenceProgressBar" style="height:100%;width:0%;background:#c49a43;border-radius:20px;transition:width .3s ease"></div>
     </div>
     <p class="tiny muted" id="differenceNextLevel" style="margin-top:12px">Complete Level 1 to unlock Level 2.</p>
   </div>
-
   <div class="card section">
-    <div class="between">
-      <h3>LEVEL SELECT</h3>
-      <span class="tag gold">50 LEVELS</span>
-    </div>
-    <p class="tiny muted">Complete levels in order. Locked levels will unlock automatically.</p>
+    <div class="between"><h3>LEVEL SELECT</h3><span class="tag gold">50 LEVELS</span></div>
     <div id="differenceLevelGrid" style="margin-top:15px"></div>
   </div>
-
-  <button type="button" id="differencePlayNextBtn" class="btn" onclick="startDifferenceGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
-    PLAY NEXT LEVEL →
-  </button>
+  <button type="button" id="differencePlayNextBtn" class="btn" onclick="startDifferenceGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">PLAY NEXT LEVEL →</button>
 </section>
 
 <section id="differencePlay" class="screen">
@@ -1074,46 +1010,25 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <button class="btn secondary" onclick="exitDifferenceGame()" style="width:auto">← Back to Levels</button>
     <button type="button" class="btn ghost" onclick="toggleDifferenceLayout()" id="diffLayoutBtn" style="width:auto;font-size:12px">⇅ Stack View (Zoom)</button>
   </div>
-
   <div style="text-align:center;padding:6px 0 14px">
     <div class="tag gold" id="differenceSceneTag">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:26px;margin:10px 0 4px">FIND THE <span class="gold">DIFFERENCE</span></h1>
-    <p class="tiny muted" style="margin:0">Inspect every tiny detail. Tap all 5 micro-differences.</p>
   </div>
-
   <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
-    <div class="card" style="text-align:center;padding:10px 5px">
-      <div class="tiny muted">LEVEL</div>
-      <h2 id="differencePlayLevel" style="margin:0">1</h2>
-    </div>
-    <div class="card" style="text-align:center;padding:10px 5px">
-      <div class="tiny muted">FOUND</div>
-      <h2 id="differenceFound" style="margin:0">0/5</h2>
-    </div>
-    <div class="card" style="text-align:center;padding:10px 5px">
-      <div class="tiny muted">TIME</div>
-      <h2 id="differenceTimer" style="margin:0">60s</h2>
-    </div>
+    <div class="card" style="text-align:center;padding:10px 5px"><div class="tiny muted">LEVEL</div><h2 id="differencePlayLevel" style="margin:0">1</h2></div>
+    <div class="card" style="text-align:center;padding:10px 5px"><div class="tiny muted">FOUND</div><h2 id="differenceFound" style="margin:0">0/5</h2></div>
+    <div class="card" style="text-align:center;padding:10px 5px"><div class="tiny muted">TIME</div><h2 id="differenceTimer" style="margin:0">60s</h2></div>
   </div>
-
   <div class="card section" style="text-align:center;padding:12px">
-    <p class="tiny" id="differenceMessage" style="margin:0;font-weight:700;color:var(--gold2)">
-      Compare both pictures and tap the 5 micro-differences.
-    </p>
+    <p class="tiny" id="differenceMessage" style="margin:0;font-weight:700;color:var(--gold2)">Compare both pictures and tap the 5 micro-differences.</p>
   </div>
-
   <div class="section">
-    <div class="between" style="margin-bottom:8px">
-      <b class="tiny gold">PICTURE A</b>
-      <b class="tiny gold">PICTURE B</b>
-    </div>
-
+    <div class="between" style="margin-bottom:8px"><b class="tiny gold">PICTURE A</b><b class="tiny gold">PICTURE B</b></div>
     <div id="differencePictures" class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
       <div class="card diff-pic-box" id="differencePictureA" style="min-height:220px;padding:4px;position:relative;overflow:hidden"></div>
       <div class="card diff-pic-box" id="differencePictureB" style="min-height:220px;padding:4px;position:relative;overflow:hidden"></div>
     </div>
   </div>
-
   <div id="differenceEndCard" class="card section hidden" style="border:2px solid var(--gold);background:linear-gradient(145deg,#251d0e,#131419);text-align:center">
     <div class="tag gold" id="diffEndTag">LEVEL COMPLETE</div>
     <h2 id="diffEndTitle" style="margin:10px 0 6px">🏆 Awesome Job!</h2>
@@ -1128,83 +1043,52 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
       <button type="button" class="btn secondary" onclick="exitDifferenceGame()">ALL LEVELS</button>
     </div>
   </div>
-
   <div class="card section" id="differenceControlsCard">
-    <div class="between">
-      <b>💡 HINTS</b>
-      <span class="gold" id="differenceHints">3 Available</span>
-    </div>
-    <button type="button" id="differenceHintBtn" class="btn secondary" onclick="differenceUseHint()" style="width:100%;margin-top:12px">
-      USE A HINT
-    </button>
+    <div class="between"><b>💡 HINTS</b><span class="gold" id="differenceHints">3 Available</span></div>
+    <button type="button" id="differenceHintBtn" class="btn secondary" onclick="differenceUseHint()" style="width:100%;margin-top:12px">USE A HINT</button>
   </div>
-
-  <div class="card section">
-    <div class="between">
-      <span class="tiny muted">CURRENT SCORE</span>
-      <b class="gold" id="differenceScore">0</b>
-    </div>
-  </div>
-
-  <button type="button" class="btn secondary" onclick="exitDifferenceGame()" style="width:100%;margin:10px 0 20px">
-    EXIT GAME
-  </button>
+  <div class="card section"><div class="between"><span class="tiny muted">CURRENT SCORE</span><b class="gold" id="differenceScore">0</b></div></div>
+  <button type="button" class="btn secondary" onclick="exitDifferenceGame()" style="width:100%;margin:10px 0 20px">EXIT GAME</button>
 </section>
 
 <section id="memoryPlay" class="screen">
   <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back to Lobby</button>
-
   <div style="text-align:center;padding:12px 0 20px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:30px;margin:12px 0">MEMORY <span class="gold">RUSH</span></h1>
-    <p class="tiny muted">Watch. Remember. Repeat.</p>
   </div>
-
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
     <div class="card" style="text-align:center"><div class="tiny muted">ROUND</div><h2 id="memoryRound">1</h2></div>
     <div class="card" style="text-align:center"><div class="tiny muted">SCORE</div><h2 id="memoryScore">0</h2></div>
   </div>
-
   <div class="card section" style="text-align:center">
     <div class="tag gold" id="memoryPhase">GET READY</div>
     <h2 id="memoryMessage" style="margin:14px 0">Watch the sequence carefully!</h2>
     <p class="tiny muted" id="memoryProgress">Memorize the glowing tiles.</p>
   </div>
-
   <div id="memoryTiles" class="grid section" style="grid-template-columns:repeat(3,1fr);gap:10px"></div>
-
-  <div class="card section" style="text-align:center">
-    <p class="tiny muted">CURRENT DIFFICULTY</p>
-    <h2 class="gold" id="memoryCurrentDifficulty">EASY</h2>
-  </div>
-
+  <div class="card section" style="text-align:center"><p class="tiny muted">CURRENT DIFFICULTY</p><h2 class="gold" id="memoryCurrentDifficulty">EASY</h2></div>
   <button class="btn" onclick="startMemoryGame()" style="width:100%;margin-top:10px">PLAY AGAIN ↻</button>
   <button class="btn secondary" onclick="show('memoryLobby')" style="width:100%;margin-top:10px">BACK TO LOBBY</button>
 </section>
 
 <section id="reflexPlay" class="screen">
   <button class="btn secondary" onclick="quitReflexGame()" style="width:auto;margin-bottom:18px">← QUIT GAME</button>
-
   <div style="text-align:center;padding:12px 0 20px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:30px;margin:12px 0">REFLEX <span class="gold">RUSH</span></h1>
-    <p class="tiny muted">Watch. React. Smash.</p>
   </div>
-
   <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
     <div class="card" style="text-align:center"><div class="tiny muted">TIME</div><h2 id="reflexTime">30</h2></div>
     <div class="card" style="text-align:center"><div class="tiny muted">SCORE</div><h2 id="reflexScore">0</h2></div>
     <div class="card" style="text-align:center"><div class="tiny muted">COMBO</div><h2 id="reflexCombo">0</h2></div>
   </div>
-
   <div class="card section" style="text-align:center">
     <div class="tag gold" id="reflexStatus">GET READY!</div>
     <h2 style="margin:12px 0">Hit the Angry Mole!</h2>
     <p class="tiny muted" id="reflexMessage">Tap the correct mole. Avoid the Happy Mole!</p>
   </div>
-
   <div id="reflexBoard" class="grid section" style="grid-template-columns:repeat(3,1fr);gap:10px"></div>
-
   <div class="card section" style="text-align:center">
     <p class="tiny muted">DIFFICULTY</p>
     <b id="reflexCurrentDifficulty">EASY</b>
@@ -1216,12 +1100,12 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
 </section>
 
-<!-- UPGRADED PROFILE PAGE -->
+<!-- UPGRADED PROFILE PAGE WITH UNLOCKABLE AVATARS, TITLES & FRAMES -->
 <section id="profile" class="screen">
   <div class="hero" style="margin-bottom:16px">
     <div class="between">
       <div class="row">
-        <div style="font-size:48px;background:#1e2028;width:72px;height:72px;display:grid;place-items:center;border-radius:20px;border:1px solid var(--gold)" id="avatarView">⚡</div>
+        <div class="avatar-frame" id="avatarView">⚡</div>
         <div>
           <div class="tag gold" id="profileRankTag">BEGINNER</div>
           <h2 id="profileName" style="margin:6px 0 2px;font-size:24px">Player</h2>
@@ -1255,12 +1139,28 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
 
   <div class="card section">
-    <h3>Customize Identity</h3>
+    <h3>Customize Identity & Unlocks</h3>
     <div class="section">
       <label class="tiny">PLAYER DISPLAY NAME</label>
       <input id="nameInput" class="field" maxlength="18" placeholder="Choose a display name" style="margin-top:6px">
     </div>
-    <label class="tiny">SELECT AVATAR</label>
+
+    <div class="section">
+      <label class="tiny">EQUIP RANK TITLE (UNLOCKED BY TROPHIES & LEVEL)</label>
+      <select class="field" id="titleSelect" style="margin-top:6px"></select>
+    </div>
+
+    <div class="section">
+      <label class="tiny">AVATAR BORDER FRAME</label>
+      <select class="field" id="frameSelect" style="margin-top:6px">
+        <option value="default">Classic Gold Border</option>
+        <option value="royal">Royal Aura (Unlock at Level 3)</option>
+        <option value="cyber">Cyber Pulse (Unlock at Level 5)</option>
+        <option value="emerald">Grandmaster Emerald (Unlock at 10 Trophies)</option>
+      </select>
+    </div>
+
+    <label class="tiny">SELECT AVATAR (LEVEL UP TO UNLOCK RARE ICONS)</label>
     <div class="row section" id="avatars"></div>
     <button class="btn" style="width:100%" onclick="saveProfile()">Save Profile Changes</button>
   </div>
@@ -1294,16 +1194,16 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
 </section>
 
-<!-- UPGRADED ACHIEVEMENTS PAGE -->
+<!-- UPGRADED ACHIEVEMENTS PAGE (21 TROPHIES WITH PROGRESS BARS) -->
 <section id="achievements" class="screen">
   <div class="hero" style="padding:20px">
     <div class="between">
       <div>
-        <div class="tag gold">MILESTONES</div>
+        <div class="tag gold">MILESTONES & XP REWARDS</div>
         <h1 style="font-size:28px;margin:8px 0 4px">Arcade <span class="gold">Awards</span></h1>
-        <p class="tiny muted" style="margin:0">Unlock trophies by mastering all five brain games.</p>
+        <p class="tiny muted" style="margin:0">Unlock 21 trophies to earn bonus XP, titles & frames.</p>
       </div>
-      <div class="pill" id="badgeCounterPill">0 / 9</div>
+      <div class="pill" id="badgeCounterPill">0 / 21</div>
     </div>
   </div>
   <div class="grid section" id="badges"></div>
@@ -1321,7 +1221,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <h3>Audio & Feedback</h3>
     <div class="listitem between"><span>Sound effects & ambient music</span><input type="checkbox" id="soundToggle" checked onchange="setPref('sound',this.checked)"></div>
     <div class="listitem between"><span>Haptic vibration (mobile)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
-    <div class="listitem between"><span>Reduced motion effects</span><input type="checkbox" id="motionToggle" checked onchange="setPref('reduced',this.checked)"></div>
+    <div class="listitem between"><span>Reduced motion & screen shake</span><input type="checkbox" id="motionToggle" checked onchange="setPref('reduced',this.checked)"></div>
     <div class="listitem">
       <label class="tiny">ARCADE ACCENT THEME</label>
       <select class="field" id="themeSelect" onchange="setTheme(this.value)" style="margin-top:6px">
@@ -1354,14 +1254,9 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
       </div>
       <div class="card section">
         <h3>THE MISSION</h3>
-        <p class="tiny">Find and tap numbers in ascending order, starting at 1 and finishing at 40. The numbers are shuffled every round.</p>
-        <div class="number-diagram">
-          <svg viewBox="0 0 240 110" role="img" aria-label="Number sequence illustration"><circle cx="120" cy="55" r="43" fill="none" stroke="#80672f" stroke-width="2" stroke-dasharray="5 4"/><path d="M120 12 A43 43 0 0 1 161 42" fill="none" stroke="#f3dc9b" stroke-width="3"/><path d="M155 34 L162 43 L150 44" fill="none" stroke="#f3dc9b" stroke-width="3"/><g fill="#25262c" stroke="#d8b45c"><circle cx="120" cy="12" r="11"/><circle cx="163" cy="55" r="11"/><circle cx="120" cy="98" r="11"/><circle cx="77" cy="55" r="11"/></g><g fill="#fff" font-size="10" text-anchor="middle" dominant-baseline="middle"><text x="120" y="12">1</text><text x="163" y="55">2</text><text x="120" y="98">3</text><text x="77" y="55">4</text></g></svg>
-        </div>
-        <h3>RULES & TIMER</h3>
+        <p class="tiny">Find and tap numbers in ascending order, starting at 1 and finishing at 40.</p>
         <ul class="tiny">
           <li>Each round starts with 60 seconds.</li>
-          <li>Tap the next number in order: 1, 2, 3 … up to 40.</li>
           <li>Correct taps increase your score and combo.</li>
           <li>A wrong tap resets your combo and deducts 2 seconds.</li>
         </ul>
@@ -1402,6 +1297,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
   <div class="row">
     <button class="btn" id="againBtn" onclick="replayLastMode()">Play Again ↻</button>
+    <button class="btn secondary" onclick="shareScoreChallenge()">⚔️ Challenge Friend</button>
     <button class="btn ghost" onclick="show('home')">Home</button>
   </div>
 </section>
@@ -1446,10 +1342,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <a href="https://youtube.com/@numberrushofficial" target="_blank" rel="noopener noreferrer" class="connect-link">
       <div class="connect-link-left">
         <div class="connect-ico">▶️</div>
-        <div>
-          <h3 style="margin:0 0 2px">YouTube</h3>
-          <div class="tiny muted">youtube.com/@numberrushofficial</div>
-        </div>
+        <div><h3 style="margin:0 0 2px">YouTube</h3><div class="tiny muted">youtube.com/@numberrushofficial</div></div>
       </div>
       <span class="tag gold">SUBSCRIBE →</span>
     </a>
@@ -1457,10 +1350,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <a href="https://discord.gg/FSkhg8CdG" target="_blank" rel="noopener noreferrer" class="connect-link">
       <div class="connect-link-left">
         <div class="connect-ico">💬</div>
-        <div>
-          <h3 style="margin:0 0 2px">Discord Community</h3>
-          <div class="tiny muted">discord.gg/FSkhg8CdG</div>
-        </div>
+        <div><h3 style="margin:0 0 2px">Discord Community</h3><div class="tiny muted">discord.gg/FSkhg8CdG</div></div>
       </div>
       <span class="tag gold">JOIN SERVER →</span>
     </a>
@@ -1468,10 +1358,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <a href="https://www.instagram.com/numberrushofficial" target="_blank" rel="noopener noreferrer" class="connect-link">
       <div class="connect-link-left">
         <div class="connect-ico">📸</div>
-        <div>
-          <h3 style="margin:0 0 2px">Instagram</h3>
-          <div class="tiny muted">@numberrushofficial</div>
-        </div>
+        <div><h3 style="margin:0 0 2px">Instagram</h3><div class="tiny muted">@numberrushofficial</div></div>
       </div>
       <span class="tag gold">FOLLOW →</span>
     </a>
@@ -1479,10 +1366,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <a href="https://kunalbuilds01.github.io/Number-Rush/" target="_blank" rel="noopener noreferrer" class="connect-link" style="border-color:rgba(216,180,92,.5);background:linear-gradient(145deg,#241b0c,#14151b)">
       <div class="connect-link-left">
         <div class="connect-ico">🎮</div>
-        <div>
-          <h3 style="margin:0 0 2px" class="gold">Play Number Rush</h3>
-          <div class="tiny muted">kunalbuilds01.github.io/Number-Rush</div>
-        </div>
+        <div><h3 style="margin:0 0 2px" class="gold">Play Number Rush</h3><div class="tiny muted">kunalbuilds01.github.io/Number-Rush</div></div>
       </div>
       <span class="tag gold">LAUNCH →</span>
     </a>
@@ -1602,15 +1486,21 @@ const $ = id => document.getElementById(id), KEY = 'nr_arcade_proto_v1';
 const defaults = {
   name: 'Player',
   avatar: '⚡',
+  title: 'Beginner',
+  frame: 'default',
   xp: 0,
   games: 0,
   totalCorrect: 0,
   totalAttempts: 0,
   streak: 0,
+  shields: 0,
   lastDay: '',
-  missionDay: '',
-  missionCount: 0,
+  chestDay: '',
+  dailySeedDay: '',
+  dailySeedBest: 0,
+  missions: { day: '', p1: 0, c1: false, p2: 0, c2: false, p3: 0, c3: false, allClaimed: false },
   bests: { number: 0, memory: 0, reflex: 0, difference: 0, clash: 0 },
+  counters: { fastNumber: 0, perfectRounds: 0, feverTriggers: 0, goldenHits: 0, maxMemRound: 0, nightGames: 0, clutchWins: 0 },
   history: [],
   achievements: [],
   prefs: { sound: true, vibe: true, reduced: false, theme: 'gold' },
@@ -1622,6 +1512,8 @@ try {
   const parsed = JSON.parse(localStorage.getItem(KEY) || '{}');
   data = { ...defaults, ...parsed };
   data.prefs = { ...defaults.prefs, ...(parsed.prefs || {}) };
+  data.missions = { ...defaults.missions, ...(parsed.missions || {}) };
+  data.counters = { ...defaults.counters, ...(parsed.counters || {}) };
   const rawBests = parsed.bests || {};
   data.bests = {
     number: Number(rawBests.number) || 0,
@@ -1637,6 +1529,9 @@ try {
 let lastMode = 'number', game = null, tick = null, paused = false, selectedAvatar = '⚡', selectedNumberDifficulty = 'easy';
 let differenceUnlocked = 1;
 let differenceCompletedLevels = [];
+let lastRoundSummary = { mode: 'number', score: 0 };
+let isDailySeedRun = false;
+
 const modes = {
   number: ['Number Rush', 'Tap numbers in ascending order.'],
   memory: ['Memory Rush', 'Watch, remember, repeat.'],
@@ -1648,6 +1543,15 @@ const modes = {
 window.nrGetGameData = () => data;
 window.nrIsSignedIn = false;
 let pendingAuthPopup = false;
+
+function triggerScreenShake() {
+  if (data.prefs.reduced) return;
+  const root = $('appRoot');
+  if (!root) return;
+  root.classList.remove('shake-fx');
+  void root.offsetWidth;
+  root.classList.add('shake-fx');
+}
 
 function showToast(msg) {
   const box = $('toastContainer');
@@ -1725,7 +1629,7 @@ function show(id, fromPop = false) {
   }
 
   currentScreen = id;
-  const hideDockScreens = ['welcome', 'loading', 'play', 'memoryPlay', 'reflexPlay', 'differencePlay', 'clashPlay'];
+  const hideDockScreens = ['welcome', 'loading', 'play', 'memoryPlay', 'reflexPlay', 'differencePlay', 'clashPlay', 'duelScreen'];
   const dock = $('dockNav');
   if (dock) {
     dock.style.display = hideDockScreens.includes(id) ? 'none' : 'flex';
@@ -1911,11 +1815,283 @@ function checkTerms() {
 $('agree').addEventListener('change', checkTerms);
 $('ageAgree').addEventListener('change', checkTerms);
 
+/* DAILY MISSIONS + MYSTERY CHEST + STREAK SHIELD */
+function ensureTodayResets() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (data.missions.day !== today) {
+    data.missions = { day: today, p1: 0, c1: false, p2: 0, c2: false, p3: 0, c3: false, allClaimed: false };
+  }
+  if (data.dailySeedDay !== today) {
+    data.dailySeedDay = today;
+    data.dailySeedBest = 0;
+  }
+}
+
+window.openDailyChest = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  if (data.chestDay === today) return;
+  data.chestDay = today;
+  const rewards = [35, 50, 75, 100, 150];
+  const bonus = data.streak >= 7 ? 150 : rewards[Math.floor(Math.random() * rewards.length)];
+  data.xp += bonus;
+  winSound();
+  launchConfetti();
+  showToast(`🎁 Daily Mystery Chest: +${bonus} XP!`);
+  save();
+};
+
+function renderDailyMissions() {
+  ensureTodayResets();
+  const m = data.missions;
+  const list = [
+    { id: 1, title: '🌱 Play any 3 rounds today', cur: Math.min(3, m.p1), target: 3, xp: 50, claimed: m.c1 },
+    { id: 2, title: '⚡ Score 250+ pts in Color Clash or Reflex Rush', cur: Math.min(250, m.p2), target: 250, xp: 100, claimed: m.c2 },
+    { id: 3, title: '🔥 Complete 2 Find The Difference levels or hit 10-combo', cur: Math.min(2, m.p3), target: 2, xp: 150, claimed: m.c3 }
+  ];
+
+  const box = $('dailyMissionsList');
+  if (box) {
+    box.innerHTML = list.map(item => {
+      const done = item.cur >= item.target;
+      const pct = Math.min(100, Math.round((item.cur / item.target) * 100));
+      let actionBtn = `<span class="tiny muted">${item.cur}/${item.target}</span>`;
+      if (item.claimed) actionBtn = `<span class="tag" style="border-color:var(--good);color:var(--good)">✓ CLAIMED</span>`;
+      else if (done) actionBtn = `<button class="btn claim" style="padding:6px 12px;font-size:11px" onclick="claimMission(${item.id})">CLAIM +${item.xp} XP</button>`;
+
+      return `
+        <div class="mission-row ${done ? 'done' : ''}">
+          <div class="between">
+            <b style="font-size:13px">${item.title}</b>
+            ${actionBtn}
+          </div>
+          <div class="progress" style="margin:7px 0 0;height:6px"><i style="width:${pct}%"></i></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const allDone = m.c1 && m.c2 && m.c3;
+  const allBtn = $('claimAllMissionsBtn');
+  if (allBtn) {
+    if (m.allClaimed) {
+      allBtn.textContent = '✓ +200 XP CLAIMED';
+      allBtn.disabled = true;
+      allBtn.className = 'btn secondary';
+    } else if (allDone) {
+      allBtn.textContent = 'CLAIM +200 XP 🎁';
+      allBtn.disabled = false;
+      allBtn.className = 'btn claim';
+    } else {
+      allBtn.textContent = 'ALL-CLEAR +200 XP';
+      allBtn.disabled = true;
+      allBtn.className = 'btn secondary';
+    }
+  }
+}
+
+window.claimMission = num => {
+  ensureTodayResets();
+  const m = data.missions;
+  if (num === 1 && m.p1 >= 3 && !m.c1) { m.c1 = true; data.xp += 50; showToast('✓ +50 XP Claimed!'); }
+  if (num === 2 && m.p2 >= 250 && !m.c2) { m.c2 = true; data.xp += 100; showToast('✓ +100 XP Claimed!'); }
+  if (num === 3 && m.p3 >= 2 && !m.c3) { m.c3 = true; data.xp += 150; showToast('✓ +150 XP Claimed!'); }
+  sound();
+  save();
+};
+
+window.claimAllClearBonus = () => {
+  ensureTodayResets();
+  const m = data.missions;
+  if (m.c1 && m.c2 && m.c3 && !m.allClaimed) {
+    m.allClaimed = true;
+    data.xp += 200;
+    winSound();
+    launchConfetti();
+    showToast('🏆 ALL-CLEAR BONUS: +200 XP!');
+    save();
+  }
+};
+
+/* INCOMING FRIEND CHALLENGE LINK PARSER */
+let incomingChallenge = null;
+function parseUrlChallenge() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const cMode = params.get('c');
+    const cScore = Number(params.get('s'));
+    const cBy = (params.get('by') || 'Your Friend').slice(0, 18);
+    if (cMode && modes[cMode] && cScore > 0) {
+      incomingChallenge = { mode: cMode, score: cScore, by: cBy };
+      const banner = $('challengeBanner');
+      if (banner) {
+        banner.classList.remove('hidden');
+        $('challengeBannerTitle').textContent = `⚔️ ${cBy} scored ${cScore} in ${modes[cMode][0]}!`;
+        $('challengeBannerSub').textContent = `Can you beat ${cScore} points? Tap Play Now to accept!`;
+      }
+    }
+  } catch (e) {}
+}
+
+window.acceptIncomingChallenge = () => {
+  if (!incomingChallenge) return;
+  const m = incomingChallenge.mode;
+  if (m === 'number') startGame('number');
+  else if (m === 'memory') show('memoryLobby');
+  else if (m === 'reflex') show('reflexLobby');
+  else if (m === 'difference') { show('differenceLobby'); differenceUpdateLobby(); }
+  else if (m === 'clash') show('clashLobby');
+};
+
+window.shareScoreChallenge = () => {
+  const m = lastRoundSummary.mode || 'number';
+  const s = lastRoundSummary.score || 0;
+  const by = encodeURIComponent(data.name || 'Player');
+  const shareUrl = `${ARCADE_URL}?c=${encodeURIComponent(m)}&s=${s}&by=${by}`;
+  const text = `⚔️ I scored ${s} points in ${modes[m][0]} on Number Rush! Beat my score: ${shareUrl}`;
+
+  if (navigator.share) {
+    navigator.share({ title: 'Number Rush Challenge', text, url: shareUrl }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('⚔️ Challenge link copied! Send on WhatsApp/Insta!'));
+  } else {
+    fallbackCopyText(text);
+  }
+};
+
+/* 21 AWARDS WITH LIVE PROGRESS BARS & BONUS XP */
+const awards = [
+  { id: 'first', name: 'First Steps', desc: 'Complete your first round.', xp: 50, cur: () => data.games, target: 1 },
+  { id: 'ten', name: 'Getting Started', desc: 'Complete 10 rounds.', xp: 75, cur: () => data.games, target: 10 },
+  { id: 'fifty', name: 'Arcade Regular', desc: 'Complete 50 rounds.', xp: 120, cur: () => data.games, target: 50 },
+  { id: 'hundred', name: 'Centurion', desc: 'Complete 100 rounds.', xp: 200, cur: () => data.games, target: 100 },
+  { id: 'combo', name: 'Combo Starter', desc: 'Reach a 5-answer combo.', xp: 50, cur: () => data.achievements.includes('combo') ? 5 : 0, target: 5 },
+  { id: 'speed', name: 'Speed Demon', desc: 'Finish Number Rush (1-40) under 35s.', xp: 120, cur: () => data.counters.fastNumber, target: 1 },
+  { id: 'perfect', name: 'Untouchable', desc: 'Finish a round with 100% accuracy.', xp: 100, cur: () => data.counters.perfectRounds, target: 1 },
+  { id: 'memory', name: 'Memory Builder', desc: 'Complete a Memory Rush run.', xp: 50, cur: () => data.bests.memory > 0 ? 1 : 0, target: 1 },
+  { id: 'photographic', name: 'Photographic Mind', desc: 'Reach Round 10 in Memory Rush.', xp: 120, cur: () => data.counters.maxMemRound, target: 10 },
+  { id: 'reflex', name: 'Quick Thinker', desc: 'Complete a Reflex Rush round.', xp: 50, cur: () => data.bests.reflex > 0 ? 1 : 0, target: 1 },
+  { id: 'golden', name: 'Golden Hunter', desc: 'Smash 3 Golden Moles in Reflex Rush.', xp: 100, cur: () => data.counters.goldenHits, target: 3 },
+  { id: 'spotter', name: 'Eagle Eye', desc: 'Complete 5 Find The Difference levels.', xp: 75, cur: () => differenceCompletedLevels.length, target: 5 },
+  { id: 'sharp15', name: 'Sharp Detective', desc: 'Complete 15 Find The Difference levels.', xp: 100, cur: () => differenceCompletedLevels.length, target: 15 },
+  { id: 'master30', name: 'Master Sleuth', desc: 'Complete 30 Find The Difference levels.', xp: 150, cur: () => differenceCompletedLevels.length, target: 30 },
+  { id: 'grand50', name: 'Grand Inspector', desc: 'Complete all 50 Find The Difference levels!', xp: 250, cur: () => differenceCompletedLevels.length, target: 50 },
+  { id: 'clash', name: 'Stroop Master', desc: 'Score 300+ points in Color Clash.', xp: 100, cur: () => data.bests.clash, target: 300 },
+  { id: 'fever', name: 'Fever King', desc: 'Trigger 5x FEVER MODE in Color Clash.', xp: 120, cur: () => data.counters.feverTriggers, target: 1 },
+  { id: 'all', name: 'Arcade Explorer', desc: 'Play all five arcade game modes.', xp: 100, cur: () => ['number', 'memory', 'reflex', 'difference', 'clash'].filter(m => data.history.some(h => h.mode === m || (m === 'difference' && String(h.mode).startsWith('Find The Difference')))).length, target: 5 },
+  { id: 'streak', name: 'Consistent Player', desc: 'Build a 3-day play streak.', xp: 75, cur: () => data.streak, target: 3 },
+  { id: 'week', name: 'Week Warrior', desc: 'Build a 7-day play streak.', xp: 150, cur: () => data.streak, target: 7 },
+  { id: 'night', name: 'Night Owl', desc: 'Play a round between 12 AM and 4 AM.', xp: 75, cur: () => data.counters.nightGames, target: 1 }
+];
+
+function checkAndUnlockAwards() {
+  awards.forEach(a => {
+    if (!data.achievements.includes(a.id) && a.cur() >= a.target) {
+      data.achievements.push(a.id);
+      data.xp += a.xp;
+      showToast(`🏅 Trophy Unlocked: ${a.name} (+${a.xp} XP)!`);
+    }
+  });
+}
+
+function renderBadges() {
+  const unlockedCount = awards.filter(a => data.achievements.includes(a.id)).length;
+  if ($('badgeCounterPill')) $('badgeCounterPill').textContent = `${unlockedCount} / ${awards.length}`;
+
+  $('badges').innerHTML = awards
+    .map(a => {
+      const isUnlocked = data.achievements.includes(a.id);
+      const curVal = Math.min(a.target, a.cur());
+      const pct = Math.min(100, Math.round((curVal / a.target) * 100));
+      return `
+        <div class="badge-card ${isUnlocked ? 'unlocked' : ''}">
+          <div class="between">
+            <span style="font-size:24px">${isUnlocked ? '🏅' : '🔒'}</span>
+            <span class="tag">${isUnlocked ? 'UNLOCKED · +' + a.xp + ' XP' : '+' + a.xp + ' XP'}</span>
+          </div>
+          <div>
+            <b>${a.name}</b>
+            <div class="tiny" style="margin-top:3px">${a.desc}</div>
+          </div>
+          <div>
+            <div class="between tiny"><span>Progress</span><b>${curVal} / ${a.target}</b></div>
+            <div class="progress" style="margin:4px 0 0;height:6px"><i style="width:${pct}%"></i></div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+/* UNLOCKABLE AVATARS & TITLES */
+const avatarCatalog = [
+  { icon: '⚡', reqLvl: 1 }, { icon: '🧠', reqLvl: 1 }, { icon: '🚀', reqLvl: 1 }, { icon: '🎯', reqLvl: 1 },
+  { icon: '🦊', reqLvl: 2 }, { icon: '🐼', reqLvl: 3 }, { icon: '🦁', reqLvl: 4 }, { icon: '🔥', reqLvl: 5 },
+  { icon: '👑', reqLvl: 7 }, { icon: '🐉', reqLvl: 10 }
+];
+
+function getUnlockedTitles() {
+  const lvl = Math.floor(data.xp / 250) + 1;
+  const titles = ['Beginner'];
+  if (lvl >= 2) titles.push('Explorer');
+  if (lvl >= 4) titles.push('Strategist');
+  if (lvl >= 7) titles.push('Mind Master');
+  if (data.achievements.includes('speed')) titles.push('Speed Demon');
+  if (data.achievements.includes('spotter')) titles.push('Eagle Eye');
+  if (data.achievements.includes('clash')) titles.push('Stroop Master');
+  if (data.achievements.includes('grand50')) titles.push('Grand Inspector');
+  return titles;
+}
+
+function renderProfile() {
+  const lvl = Math.floor(data.xp / 250) + 1;
+  $('avatars').innerHTML = avatarCatalog
+    .map(item => {
+      const unlocked = lvl >= item.reqLvl;
+      const isSel = selectedAvatar === item.icon;
+      return `<button class="choice" ${unlocked ? '' : 'disabled'} title="${unlocked ? 'Select Avatar' : 'Unlocks at Level ' + item.reqLvl}" style="min-width:50px;min-height:50px;position:relative;border-color:${isSel ? 'var(--gold)' : 'var(--line)'}" onclick="selectedAvatar='${item.icon}';renderProfile()">
+        ${unlocked ? item.icon : '🔒'}
+        ${unlocked ? '' : `<span style="position:absolute;bottom:2px;right:4px;font-size:8px;color:var(--gold)">L${item.reqLvl}</span>`}
+      </button>`;
+    })
+    .join('');
+
+  const titleSel = $('titleSelect');
+  if (titleSel) {
+    const titles = getUnlockedTitles();
+    if (!titles.includes(data.title)) data.title = titles[0];
+    titleSel.innerHTML = titles.map(t => `<option value="${t}" ${data.title === t ? 'selected' : ''}>${t}</option>`).join('');
+  }
+
+  const frameSel = $('frameSelect');
+  if (frameSel) {
+    frameSel.value = data.frame || 'default';
+  }
+}
+
+function saveProfile() {
+  const lvl = Math.floor(data.xp / 250) + 1;
+  let n = $('nameInput').value.trim().slice(0, 18);
+  data.name = n || 'Player';
+  data.avatar = selectedAvatar;
+  if ($('titleSelect')) data.title = $('titleSelect').value;
+
+  const desiredFrame = $('frameSelect') ? $('frameSelect').value : 'default';
+  if (desiredFrame === 'royal' && lvl < 3) { showToast('🔒 Royal Aura unlocks at Level 3!'); data.frame = 'default'; }
+  else if (desiredFrame === 'cyber' && lvl < 5) { showToast('🔒 Cyber Pulse unlocks at Level 5!'); data.frame = 'default'; }
+  else if (desiredFrame === 'emerald' && data.achievements.length < 10) { showToast('🔒 Grandmaster Frame unlocks at 10 Trophies!'); data.frame = 'default'; }
+  else data.frame = desiredFrame;
+
+  save();
+  showToast('✓ Profile saved!');
+}
+
 function boot() {
   if (isInstagramBrowser()) {
     enforceInstagramGate();
     return;
   }
+  ensureTodayResets();
+  parseUrlChallenge();
   if (!data.accepted) $('termsModal').classList.remove('hidden');
   checkTerms();
   $('nameInput').value = data.name;
@@ -1932,6 +2108,8 @@ function boot() {
 }
 
 function renderAll() {
+  ensureTodayResets();
+  const today = new Date().toISOString().slice(0, 10);
   const lvl = Math.floor(data.xp / 250) + 1;
   const lvlPct = Math.round(((data.xp % 250) / 250) * 100);
   $('levelPill').textContent = `LEVEL ${lvl} · ${data.xp} XP`;
@@ -1940,6 +2118,26 @@ function renderAll() {
   $('homeScore').textContent = brainScore();
   $('homeGames').textContent = data.games;
   $('homeStreak').textContent = data.streak;
+  if ($('homeStreakLabel')) $('homeStreakLabel').textContent = data.shields > 0 ? `STREAK (🛡️${data.shields})` : 'DAY STREAK';
+  if ($('shieldCountText')) $('shieldCountText').textContent = data.shields || 0;
+  if ($('dailySeedBestText')) $('dailySeedBestText').textContent = `TODAY'S BEST: ${data.dailySeedBest || 0}`;
+
+  const chestBtn = $('openChestBtn');
+  if (chestBtn) {
+    if (data.chestDay === today) {
+      chestBtn.textContent = '✓ OPENED';
+      chestBtn.disabled = true;
+      chestBtn.className = 'btn secondary';
+      $('chestHeadline').textContent = '✓ Daily Chest Claimed!';
+      $('chestSubtext').textContent = 'Come back tomorrow to keep your streak & open a new chest.';
+    } else {
+      chestBtn.textContent = 'OPEN 🎁';
+      chestBtn.disabled = false;
+      chestBtn.className = 'btn claim';
+      $('chestHeadline').textContent = '🎁 Daily Mystery Chest Ready!';
+      $('chestSubtext').textContent = data.streak >= 7 ? '7-Day Jackpot Ready (+150 XP)!' : 'Open once every day for +35 to +150 bonus XP.';
+    }
+  }
 
   if ($('homeBestNumber')) $('homeBestNumber').textContent = 'BEST: ' + (data.bests.number || 0);
   if ($('homeBestMemory')) $('homeBestMemory').textContent = 'BEST: ' + (data.bests.memory || 0);
@@ -1949,26 +2147,23 @@ function renderAll() {
 
   $('profileName').textContent = data.name;
   $('profileLevel').textContent = `Level ${lvl} · ${data.xp} XP`;
-  if ($('profileRankTag')) $('profileRankTag').textContent = rank().toUpperCase();
-  $('avatarView').textContent = data.avatar;
+  if ($('profileRankTag')) $('profileRankTag').textContent = (data.title || 'BEGINNER').toUpperCase();
+  const avView = $('avatarView');
+  if (avView) {
+    avView.textContent = data.avatar;
+    avView.className = 'avatar-frame' + (data.frame && data.frame !== 'default' ? ' frame-' + data.frame : '');
+  }
+
   $('sGames').textContent = data.games;
   $('sXP').textContent = data.xp;
   $('sAccuracy').textContent = data.totalAttempts ? Math.round((data.totalCorrect / data.totalAttempts) * 100) + '%' : '—';
   if ($('statsBrainScoreTag')) $('statsBrainScoreTag').textContent = 'BRAIN SCORE: ' + brainScore();
 
-  $('missionCount').textContent = `${data.missionCount} / 3 completed`;
-  $('missionBar').style.width = Math.min(100, (data.missionCount / 3) * 100) + '%';
-  $('missionText').textContent = 'Play 3 rounds today to complete your daily mission.';
-
+  renderDailyMissions();
   renderProfile();
   renderBests();
   renderHistory();
   renderBadges();
-}
-
-function rank() {
-  let l = Math.floor(data.xp / 250) + 1;
-  return l < 3 ? 'Beginner' : l < 6 ? 'Explorer' : l < 10 ? 'Strategist' : 'Mind Master';
 }
 
 function brainScore() {
@@ -1979,20 +2174,6 @@ function brainScore() {
       (Number(data.bests.difference) || 0) +
       (Number(data.bests.clash) || 0)) / 5
   );
-}
-
-function renderProfile() {
-  $('avatars').innerHTML = ['⚡', '🧠', '🚀', '🎯', '🌟', '🦊', '🐼', '🦁', '👑', '🔥']
-    .map(a => `<button class="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar === a ? 'var(--gold)' : 'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`)
-    .join('');
-}
-
-function saveProfile() {
-  let n = $('nameInput').value.trim().slice(0, 18);
-  data.name = n || 'Player';
-  data.avatar = selectedAvatar;
-  save();
-  showToast('✓ Profile saved!');
 }
 
 function renderBests() {
@@ -2015,49 +2196,6 @@ function renderHistory() {
   $('history').innerHTML = data.history.length
     ? data.history.slice(0, 8).map(h => `<div class="listitem between"><span>${modes[h.mode] ? modes[h.mode][0] : h.mode} · ${h.date}</span><b>${h.score} pts</b></div>`).join('')
     : 'Finish a round to see your activity here.';
-}
-
-const awards = [
-  ['first', 'First Steps', 'Complete your first round.'],
-  ['ten', 'Getting Started', 'Complete 10 rounds.'],
-  ['combo', 'Combo Starter', 'Reach a 5-answer combo.'],
-  ['memory', 'Memory Builder', 'Complete a Memory Rush run.'],
-  ['reflex', 'Quick Thinker', 'Complete a Reflex Rush round.'],
-  ['spotter', 'Eagle Eye', 'Complete 5 levels in Find The Difference.'],
-  ['clash', 'Stroop Master', 'Score 300+ points in Color Clash.'],
-  ['all', 'Arcade Explorer', 'Play all five arcade game modes.'],
-  ['streak', 'Consistent Player', 'Play on 3 different days.']
-];
-
-function renderBadges() {
-  const unlockedCount = awards.filter(a => data.achievements.includes(a[0])).length;
-  if ($('badgeCounterPill')) $('badgeCounterPill').textContent = `${unlockedCount} / ${awards.length}`;
-
-  $('badges').innerHTML = awards
-    .map(a => {
-      const isUnlocked = data.achievements.includes(a[0]);
-      return `
-        <div class="badge-card ${isUnlocked ? 'unlocked' : ''}">
-          <div class="between">
-            <span style="font-size:24px">${isUnlocked ? '🏅' : '🔒'}</span>
-            <span class="tag">${isUnlocked ? 'UNLOCKED' : 'LOCKED'}</span>
-          </div>
-          <div>
-            <b>${a[1]}</b>
-            <div class="tiny" style="margin-top:3px">${a[2]}</div>
-          </div>
-        </div>
-      `;
-    })
-    .join('');
-}
-
-function unlock(id) {
-  if (!data.achievements.includes(id)) {
-    data.achievements.push(id);
-    const badge = awards.find(a => a[0] === id);
-    if (badge) showToast(`🏅 Achievement Unlocked: ${badge[1]}!`);
-  }
 }
 
 /* SOUND SYSTEM */
@@ -2128,7 +2266,10 @@ function playTone(freq1, freq2, dur = 0.08, type = 'sine', vol = 0.08) {
   } catch (e) {}
 }
 
-function sound() { playTone(660, 880, 0.06, 'sine', 0.07); }
+function sound(combo = 0) {
+  const boost = Math.min(combo, 12) * 28;
+  playTone(620 + boost, 840 + boost, 0.06, 'sine', 0.07);
+}
 function errorSound() { playTone(220, 140, 0.14, 'sawtooth', 0.08); }
 function winSound() {
   playTone(523, 659, 0.12, 'triangle', 0.1);
@@ -2174,12 +2315,13 @@ function buzz() {
 }
 
 function replayLastMode() {
+  if (isDailySeedRun) { startDailySeedGame(); return; }
   if (lastMode === 'reflex') startReflexGame();
   else if (lastMode === 'clash') startClashGame();
   else startGame(lastMode, true);
 }
 
-/* NUMBER RUSH */
+/* NUMBER RUSH + DAILY GLOBAL SEED */
 function selectNumberDifficulty(level) {
   selectedNumberDifficulty = level;
   ['easy', 'medium', 'hard'].forEach(key => {
@@ -2188,8 +2330,15 @@ function selectNumberDifficulty(level) {
   });
 }
 
+window.startDailySeedGame = () => {
+  isDailySeedRun = true;
+  selectedNumberDifficulty = 'medium';
+  startGame('number', true);
+};
+
 function startGame(mode, fromInstructions = false) {
   if (!fromInstructions) {
+    isDailySeedRun = false;
     lastMode = mode;
     $('instructionTitle').textContent = modes[mode][0];
     $('instructionText').textContent = modes[mode][1];
@@ -2209,8 +2358,8 @@ function startGame(mode, fromInstructions = false) {
     time: 60,
     numberDifficulty: selectedNumberDifficulty
   };
-  $('playTitle').textContent = modes[mode][0] + ' · ' + selectedNumberDifficulty.toUpperCase();
-  $('modeTag').textContent = mode.toUpperCase() + ' RUSH';
+  $('playTitle').textContent = isDailySeedRun ? '🌍 DAILY SEED RUSH' : (modes[mode][0] + ' · ' + selectedNumberDifficulty.toUpperCase());
+  $('modeTag').textContent = isDailySeedRun ? 'GLOBAL DAILY SEED' : (mode.toUpperCase() + ' RUSH');
   $('instruction').textContent = modes[mode][1];
   $('pauseBtn').textContent = 'Pause';
   show('play');
@@ -2232,9 +2381,19 @@ function updateHUD() {
 
 function numberRound() {
   let nums = Array.from({ length: 40 }, (_, i) => i + 1);
-  for (let i = nums.length - 1; i > 0; i--) {
-    let j = Math.floor(Math.random() * (i + 1));
-    [nums[i], nums[j]] = [nums[j], nums[i]];
+  if (isDailySeedRun) {
+    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    let seed = Number(todayStr) || 20261208;
+    for (let i = nums.length - 1; i > 0; i--) {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      const j = seed % (i + 1);
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+  } else {
+    for (let i = nums.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
   }
   const difficulty = game.numberDifficulty || 'easy';
   const makeOrbit = (items, cls, radius, duration) =>
@@ -2267,7 +2426,7 @@ function numberTap(n, btnEl) {
     game.correct++;
     game.combo++;
     game.score += 10 + Math.min(game.combo, 10) * 2;
-    sound();
+    sound(game.combo);
     buzz();
     if (btnEl) {
       btnEl.classList.add('hit-flash');
@@ -2285,6 +2444,7 @@ function numberTap(n, btnEl) {
     game.time = Math.max(0, game.time - 2);
     errorSound();
     buzz();
+    triggerScreenShake();
     if (btnEl) {
       btnEl.classList.add('miss-flash');
       setTimeout(() => btnEl.classList.remove('miss-flash'), 260);
@@ -2311,6 +2471,7 @@ function quitGame() {
   clearInterval(tick);
   tick = null;
   game = null;
+  isDailySeedRun = false;
   show('home');
 }
 
@@ -2323,20 +2484,26 @@ function finish() {
 
   let accuracy = g.attempts ? Math.round((g.correct / g.attempts) * 100) : 100;
   let xp = Math.max(5, Math.round(g.score / 5));
-
   let rating = g.correct < 20 ? 'LOW' : g.correct < 30 ? 'MEDIUM' : 'GOOD';
+
+  if (g.correct >= 40 && (60 - g.time) <= 35) data.counters.fastNumber++;
+  if (g.correct >= 40 && accuracy === 100) data.counters.perfectRounds++;
 
   data.games++;
   data.totalCorrect += g.correct;
   data.totalAttempts += g.attempts;
   data.xp += xp;
   data.bests.number = Math.max(data.bests.number || 0, g.score);
+  if (isDailySeedRun) {
+    data.dailySeedBest = Math.max(data.dailySeedBest || 0, g.score);
+  }
 
+  lastRoundSummary = { mode: 'number', score: g.score };
   recordActivity('number', g.score, g.combo);
   winSound();
   if (g.correct >= 30) launchConfetti();
 
-  $('resultTitle').textContent = rating;
+  $('resultTitle').textContent = isDailySeedRun ? '🌍 Daily Seed Complete!' : rating;
   $('resultDesc').textContent = `Number Rush · ${g.correct} / 40 found · ${accuracy}% accuracy`;
   $('rScore').textContent = g.score;
   $('rAccuracy').textContent = accuracy + '%';
@@ -2346,29 +2513,55 @@ function finish() {
 }
 
 function recordActivity(modeKey, score, combo = 0) {
-  let today = new Date().toISOString().slice(0, 10);
+  ensureTodayResets();
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const hour = now.getHours();
+  if (hour >= 0 && hour < 4) data.counters.nightGames++;
+
   if (data.lastDay !== today) {
-    data.streak = data.lastDay ? (new Date(today) - new Date(data.lastDay) === 86400000 ? data.streak + 1 : 1) : 1;
+    if (data.lastDay) {
+      const diffDays = Math.round((new Date(today) - new Date(data.lastDay)) / 86400000);
+      if (diffDays === 1) {
+        data.streak += 1;
+      } else if (diffDays === 2 && data.shields > 0) {
+        data.shields -= 1;
+        data.streak += 1;
+        showToast('🛡️ Streak Shield saved your streak!');
+      } else {
+        data.streak = 1;
+      }
+    } else {
+      data.streak = 1;
+    }
+    if (data.streak === 3 || data.streak === 7) {
+      data.shields = Math.min(2, (data.shields || 0) + 1);
+      showToast('🛡️ Earned +1 Streak Shield!');
+    }
     data.lastDay = today;
   }
-  if (data.missionDay !== today) {
-    data.missionDay = today;
-    data.missionCount = 0;
+
+  // Update 3 Daily Missions
+  data.missions.p1 = Math.min(3, (data.missions.p1 || 0) + 1);
+  if ((modeKey === 'clash' || modeKey === 'reflex') && score >= 250) {
+    data.missions.p2 = 250;
   }
-  data.missionCount = Math.min(3, data.missionCount + 1);
+  if (String(modeKey).startsWith('Find The Difference')) {
+    data.missions.p3 = Math.min(2, (data.missions.p3 || 0) + 1);
+  }
+  if (combo >= 10) {
+    data.missions.p3 = 2;
+  }
+
   data.history.unshift({ mode: modeKey, score, date: today });
   data.history = data.history.slice(0, 20);
 
-  unlock('first');
-  if (data.games >= 10) unlock('ten');
-  if (combo >= 5) unlock('combo');
-  if (modeKey === 'memory') unlock('memory');
-  if (modeKey === 'reflex') unlock('reflex');
-  if (modeKey === 'clash' && score >= 300) unlock('clash');
-  if (data.streak >= 3) unlock('streak');
-  if (['number', 'memory', 'reflex', 'difference', 'clash'].every(m => data.history.some(h => h.mode === m || (m === 'difference' && String(h.mode).startsWith('Find The Difference'))))) {
-    unlock('all');
+  if (combo >= 5 && !data.achievements.includes('combo')) {
+    data.achievements.push('combo');
+    data.xp += 50;
+    showToast('🏅 Trophy Unlocked: Combo Starter (+50 XP)!');
   }
+  checkAndUnlockAwards();
   save();
 }
 
@@ -2378,6 +2571,8 @@ window.nrSetGameData = cloudData => {
     ...defaults,
     ...cloudData,
     prefs: { ...defaults.prefs, ...(cloudData.prefs || {}) },
+    missions: { ...defaults.missions, ...(cloudData.missions || {}) },
+    counters: { ...defaults.counters, ...(cloudData.counters || {}) },
     bests: {
       number: Number(rawBests.number) || 0,
       memory: Number(rawBests.memory) || 0,
@@ -2392,7 +2587,7 @@ window.nrSetGameData = cloudData => {
 };
 
 // ==================================================
-// 5TH GAME: COLOR CLASH (STROOP FRENZY ENGINE)
+// 5TH GAME: COLOR CLASH + 1V1 PASS & PLAY ENGINE
 // ==================================================
 let clashDifficulty = 'easy';
 let clashTimer = null;
@@ -2406,6 +2601,34 @@ let clashActive = false;
 let clashTargetKey = '';
 let clashRuleMode = 'INK';
 let clashButtonOrder = [];
+
+let duelState = { active: false, turn: 1, p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0 };
+
+window.openPassAndPlaySetup = () => {
+  duelState = { active: false, turn: 1, p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0 };
+  $('duelSetupBox').classList.remove('hidden');
+  $('duelHandoffBox').classList.add('hidden');
+  $('duelResultBox').classList.add('hidden');
+  show('duelScreen');
+};
+
+window.cancelDuel = () => {
+  duelState.active = false;
+  clearInterval(clashTimer);
+  clashActive = false;
+  show('home');
+};
+
+window.beginDuelTurn = turnNum => {
+  if (turnNum === 1) {
+    duelState.p1Name = ($('duelP1Input').value.trim() || 'Player 1').slice(0, 14);
+    duelState.p2Name = ($('duelP2Input').value.trim() || 'Player 2').slice(0, 14);
+  }
+  duelState.active = true;
+  duelState.turn = turnNum;
+  clashDifficulty = 'medium';
+  startClashGame();
+};
 
 const clashColors = [
   { key: 'RED', label: 'RED', hex: '#ff4d5e', bg: 'linear-gradient(145deg,#c92a3e,#8a1826)' },
@@ -2499,10 +2722,14 @@ window.clashTap = key => {
     clashHits++;
     clashStreak++;
     clashBestStreak = Math.max(clashBestStreak, clashStreak);
+    if (clashStreak === 12) {
+      data.counters.feverTriggers++;
+      triggerScreenShake();
+    }
     const multi = getClashMultiplier();
     const earned = 15 * multi;
     clashScore += earned;
-    sound();
+    sound(clashStreak);
     buzz();
     $('clashFeedback').textContent = multi === 5
       ? `🔥 FEVER MODE! +${earned} pts!`
@@ -2514,6 +2741,7 @@ window.clashTap = key => {
     clashTimeLeft = Math.max(0, clashTimeLeft - 2);
     errorSound();
     buzz();
+    triggerScreenShake();
     $('clashFeedback').textContent = '❌ Trap! Streak reset & -2s!';
     clashUpdateHUD();
     if (clashTimeLeft <= 0) {
@@ -2536,7 +2764,11 @@ window.startClashGame = () => {
   clashAttempts = 0;
   clashActive = true;
 
-  if ($('clashModePill')) $('clashModePill').textContent = clashDifficulty.toUpperCase() + ' MODE';
+  if ($('clashModePill')) {
+    $('clashModePill').textContent = duelState.active
+      ? `⚔️ ${duelState.turn === 1 ? duelState.p1Name : duelState.p2Name}'S TURN`
+      : (clashDifficulty.toUpperCase() + ' MODE');
+  }
 
   const poolSize = clashDifficulty === 'easy' ? 4 : 6;
   clashButtonOrder = clashColors.slice(0, poolSize);
@@ -2558,14 +2790,19 @@ window.startClashGame = () => {
 
 window.quitClashGame = () => {
   if (!clashActive) {
-    show('clashLobby');
+    show(duelState.active ? 'home' : 'clashLobby');
     return;
   }
   if (!confirm('Quit this round? Your score will not be saved.')) return;
   clashActive = false;
   clearInterval(clashTimer);
   clashTimer = null;
-  show('clashLobby');
+  if (duelState.active) {
+    duelState.active = false;
+    show('home');
+  } else {
+    show('clashLobby');
+  }
 };
 
 function finishClashGame() {
@@ -2574,8 +2811,39 @@ function finishClashGame() {
   clearInterval(clashTimer);
   clashTimer = null;
 
+  if (duelState.active) {
+    if (duelState.turn === 1) {
+      duelState.p1Score = clashScore;
+      $('duelSetupBox').classList.add('hidden');
+      $('duelResultBox').classList.add('hidden');
+      $('duelHandoffBox').classList.remove('hidden');
+      $('duelHandoffTitle').textContent = `${duelState.p1Name} Scored: ${clashScore} pts`;
+      $('duelHandoffDesc').textContent = `Pass the phone to ${duelState.p2Name} to beat ${clashScore}!`;
+      show('duelScreen');
+      return;
+    } else {
+      duelState.p2Score = clashScore;
+      duelState.active = false;
+      $('duelSetupBox').classList.add('hidden');
+      $('duelHandoffBox').classList.add('hidden');
+      $('duelResultBox').classList.remove('hidden');
+      $('duelFinalP1Name').textContent = duelState.p1Name.toUpperCase();
+      $('duelFinalP2Name').textContent = duelState.p2Name.toUpperCase();
+      $('duelFinalP1Score').textContent = duelState.p1Score;
+      $('duelFinalP2Score').textContent = duelState.p2Score;
+      $('duelWinnerHeading').textContent =
+        duelState.p1Score > duelState.p2Score ? `🏆 ${duelState.p1Name} Wins!` :
+        duelState.p2Score > duelState.p1Score ? `🏆 ${duelState.p2Name} Wins!` : '🤝 Epic Tie!';
+      winSound();
+      launchConfetti();
+      show('duelScreen');
+      return;
+    }
+  }
+
   const accuracy = clashAttempts ? Math.round((clashHits / clashAttempts) * 100) : 0;
   const xp = Math.max(10, Math.round(clashScore / 4));
+  if (clashHits >= 5 && accuracy === 100) data.counters.perfectRounds++;
 
   data.games++;
   data.totalCorrect += clashHits;
@@ -2583,6 +2851,7 @@ function finishClashGame() {
   data.xp += xp;
   data.bests.clash = Math.max(data.bests.clash || 0, clashScore);
 
+  lastRoundSummary = { mode: 'clash', score: clashScore };
   recordActivity('clash', clashScore, clashBestStreak);
   winSound();
   if (clashScore >= 250) launchConfetti();
@@ -2983,6 +3252,7 @@ function differenceRender() {
       differenceTimeLeft = Math.max(0, differenceTimeLeft - wrongPenalty);
       errorSound();
       buzz();
+      triggerScreenShake();
       differenceUpdateHUD();
 
       const msgEl = document.getElementById("differenceMessage");
@@ -3052,7 +3322,7 @@ function differenceTap(slotIndex) {
   differencePoints += 100;
   differenceHintTarget = -1;
 
-  sound();
+  sound(differenceFound.length * 2);
   buzz();
 
   differenceUpdateHUD();
@@ -3127,7 +3397,7 @@ function differenceFinish(won) {
     data.totalAttempts = (Number(data.totalAttempts) || 0) + 5;
     data.bests.difference = Math.max(Number(data.bests.difference) || 0, differencePoints);
 
-    if (differenceCompletedLevels.length >= 5) unlock("spotter");
+    lastRoundSummary = { mode: 'difference', score: differencePoints };
     recordActivity("Find The Difference (Lvl " + differenceGameLevel + ")", differencePoints, 5);
     differenceSaveProgress();
     differenceUpdateLobby();
@@ -3218,6 +3488,51 @@ window.startDifferenceGame = function (level) {
 };
 
 window.differenceUseHint = differenceUseHint;
+
+/* PWA INSTALL & SERVICE WORKER */
+let deferredInstallPrompt = null;
+const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = $('installAppBtn');
+  if (btn && !isStandaloneApp) btn.style.display = 'inline-block';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const btn = $('installAppBtn');
+  if (btn) btn.style.display = 'none';
+  showToast('🎉 Number Rush App Installed!');
+});
+
+window.installNumberRushApp = async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      deferredInstallPrompt = null;
+      const btn = $('installAppBtn');
+      if (btn) btn.style.display = 'none';
+    }
+  } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {
+    alert('To install on iPhone/iPad:\n1. Tap the Share button (⬆️) at the bottom of Safari.\n2. Scroll down and tap "Add to Home Screen".');
+  } else {
+    showToast('Open browser menu (⋮) → Install App / Add to Home Screen');
+  }
+};
+
+if (/iPhone|iPad|iPod/i.test(navigator.userAgent || '') && !isStandaloneApp) {
+  const btn = $('installAppBtn');
+  if (btn) btn.style.display = 'inline-block';
+}
 
 differenceLoadProgress();
 differenceUpdateLobby();
@@ -3360,6 +3675,7 @@ window.nrCloudSave = gameData => {
         uid: user.uid,
         name: gameData.name || "Player",
         avatar: gameData.avatar || "⚡",
+        title: gameData.title || "Beginner",
         xp: Number(gameData.xp) || 0,
         score: Number(gameData.bests?.number) || 0,
         games: Number(gameData.games) || 0,
@@ -3461,15 +3777,18 @@ window.loadLeaderboard = async (mode = "xp") => {
         <div class="between" style="padding:12px 8px;border-bottom:1px solid #292929;gap:8px">
           <div style="display:flex;align-items:center;gap:10px;min-width:0">
             <b class="gold">#${index + 1}</b>
-            <span>${escapeHTML(player.avatar || "⚡")}</span>
-            <b style="overflow-wrap:anywhere">${escapeHTML(player.name || "Player")}</b>
+            <span style="font-size:20px">${escapeHTML(player.avatar || "⚡")}</span>
+            <div style="min-width:0">
+              <b style="display:block;overflow-wrap:anywhere">${escapeHTML(player.name || "Player")}</b>
+              <span class="tiny gold" style="font-size:10px">${escapeHTML(player.title || "Beginner")}</span>
+            </div>
           </div>
           <b>${Number(player[field]) || 0}${mode === "xp" ? " XP" : ""}</b>
         </div>
       `).join("");
     }
 
-    status.textContent = "Showing " + top100.length + " of " + players.length + " registered players · Rankings not server-verified";
+    status.textContent = "Showing " + top100.length + " of " + players.length + " registered players";
     document.getElementById("lbTabXP").className = mode === "xp" ? "btn" : "btn secondary";
     document.getElementById("lbTabScore").className = mode === "score" ? "btn" : "btn secondary";
     document.getElementById("lbTabGames").className = mode === "games" ? "btn" : "btn secondary";
@@ -3534,9 +3853,7 @@ function reflexRenderBoard() {
       const moleImages = {
         angry: "angry_mole.png",
         happy: "happy_mole.png",
-        golden: "golden_mole.png",
-        curious: "curious_mole.png",
-        sleepy: "sleepy_mole.png"
+        golden: "golden_mole.png"
       };
       img.src = moleImages[mole];
       img.alt = mole + " mole";
@@ -3599,17 +3916,19 @@ function reflexTap(index, cellEl) {
     reflexScore += pts;
     popupText = "+" + pts;
     popupColor = "#6ee7a8";
-    sound();
+    sound(reflexCombo);
     buzz();
     document.getElementById("reflexMessage").textContent = "Great hit! Keep going!";
   } else if (type === "golden") {
     reflexHits++;
     reflexCombo++;
     reflexScore += 30;
+    data.counters.goldenHits++;
     popupText = "+30";
     popupColor = "#f7e4aa";
-    sound();
+    sound(12);
     buzz();
+    triggerScreenShake();
     document.getElementById("reflexMessage").textContent = "GOLDEN BONUS! +30";
   } else {
     reflexCombo = 0;
@@ -3618,6 +3937,7 @@ function reflexTap(index, cellEl) {
     popupColor = "#ff6b6b";
     errorSound();
     buzz();
+    triggerScreenShake();
     document.getElementById("reflexMessage").textContent = "Wrong mole! -5 points";
   }
 
@@ -3692,6 +4012,7 @@ function finishReflexGame() {
   const accuracy = reflexAttempts ? Math.round((reflexHits / reflexAttempts) * 100) : 0;
   const score = reflexScore;
   const xp = score;
+  if (reflexHits >= 5 && accuracy === 100) data.counters.perfectRounds++;
 
   data.games++;
   data.totalCorrect += reflexHits;
@@ -3699,6 +4020,7 @@ function finishReflexGame() {
   data.xp += xp;
   data.bests.reflex = Math.max(data.bests.reflex || 0, score);
 
+  lastRoundSummary = { mode: 'reflex', score };
   recordActivity("reflex", score, reflexCombo);
   winSound();
   if (score >= 150) launchConfetti();
@@ -3833,12 +4155,14 @@ function memoryEndRun(messageText) {
   clearTimeout(memoryTimer);
   errorSound();
   buzz();
+  triggerScreenShake();
 
   document.querySelectorAll("[data-memory-tile]").forEach(tile => {
     tile.disabled = true;
   });
 
   if (!data.bests) data.bests = {};
+  data.counters.maxMemRound = Math.max(data.counters.maxMemRound || 0, memoryRound);
 
   if (!memoryRunSaved) {
     memoryRunSaved = true;
@@ -3847,6 +4171,7 @@ function memoryEndRun(messageText) {
     if (memoryScore > (Number(data.bests.memory) || 0)) {
       data.bests.memory = memoryScore;
     }
+    lastRoundSummary = { mode: 'memory', score: memoryScore };
     recordActivity("memory", memoryScore, memoryRound - 1);
   }
 
@@ -3867,13 +4192,14 @@ window.memoryTileTap = index => {
     return;
   }
 
-  sound();
+  sound(memoryPlayerSequence.length);
   buzz();
 
   if (memoryPlayerSequence.length === memorySequence.length) {
     memoryLocked = true;
     memoryScore += memorySequence.length * 10;
     memoryRound++;
+    data.counters.maxMemRound = Math.max(data.counters.maxMemRound || 0, memoryRound);
 
     memoryUpdate("memoryScore", memoryScore);
     memoryUpdate("memoryPhase", "CORRECT!");
@@ -3938,6 +4264,7 @@ onAuthStateChanged(auth, async user => {
         uid: user.uid,
         name: gameData.name || "Player",
         avatar: gameData.avatar || "⚡",
+        title: gameData.title || "Beginner",
         xp: Number(gameData.xp) || 0,
         score: Number(gameData.bests?.number) || 0,
         games: Number(gameData.games) || 0,
