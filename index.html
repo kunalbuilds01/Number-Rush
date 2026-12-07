@@ -97,6 +97,26 @@ h3{font-size:16px;margin-bottom:6px}
 .gamecard p{font-size:12px;color:var(--muted);margin:5px 0 12px}
 .game-best-chip{font-size:10px;font-weight:800;color:var(--gold);letter-spacing:.06em;margin-bottom:8px;display:block}
 
+/* CONNECT SOCIAL CARDS */
+.connect-link{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  text-decoration:none;color:var(--text);
+  background:linear-gradient(145deg,#1b1c23,#121319);
+  border:1px solid var(--line);border-radius:16px;padding:16px;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.connect-link:hover{
+  transform:translateY(-2px);
+  border-color:var(--gold);
+  background:linear-gradient(145deg,#241e13,#15161d);
+}
+.connect-link-left{display:flex;align-items:center;gap:14px;min-width:0}
+.connect-ico{
+  width:46px;height:46px;border-radius:13px;
+  display:grid;place-items:center;font-size:22px;flex-shrink:0;
+  background:rgba(216,180,92,.12);border:1px solid rgba(216,180,92,.35);
+}
+
 /* BUTTONS */
 .btn{
   border:0;border-radius:12px;
@@ -168,9 +188,9 @@ h3{font-size:16px;margin-bottom:6px}
 /* FLOATING DOCK NAVIGATION */
 .dock-nav{
   position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
-  width:min(96vw,760px);z-index:40;
-  display:none;justify-content:space-around;align-items:center;gap:4px;
-  padding:7px 8px;
+  width:min(97vw,820px);z-index:40;
+  display:none;justify-content:space-around;align-items:center;gap:2px;
+  padding:7px 6px;
   background:rgba(18,19,25,.92);
   backdrop-filter:blur(16px);
   -webkit-backdrop-filter:blur(16px);
@@ -182,10 +202,10 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 .dock-btn{
   flex:1;background:transparent;border:0;color:var(--muted);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  padding:6px 4px;border-radius:13px;font-size:10px;font-weight:700;
-  transition:all .18s ease;
+  padding:6px 2px;border-radius:13px;font-size:10px;font-weight:700;
+  transition:all .18s ease;min-width:0;
 }
-.dock-btn span.ico{font-size:18px;line-height:1}
+.dock-btn span.ico{font-size:17px;line-height:1}
 .dock-btn.active{
   background:rgba(216,180,92,.18);
   color:var(--gold2);
@@ -390,8 +410,8 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   .app{padding:12px 12px 96px}
   #differencePictures{grid-template-columns:1fr 1fr!important;gap:6px!important}
   #differencePictures.stacked{grid-template-columns:1fr!important}
-  .dock-btn{font-size:9px;padding:5px 2px}
-  .dock-btn span.ico{font-size:16px}
+  .dock-btn{font-size:8.5px;padding:5px 1px}
+  .dock-btn span.ico{font-size:15px}
 }
 @media(max-width:430px){
   .number-levels{grid-template-columns:1fr}
@@ -1410,6 +1430,68 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     </div>
   </div>
 </section>
+
+<!-- NEW CONNECT SCREEN -->
+<section id="connect" class="screen">
+  <div class="hero" style="padding:22px">
+    <div class="tag gold">OFFICIAL COMMUNITY</div>
+    <h1 style="font-size:28px;margin:8px 0 6px">🌐 CONNECT WITH <span class="gold">NUMBER RUSH</span></h1>
+    <p class="tiny muted" style="margin:0">Stay connected with the Number Rush community! Follow us for gameplay, updates, challenges, announcements and more!</p>
+  </div>
+
+  <div class="grid section" style="grid-template-columns:1fr;gap:12px">
+    <a href="https://youtube.com/@numberrushofficial" target="_blank" rel="noopener noreferrer" class="connect-link">
+      <div class="connect-link-left">
+        <div class="connect-ico">▶️</div>
+        <div>
+          <h3 style="margin:0 0 2px">YouTube</h3>
+          <div class="tiny muted">youtube.com/@numberrushofficial</div>
+        </div>
+      </div>
+      <span class="tag gold">SUBSCRIBE →</span>
+    </a>
+
+    <a href="https://discord.gg/FSkhg8CdG" target="_blank" rel="noopener noreferrer" class="connect-link">
+      <div class="connect-link-left">
+        <div class="connect-ico">💬</div>
+        <div>
+          <h3 style="margin:0 0 2px">Discord Community</h3>
+          <div class="tiny muted">discord.gg/FSkhg8CdG</div>
+        </div>
+      </div>
+      <span class="tag gold">JOIN SERVER →</span>
+    </a>
+
+    <a href="https://www.instagram.com/numberrushofficial" target="_blank" rel="noopener noreferrer" class="connect-link">
+      <div class="connect-link-left">
+        <div class="connect-ico">📸</div>
+        <div>
+          <h3 style="margin:0 0 2px">Instagram</h3>
+          <div class="tiny muted">@numberrushofficial</div>
+        </div>
+      </div>
+      <span class="tag gold">FOLLOW →</span>
+    </a>
+
+    <a href="https://kunalbuilds01.github.io/Number-Rush/" target="_blank" rel="noopener noreferrer" class="connect-link" style="border-color:rgba(216,180,92,.5);background:linear-gradient(145deg,#241b0c,#14151b)">
+      <div class="connect-link-left">
+        <div class="connect-ico">🎮</div>
+        <div>
+          <h3 style="margin:0 0 2px" class="gold">Play Number Rush</h3>
+          <div class="tiny muted">kunalbuilds01.github.io/Number-Rush</div>
+        </div>
+      </div>
+      <span class="tag gold">LAUNCH →</span>
+    </a>
+  </div>
+
+  <div class="card section" style="text-align:center;border:1px solid rgba(216,180,92,.35)">
+    <p class="tiny muted" style="margin-bottom:8px">Follow us for gameplay, updates, challenges, announcements and more!</p>
+    <h2 class="gold" style="margin:0;letter-spacing:.04em">Think. Play. Win. 🔥</h2>
+  </div>
+
+  <button class="btn secondary" onclick="show('home')" style="width:100%;margin-top:8px">← Back to Arcade</button>
+</section>
 </main>
 
 <!-- MODERN FLOATING DOCK NAVIGATION -->
@@ -1421,6 +1503,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   <button class="dock-btn" data-nav="achievements" onclick="show('achievements')"><span class="ico">🏅</span>Awards</button>
   <button class="dock-btn" data-nav="settings" onclick="show('settings')"><span class="ico">⚙️</span>Settings</button>
   <button class="dock-btn" data-nav="feedback" onclick="show('feedback')"><span class="ico">💬</span>Feedback</button>
+  <button class="dock-btn" data-nav="connect" onclick="show('connect')"><span class="ico">🌐</span>Connect</button>
 </nav>
 
 <div class="footer">CREATED BY KUNAL SINGLA · BRAIN TRAINING ARCADE<br>Progress is saved locally & synced with cloud account.</div>
