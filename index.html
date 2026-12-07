@@ -276,8 +276,8 @@ body.welcome .nav{display:none}
 
 /* FIND THE DIFFERENCE POLISH */
 @keyframes diffPulse{
-  0%,100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 rgba(216,180,92,.75)}
-  50%{transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 0 10px rgba(216,180,92,0)}
+  0%,100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 rgba(216,180,92,.8)}
+  50%{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 0 10px rgba(216,180,92,0)}
 }
 @keyframes wrongPop{
   0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}
@@ -287,16 +287,16 @@ body.welcome .nav{display:none}
 .diff-hint-ring{
   animation:diffPulse .85s infinite ease-in-out;
   background:rgba(216,180,92,.28)!important;
-  border:3px solid #f3dc9b!important;
+  border:2.5px solid #f3dc9b!important;
 }
 .diff-found-ring{
-  background:rgba(110,231,168,.28)!important;
-  border:3px solid #6ee7a8!important;
-  box-shadow:0 0 14px rgba(110,231,168,.55);
+  background:rgba(110,231,168,.26)!important;
+  border:2.5px solid #6ee7a8!important;
+  box-shadow:0 0 12px rgba(110,231,168,.55);
 }
 .diff-wrong-x{
   position:absolute;transform:translate(-50%,-50%);
-  color:#ff6b6b;font-weight:900;font-size:22px;
+  color:#ff6b6b;font-weight:900;font-size:20px;
   text-shadow:0 2px 8px #000;pointer-events:none;z-index:20;
   animation:wrongPop .65s ease-out forwards;
 }
@@ -424,7 +424,7 @@ body.welcome .nav{display:none}
       <div>
         <div class="gameicon">🔍</div>
         <h3>Find The Difference</h3>
-        <p>Compare two pictures. Spot all five hidden differences across 50 levels.</p>
+        <p>Spot 5 micro-differences in dense, detailed scenes across 50 levels.</p>
       </div>
       <button class="btn" onclick="show('differenceLobby'); differenceUpdateLobby()">Play Now →</button>
     </div>
@@ -590,11 +590,11 @@ body.welcome .nav{display:none}
 
   <div class="card section">
     <div class="tag gold">04 · FIND THE DIFFERENCE</div>
-    <h2 style="margin:10px 0">Look closely. Spot them all.</h2>
-    <p class="muted">A 50-level visual observation challenge. Compare two pictures and find all five hidden differences within 60 seconds.</p>
+    <h2 style="margin:10px 0">Eagle-Eye Micro-Puzzle</h2>
+    <p class="muted">A 50-level extreme observation challenge. Each picture contains 60+ detailed elements with 5 subtle micro-differences.</p>
     <div class="listitem">
-      <b>👆 TAP THE DIFFERENCES</b>
-      <p class="tiny muted">Tap the matching location in either Picture A or Picture B. Each correct discovery earns 100 points. Wrong taps deduct 3 seconds.</p>
+      <b>👆 PRECISION TAPPING</b>
+      <p class="tiny muted">Zoom in with your eyes—look at tiny shapes, colors, missing bolts, stars, and angles. Wrong taps deduct 4 to 5 seconds!</p>
     </div>
     <div class="listitem">
       <b>💡 USE YOUR HINTS</b>
@@ -751,12 +751,12 @@ body.welcome .nav{display:none}
   <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
 
   <div style="text-align:center;padding:18px 0 24px">
-    <div class="tag gold">BRAIN TRAINING ARCADE</div>
+    <div class="tag gold">HARDCORE OBSERVATION MODE</div>
     <h1 style="font-size:34px;margin:12px 0">FIND THE <span class="gold">DIFFERENCE</span></h1>
-    <p class="muted tiny">Look closer. Think faster. Find them all.</p>
+    <p class="muted tiny">60+ details per scene. Micro-changes. Pure eagle-eye focus.</p>
     <div style="font-size:55px;margin:15px">🔍</div>
-    <h2>Train Your Observation</h2>
-    <p class="muted tiny">Find hidden differences between two pictures and complete all 50 levels.</p>
+    <h2>50 Eagle-Eye Levels</h2>
+    <p class="muted tiny">Every scene has 10 hidden spots and 5 randomized micro-differences.</p>
   </div>
 
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
@@ -782,23 +782,19 @@ body.welcome .nav{display:none}
   </div>
 
   <div class="card section">
-    <div class="tag gold">HOW TO PLAY</div>
-    <h2 style="margin:10px 0">Spot Every Difference</h2>
+    <div class="tag gold">DIFFICULTY TIERS</div>
+    <h2 style="margin:10px 0">Progressive Challenge</h2>
     <div class="listitem">
-      <b>🔍 COMPARE TWO PICTURES</b>
-      <p class="tiny muted">Look carefully at both pictures. They may look identical, but 5 details are different.</p>
+      <b>🔍 LEVELS 1–15 · SHARP MODE</b>
+      <p class="tiny muted">Dense scenes with 60+ objects. 60 seconds timer, -4s wrong tap penalty.</p>
     </div>
     <div class="listitem">
-      <b>👆 FIND AND TAP</b>
-      <p class="tiny muted">Tap the different objects or details in either Picture A or Picture B (+100 pts each).</p>
+      <b>⚡ LEVELS 16–35 · MASTER MODE</b>
+      <p class="tiny muted">Smaller precision tap zones and subtler color/geometry shifts.</p>
     </div>
     <div class="listitem">
-      <b>💡 USE HINTS</b>
-      <p class="tiny muted">You have 3 hints per round. Use a hint to highlight an unfound difference.</p>
-    </div>
-    <div class="listitem">
-      <b>🏆 COMPLETE LEVELS</b>
-      <p class="tiny muted">Find all 5 differences within 60 seconds to unlock the next level and earn XP.</p>
+      <b>🔥 LEVELS 36–50 · INSANE MODE</b>
+      <p class="tiny muted">50 seconds clock, ultra-tight hitboxes, and -5s wrong tap penalty!</p>
     </div>
   </div>
 
@@ -819,13 +815,13 @@ body.welcome .nav{display:none}
 <section id="differencePlay" class="screen">
   <div class="between" style="margin-bottom:15px">
     <button class="btn secondary" onclick="exitDifferenceGame()" style="width:auto">← Back to Levels</button>
-    <button type="button" class="btn ghost" onclick="toggleDifferenceLayout()" id="diffLayoutBtn" style="width:auto;font-size:12px">⇅ Stack View</button>
+    <button type="button" class="btn ghost" onclick="toggleDifferenceLayout()" id="diffLayoutBtn" style="width:auto;font-size:12px">⇅ Stack View (Zoom)</button>
   </div>
 
   <div style="text-align:center;padding:6px 0 14px">
     <div class="tag gold" id="differenceSceneTag">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:26px;margin:10px 0 4px">FIND THE <span class="gold">DIFFERENCE</span></h1>
-    <p class="tiny muted" style="margin:0">Observe carefully. Tap all 5 differences.</p>
+    <p class="tiny muted" style="margin:0">Inspect every tiny detail. Tap all 5 micro-differences.</p>
   </div>
 
   <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
@@ -845,7 +841,7 @@ body.welcome .nav{display:none}
 
   <div class="card section" style="text-align:center;padding:12px">
     <p class="tiny" id="differenceMessage" style="margin:0;font-weight:700;color:var(--gold2)">
-      Compare both pictures and tap the differences.
+      Compare both pictures and tap the 5 micro-differences.
     </p>
   </div>
 
@@ -856,8 +852,8 @@ body.welcome .nav{display:none}
     </div>
 
     <div id="differencePictures" class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
-      <div class="card diff-pic-box" id="differencePictureA" style="min-height:220px;padding:5px;position:relative;overflow:hidden"></div>
-      <div class="card diff-pic-box" id="differencePictureB" style="min-height:220px;padding:5px;position:relative;overflow:hidden"></div>
+      <div class="card diff-pic-box" id="differencePictureA" style="min-height:220px;padding:4px;position:relative;overflow:hidden"></div>
+      <div class="card diff-pic-box" id="differencePictureB" style="min-height:220px;padding:4px;position:relative;overflow:hidden"></div>
     </div>
   </div>
 
@@ -1217,7 +1213,7 @@ const modes = {
   number: ['Number Rush', 'Tap numbers in ascending order.'],
   memory: ['Memory Rush', 'Watch, remember, repeat.'],
   reflex: ['Reflex Rush', 'Smash the angry moles.'],
-  difference: ['Find The Difference', 'Spot all 5 hidden differences.']
+  difference: ['Find The Difference', 'Spot all 5 micro-differences.']
 };
 
 window.nrGetGameData = () => data;
@@ -1774,14 +1770,15 @@ window.nrSetGameData = cloudData => {
 
 boot();
 
-// ======================================
-// FIND THE DIFFERENCE — 50-LEVEL ENGINE
-// ======================================
+// ==================================================
+// FIND THE DIFFERENCE — HARDCORE EAGLE-EYE 50 LEVELS
+// ==================================================
 
 let differenceUnlocked = 1;
 let differenceCompletedLevels = [];
 let differenceGameLevel = 1;
 let differenceFound = [];
+let differenceActiveSpots = [];
 let differencePoints = 0;
 let differenceTimeLeft = 60;
 let differenceHintsLeft = 3;
@@ -1828,7 +1825,7 @@ function differenceUpdateLobby() {
 
   if (nextEl) {
     nextEl.textContent = completed === 50
-      ? "🏆 All 50 levels completed! Replay any level below."
+      ? "🏆 All 50 Eagle-Eye levels completed! Replay any level below."
       : "Next unlocked level: Level " + differenceUnlocked;
   }
 
@@ -1869,195 +1866,410 @@ function differenceUpdateLobby() {
   }
 }
 
+// 5 ULTRA-DETAILED, CLUTTERED SCENES — EACH HAS 10 MICRO-DIFFERENCE SPOTS
 const differenceThemes = [
   {
-    name: "SUNNY VALLEY",
+    name: "CLOCKWORK WORKSHOP",
     spots: [
-      { x: 80, y: 17 },
-      { x: 27, y: 27 },
-      { x: 63, y: 54 },
-      { x: 84, y: 44 },
-      { x: 25, y: 81 }
-    ],
-    render: (level, diff) => {
-      const sky = level % 2 === 0 ? "#82c0e6" : "#97d2f0";
-      const wall = level > 25 ? "#e09052" : "#e5a15e";
-      const roof = level % 3 === 0 ? "#9e3b33" : "#b94d42";
-      return `
-        <rect width="300" height="360" fill="${sky}"/>
-        <rect y="240" width="300" height="120" fill="#79b96b"/>
-        <circle cx="240" cy="60" r="27" fill="#ffcf55"/>
-        ${diff(0) ? `<g stroke="#ffcf55" stroke-width="5"><path d="M240 18 V8 M240 102 V112 M198 60 H188 M282 60 H292"/><path d="M210 30 L202 22 M270 90 L278 98"/></g>` : ""}
-        <g fill="white">
-          <circle cx="60" cy="92" r="19"/><circle cx="82" cy="83" r="23"/><circle cx="104" cy="94" r="17"/>
-          ${diff(1) ? `<circle cx="67" cy="76" r="12"/>` : ""}
-        </g>
-        <rect x="105" y="155" width="105" height="105" fill="${wall}" stroke="#874d30" stroke-width="4"/>
-        <path d="M90 158 L157 105 L225 158 Z" fill="${roof}" stroke="#77352e" stroke-width="4"/>
-        <rect x="145" y="205" width="28" height="55" fill="#81502e"/>
-        <rect x="177" y="180" width="22" height="24" fill="${diff(2) ? "#70d9e9" : "#f4df9a"}" stroke="#784b30" stroke-width="3"/>
-        <path d="M188 180 V204 M177 192 H199" stroke="#784b30" stroke-width="2"/>
-        <rect x="246" y="175" width="13" height="85" fill="#80502e"/>
-        <circle cx="252" cy="157" r="38" fill="#32834b"/><circle cx="227" cy="175" r="25" fill="#3c9952"/><circle cx="274" cy="178" r="24" fill="#3c9952"/>
-        ${diff(3) ? `<circle cx="250" cy="150" r="8" fill="#e84d42"/><path d="M250 142 Q255 132 261 137" stroke="#347b40" stroke-width="3" fill="none"/>` : ""}
-        <path d="M35 300 Q75 260 115 300" fill="none" stroke="#32834b" stroke-width="4"/>
-        <g transform="translate(75 292)">
-          ${diff(4)
-            ? `<circle cx="0" cy="-12" r="9" fill="#f5a2d0"/><circle cx="12" cy="0" r="9" fill="#f5a2d0"/><circle cx="0" cy="12" r="9" fill="#f5a2d0"/><circle cx="-12" cy="0" r="9" fill="#f5a2d0"/>`
-            : `<circle cx="0" cy="-12" r="9" fill="#f4df65"/><circle cx="12" cy="0" r="9" fill="#f4df65"/><circle cx="-12" cy="0" r="9" fill="#f4df65"/>`}
-          <circle r="7" fill="#a45b35"/>
-        </g>
-        <path d="M0 325 Q70 305 140 325 T300 325" fill="none" stroke="#4d9d49" stroke-width="4"/>
-      `;
-    }
-  },
-  {
-    name: "SPACE MISSION",
-    spots: [
-      { x: 22, y: 18 },
-      { x: 78, y: 24 },
-      { x: 50, y: 46 },
-      { x: 24, y: 74 },
-      { x: 76, y: 78 }
+      { x: 14, y: 12 }, // 0: Tiny gear tooth on top-left cog
+      { x: 50, y: 14 }, // 1: Clock hand angle on center wall clock
+      { x: 86, y: 13 }, // 2: Extra tiny rivet on top-right pipe
+      { x: 22, y: 36 }, // 3: Book spine stripe on upper shelf
+      { x: 76, y: 35 }, // 4: Bottle liquid level on right shelf
+      { x: 46, y: 50 }, // 5: Wrench jaw notch in center board
+      { x: 18, y: 66 }, // 6: Lamp shade tiny button on left desk
+      { x: 54, y: 69 }, // 7: Blueprint corner fold on table
+      { x: 83, y: 67 }, // 8: Hourglass sand grain pile on right
+      { x: 35, y: 88 }  // 9: Floor tile crack line
     ],
     render: (level, diff) => `
-      <rect width="300" height="360" fill="#10162f"/>
-      <circle cx="40" cy="40" r="2" fill="#fff"/><circle cx="130" cy="30" r="2.5" fill="#ffd54f"/><circle cx="265" cy="145" r="2" fill="#fff"/><circle cx="95" cy="190" r="2" fill="#90caf9"/>
-      <circle cx="66" cy="65" r="24" fill="#ffb74d"/>
-      ${diff(0) ? `<ellipse cx="66" cy="65" rx="38" ry="9" fill="none" stroke="#ffe082" stroke-width="4" transform="rotate(-18 66 65)"/>` : ""}
-      <circle cx="234" cy="86" r="22" fill="#cfd8dc"/>
-      <circle cx="227" cy="80" r="5" fill="#90a4ae"/>
-      ${diff(1) ? `<circle cx="242" cy="92" r="6" fill="#78909c"/>` : ""}
-      <path d="M150 95 C175 130 180 185 175 225 L125 225 C120 185 125 130 150 95 Z" fill="#eceff1"/>
-      <path d="M150 95 C163 115 167 130 168 140 L132 140 C133 130 137 115 150 95 Z" fill="#e53935"/>
-      <path d="M125 195 L103 230 L125 225 Z" fill="#e53935"/>
-      <path d="M175 195 L197 230 L175 225 Z" fill="#e53935"/>
-      <circle cx="150" cy="166" r="16" fill="${diff(2) ? "#4dd0e1" : "#ffd54f"}" stroke="#37474f" stroke-width="4"/>
-      <path d="M135 225 L150 262 L165 225 Z" fill="#ff9800"/>
-      <ellipse cx="150" cy="340" rx="170" ry="50" fill="#263238"/>
-      <g transform="translate(72 266)">
-        <ellipse cx="0" cy="0" rx="26" ry="9" fill="#90caf9"/>
-        <path d="M-13 -2 A13 11 0 0 1 13 -2 Z" fill="#e1f5fe"/>
-        ${diff(3) ? `<path d="M-12 9 L-18 26 H18 L12 9 Z" fill="#fff176" opacity="0.5"/>` : ""}
+      <rect width="300" height="360" fill="#231f20"/>
+      <!-- Wall paneling & pipes -->
+      <g stroke="#342f31" stroke-width="2">
+        <line x1="0" y1="60" x2="300" y2="60"/><line x1="0" y1="120" x2="300" y2="120"/>
+        <line x1="0" y1="180" x2="300" y2="180"/><line x1="0" y1="240" x2="300" y2="240"/>
+        <line x1="75" y1="0" x2="75" y2="260"/><line x1="150" y1="0" x2="150" y2="260"/><line x1="225" y1="0" x2="225" y2="260"/>
       </g>
-      <g transform="translate(228 280)">
-        <line x1="0" y1="20" x2="0" y2="-28" stroke="#cfd8dc" stroke-width="4"/>
-        <polygon points="0,-28 32,-18 0,-8" fill="${diff(4) ? "#66bb6a" : "#ffca28"}"/>
-        <ellipse cx="0" cy="22" rx="18" ry="6" fill="#546e7a"/>
+      <!-- Top Pipes -->
+      <rect x="0" y="24" width="300" height="8" fill="#5d534a"/>
+      <rect x="245" y="18" width="16" height="20" rx="2" fill="#8c7a6b"/>
+      <circle cx="253" cy="23" r="1.8" fill="#231f20"/><circle cx="253" cy="33" r="1.8" fill="#231f20"/>
+      ${diff(2) ? `<circle cx="258" cy="28" r="2.2" fill="#e0b354"/>` : `<circle cx="258" cy="28" r="2.2" fill="#231f20"/>`}
+
+      <!-- Spot 0: Top-left Gear -->
+      <g transform="translate(42 44)">
+        <circle r="18" fill="#8c6d3f" stroke="#c9a35e" stroke-width="2"/>
+        <circle r="7" fill="#231f20"/>
+        <rect x="-2" y="-23" width="4" height="6" fill="#c9a35e"/>
+        <rect x="-2" y="17" width="4" height="6" fill="#c9a35e"/>
+        <rect x="-23" y="-2" width="6" height="4" fill="#c9a35e"/>
+        <rect x="17" y="-2" width="6" height="4" fill="#c9a35e"/>
+        ${diff(0) ? `<rect x="11" y="-15" width="5" height="5" transform="rotate(45 13 -13)" fill="#c9a35e"/>` : ""}
+      </g>
+
+      <!-- Spot 1: Center Clock -->
+      <g transform="translate(150 50)">
+        <circle r="24" fill="#f3ebd9" stroke="#9e7b47" stroke-width="4"/>
+        <circle cx="0" cy="-17" r="1.5" fill="#231f20"/><circle cx="17" cy="0" r="1.5" fill="#231f20"/>
+        <circle cx="0" cy="17" r="1.5" fill="#231f20"/><circle cx="-17" cy="0" r="1.5" fill="#231f20"/>
+        <line x1="0" y1="0" x2="0" y2="-13" stroke="#231f20" stroke-width="2.5" stroke-linecap="round"/>
+        ${diff(1)
+          ? `<line x1="0" y1="0" x2="11" y2="6" stroke="#b93b3b" stroke-width="2" stroke-linecap="round"/>`
+          : `<line x1="0" y1="0" x2="-10" y2="7" stroke="#b93b3b" stroke-width="2" stroke-linecap="round"/>`}
+        <circle r="2.5" fill="#231f20"/>
+      </g>
+
+      <!-- Shelves -->
+      <rect x="16" y="148" width="102" height="7" fill="#6b442a"/>
+      <rect x="182" y="148" width="102" height="7" fill="#6b442a"/>
+
+      <!-- Spot 3: Books on Left Shelf -->
+      <rect x="24" y="110" width="12" height="38" fill="#8f3d38"/>
+      <rect x="37" y="114" width="11" height="34" fill="#3a6b7c"/>
+      <rect x="49" y="108" width="13" height="40" fill="#4f7942"/>
+      <rect x="63" y="116" width="11" height="32" fill="#b3843d"/>
+      <rect x="75" y="112" width="12" height="36" fill="#6a4c7a"/>
+      ${diff(3) ? `<rect x="63" y="124" width="11" height="3" fill="#f3ebd9"/>` : `<rect x="63" y="136" width="11" height="3" fill="#f3ebd9"/>`}
+      <circle cx="102" cy="138" r="10" fill="#555"/><rect x="98" y="123" width="8" height="6" fill="#999"/>
+
+      <!-- Spot 4: Potions / Bottles on Right Shelf -->
+      <rect x="195" y="118" width="16" height="30" rx="3" fill="#5da3a8" opacity="0.7"/>
+      <rect x="199" y="112" width="8" height="6" fill="#c49a6c"/>
+      <rect x="220" y="114" width="18" height="34" rx="4" fill="#394956" stroke="#7fb3b8" stroke-width="1.5"/>
+      <rect x="222" y="${diff(4) ? "124" : "133"}" width="14" height="${diff(4) ? "22" : "13"}" fill="#6ee7a8"/>
+      <rect x="248" y="122" width="22" height="26" fill="#7c5638"/>
+      <circle cx="259" cy="122" r="7" fill="#c9a35e"/>
+
+      <!-- Spot 5: Tool Rack in Center -->
+      <rect x="115" y="164" width="70" height="40" rx="4" fill="#322c2a" stroke="#524844" stroke-width="2"/>
+      <line x1="128" y1="170" x2="128" y2="198" stroke="#9aa5ad" stroke-width="3"/>
+      <circle cx="128" cy="171" r="4" fill="#9aa5ad"/>
+      <line x1="142" y1="172" x2="142" y2="196" stroke="#c9a35e" stroke-width="4"/>
+      ${diff(5) ? `<circle cx="142" cy="171" r="5" fill="#c9a35e"/>` : `<rect x="138" y="168" width="8" height="5" fill="#c9a35e"/>`}
+      <line x1="158" y1="170" x2="158" y2="198" stroke="#9aa5ad" stroke-width="2.5"/>
+      <line x1="172" y1="173" x2="172" y2="197" stroke="#b94d42" stroke-width="3.5"/>
+
+      <!-- Workbench Table -->
+      <rect x="0" y="255" width="300" height="14" fill="#7c4f30"/>
+      <rect x="0" y="269" width="300" height="91" fill="#181617"/>
+      <g stroke="#292527" stroke-width="2">
+        <line x1="0" y1="298" x2="300" y2="298"/><line x1="0" y1="328" x2="300" y2="328"/>
+        <line x1="100" y1="269" x2="100" y2="360"/><line x1="200" y1="269" x2="200" y2="360"/>
+      </g>
+      ${diff(9) ? `<path d="M92 312 L108 322 L102 332" fill="none" stroke="#474043" stroke-width="2"/>` : ""}
+
+      <!-- Spot 6: Desk Lamp Left -->
+      <rect x="34" y="248" width="32" height="7" rx="2" fill="#8c6d3f"/>
+      <path d="M50 248 L42 222 L62 206" fill="none" stroke="#c9a35e" stroke-width="3"/>
+      <polygon points="54,202 74,212 66,222 48,212" fill="#3a6b7c"/>
+      ${diff(6) ? `<circle cx="44" cy="251" r="2.2" fill="#ff6b6b"/>` : `<circle cx="56" cy="251" r="2.2" fill="#6ee7a8"/>`}
+
+      <!-- Spot 7: Blueprint Scroll Center -->
+      <rect x="118" y="242" width="84" height="13" fill="#2b547e"/>
+      <line x1="126" y1="246" x2="184" y2="246" stroke="#90caf9" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="126" y1="250" x2="176" y2="250" stroke="#90caf9" stroke-width="1.5"/>
+      ${diff(7) ? `<polygon points="194,242 202,242 202,249" fill="#e3f2fd"/>` : ""}
+
+      <!-- Spot 8: Hourglass Right -->
+      <rect x="234" y="218" width="28" height="4" fill="#8c6d3f"/>
+      <rect x="234" y="251" width="28" height="4" fill="#8c6d3f"/>
+      <polygon points="238,222 258,222 248,236" fill="#a8dadc" opacity="0.5"/>
+      <polygon points="248,236 258,251 238,251" fill="#a8dadc" opacity="0.5"/>
+      <polygon points="${diff(8) ? "242,251 254,251 248,242" : "245,251 251,251 248,247"}" fill="#f3dc9b"/>
+    `
+  },
+  {
+    name: "METROPOLIS ROOFTOP",
+    spots: [
+      { x: 16, y: 14 }, // 0: Moon crater dot
+      { x: 52, y: 12 }, // 1: Constellation star count
+      { x: 84, y: 16 }, // 2: Airplane blinking wing light
+      { x: 20, y: 38 }, // 3: Water tower ladder rung
+      { x: 50, y: 42 }, // 4: Skyscraper antenna tip
+      { x: 80, y: 45 }, // 5: Billboard letter accent
+      { x: 18, y: 65 }, // 6: AC unit fan grille line
+      { x: 52, y: 68 }, // 7: Rooftop skylight pane
+      { x: 82, y: 66 }, // 8: Potted plant flower bud
+      { x: 48, y: 88 }  // 9: Brick wall missing mortar dot
+    ],
+    render: (level, diff) => `
+      <rect width="300" height="360" fill="#0d1324"/>
+      <!-- Distant city silhouettes -->
+      <rect x="10" y="130" width="38" height="150" fill="#162038"/>
+      <rect x="55" y="105" width="44" height="175" fill="#1b2742"/>
+      <rect x="108" y="85" width="46" height="195" fill="#141d33"/>
+      <rect x="162" y="115" width="42" height="165" fill="#1b2742"/>
+      <rect x="212" y="95" width="48" height="185" fill="#162038"/>
+      <rect x="266" y="125" width="28" height="155" fill="#141d33"/>
+
+      <!-- Tiny distant windows grid -->
+      <g fill="#ffd54f" opacity="0.65">
+        <rect x="64" y="118" width="4" height="6"/><rect x="74" y="118" width="4" height="6"/><rect x="84" y="130" width="4" height="6"/>
+        <rect x="118" y="102" width="4" height="6"/><rect x="136" y="116" width="4" height="6"/><rect x="126" y="130" width="4" height="6"/>
+        <rect x="222" y="112" width="4" height="6"/><rect x="240" y="124" width="4" height="6"/><rect x="230" y="138" width="4" height="6"/>
+      </g>
+
+      <!-- Spot 0: Moon -->
+      <circle cx="48" cy="48" r="20" fill="#f7f1d5"/>
+      <circle cx="42" cy="43" r="3.5" fill="#dcd4b4"/>
+      <circle cx="53" cy="52" r="2.5" fill="#dcd4b4"/>
+      ${diff(0) ? `<circle cx="53" cy="41" r="2.2" fill="#dcd4b4"/>` : ""}
+
+      <!-- Spot 1: Stars -->
+      <g fill="#fff">
+        <circle cx="135" cy="34" r="1.8"/><circle cx="152" cy="48" r="2.2"/><circle cx="170" cy="32" r="1.6"/>
+        <circle cx="162" cy="56" r="1.5"/>
+        ${diff(1) ? `<circle cx="146" cy="26" r="2"/>` : ""}
+      </g>
+
+      <!-- Spot 2: Distant Plane -->
+      <g transform="translate(250 56)">
+        <line x1="-14" y1="0" x2="14" y2="0" stroke="#90a4ae" stroke-width="2.5"/>
+        <polygon points="-2,0 4,-8 7,0" fill="#90a4ae"/>
+        <circle cx="14" cy="0" r="2.2" fill="${diff(2) ? "#ff5252" : "#69f0ae"}"/>
+      </g>
+
+      <!-- Spot 3: Water Tower Left -->
+      <line x1="46" y1="162" x2="40" y2="195" stroke="#5d4037" stroke-width="2.5"/>
+      <line x1="74" y1="162" x2="80" y2="195" stroke="#5d4037" stroke-width="2.5"/>
+      <rect x="42" y="126" width="36" height="36" fill="#795548" stroke="#4e342e" stroke-width="2"/>
+      <polygon points="38,126 60,110 82,126" fill="#5d4037"/>
+      <line x1="56" y1="128" x2="56" y2="160" stroke="#cfd8dc" stroke-width="1.5"/>
+      <line x1="64" y1="128" x2="64" y2="160" stroke="#cfd8dc" stroke-width="1.5"/>
+      ${diff(3) ? `<line x1="56" y1="142" x2="64" y2="142" stroke="#cfd8dc" stroke-width="2"/>` : ""}
+
+      <!-- Spot 4: Center Antenna -->
+      <line x1="150" y1="140" x2="150" y2="195" stroke="#b0bec5" stroke-width="2.5"/>
+      <line x1="140" y1="154" x2="160" y2="154" stroke="#b0bec5" stroke-width="2"/>
+      <line x1="143" y1="168" x2="157" y2="168" stroke="#b0bec5" stroke-width="2"/>
+      <circle cx="150" cy="138" r="${diff(4) ? "4" : "2"}" fill="#ff5252"/>
+
+      <!-- Spot 5: Neon Sign Right -->
+      <rect x="210" y="144" width="60" height="28" rx="3" fill="#1e2235" stroke="#d8b45c" stroke-width="2"/>
+      <text x="240" y="162" fill="#f6e2a6" font-size="11" font-weight="bold" text-anchor="middle">${diff(5) ? "OPEN!" : "OPEN"}</text>
+
+      <!-- Rooftop Floor & Parapet -->
+      <rect x="0" y="195" width="300" height="105" fill="#2c303a"/>
+      <rect x="0" y="295" width="300" height="65" fill="#4e342e"/>
+      <g stroke="#3e2723" stroke-width="2">
+        <line x1="0" y1="316" x2="300" y2="316"/><line x1="0" y1="338" x2="300" y2="338"/>
+        <line x1="60" y1="295" x2="60" y2="360"/><line x1="120" y1="295" x2="120" y2="360"/>
+        <line x1="180" y1="295" x2="180" y2="360"/><line x1="240" y1="295" x2="240" y2="360"/>
+      </g>
+      ${diff(9) ? `<rect x="136" y="322" width="12" height="8" fill="#6d4c41"/>` : ""}
+
+      <!-- Spot 6: AC Unit Left -->
+      <rect x="26" y="218" width="54" height="38" rx="3" fill="#90a4ae" stroke="#546e7a" stroke-width="2"/>
+      <circle cx="45" cy="237" r="12" fill="#37474f"/>
+      <line x1="35" y1="237" x2="55" y2="237" stroke="#90a4ae" stroke-width="2"/>
+      ${diff(6) ? `<line x1="45" y1="227" x2="45" y2="247" stroke="#90a4ae" stroke-width="2"/>` : ""}
+
+      <!-- Spot 7: Skylight Center -->
+      <polygon points="124,256 188,256 178,228 134,228" fill="#4fc3f7" opacity="0.55" stroke="#cfd8dc" stroke-width="2.5"/>
+      <line x1="156" y1="228" x2="156" y2="256" stroke="#cfd8dc" stroke-width="2"/>
+      ${diff(7) ? `<line x1="129" y1="242" x2="183" y2="242" stroke="#cfd8dc" stroke-width="2"/>` : ""}
+
+      <!-- Spot 8: Rooftop Planter Right -->
+      <rect x="226" y="238" width="38" height="20" fill="#8d6e63"/>
+      <circle cx="238" cy="230" r="9" fill="#43a047"/><circle cx="252" cy="228" r="10" fill="#2e7d32"/>
+      ${diff(8) ? `<circle cx="246" cy="222" r="3.5" fill="#ff4081"/>` : ""}
+    `
+  },
+  {
+    name: "CORAL REEF RUINS",
+    spots: [
+      { x: 18, y: 15 }, // 0: Sunbeam ray width
+      { x: 52, y: 18 }, // 1: Jellyfish tentacle
+      { x: 82, y: 16 }, // 2: Bubble cluster size
+      { x: 22, y: 42 }, // 3: Ancient pillar crack
+      { x: 54, y: 45 }, // 4: Sea turtle shell spot
+      { x: 80, y: 44 }, // 5: Seahorse tail curl
+      { x: 18, y: 72 }, // 6: Clam shell pearl
+      { x: 50, y: 74 }, // 7: Sunken anchor ring
+      { x: 82, y: 72 }, // 8: Starfish arm tip
+      { x: 36, y: 90 }  // 9: Sand pebble
+    ],
+    render: (level, diff) => `
+      <rect width="300" height="360" fill="#083358"/>
+      <rect width="300" height="160" fill="#0d477a"/>
+      <!-- Light rays -->
+      <polygon points="30,0 65,0 95,180 15,180" fill="#4fc3f7" opacity="${diff(0) ? "0.18" : "0.07"}"/>
+      <polygon points="140,0 185,0 225,180 120,180" fill="#4fc3f7" opacity="0.08"/>
+
+      <!-- Spot 1: Jellyfish -->
+      <g transform="translate(155 62)">
+        <path d="M-16 0 A16 14 0 0 1 16 0 Z" fill="#f48fb1" opacity="0.85"/>
+        <line x1="-10" y1="2" x2="-12" y2="20" stroke="#f8bbd0" stroke-width="1.8"/>
+        <line x1="0" y1="2" x2="0" y2="22" stroke="#f8bbd0" stroke-width="1.8"/>
+        <line x1="10" y1="2" x2="12" y2="20" stroke="#f8bbd0" stroke-width="1.8"/>
+        ${diff(1) ? `<line x1="-5" y1="2" x2="-5" y2="18" stroke="#f8bbd0" stroke-width="1.8"/>` : ""}
+      </g>
+
+      <!-- Spot 2: Bubbles -->
+      <g fill="none" stroke="#b3e5fc" stroke-width="2">
+        <circle cx="242" cy="64" r="6"/><circle cx="252" cy="48" r="4"/>
+        ${diff(2) ? `<circle cx="238" cy="42" r="5"/>` : `<circle cx="248" cy="34" r="2.5"/>`}
+      </g>
+
+      <!-- Spot 3: Broken Temple Pillar Left -->
+      <rect x="46" y="115" width="34" height="175" fill="#78909c" stroke="#455a64" stroke-width="2"/>
+      <rect x="40" y="108" width="46" height="10" fill="#90a4ae"/>
+      <line x1="56" y1="122" x2="56" y2="282" stroke="#546e7a" stroke-width="2"/>
+      <line x1="70" y1="122" x2="70" y2="282" stroke="#546e7a" stroke-width="2"/>
+      ${diff(3) ? `<path d="M46 154 L62 162 L54 170" fill="none" stroke="#263238" stroke-width="2"/>` : ""}
+
+      <!-- Spot 4: Sea Turtle Center -->
+      <g transform="translate(160 162)">
+        <ellipse cx="0" cy="0" rx="26" ry="15" fill="#2e7d32"/>
+        <ellipse cx="0" cy="-2" rx="18" ry="9" fill="#66bb6a"/>
+        <circle cx="28" cy="-2" r="7" fill="#43a047"/>
+        <circle cx="30" cy="-4" r="1.8" fill="#111"/>
+        <path d="M-8 12 L-18 22 L-4 14 Z" fill="#43a047"/>
+        <path d="M10 12 L18 23 L16 11 Z" fill="#43a047"/>
+        ${diff(4) ? `<circle cx="-4" cy="-2" r="4" fill="#1b5e20"/>` : `<circle cx="5" cy="-2" r="4" fill="#1b5e20"/>`}
+      </g>
+
+      <!-- Spot 5: Seahorse Right -->
+      <g transform="translate(242 158)">
+        <path d="M0 -18 C10 -18 12 -6 4 2 C-4 10 8 18 0 24" fill="none" stroke="#ffb74d" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="4" cy="-16" r="2" fill="#111"/>
+        ${diff(5) ? `<circle cx="-3" cy="24" r="3.5" fill="none" stroke="#ffb74d" stroke-width="2.5"/>` : ""}
+      </g>
+
+      <!-- Sandy Seabed -->
+      <path d="M0 285 Q80 272 150 285 T300 285 V360 H0 Z" fill="#d4b46a"/>
+      <circle cx="105" cy="322" r="3" fill="#a68846"/><circle cx="116" cy="326" r="2" fill="#a68846"/>
+      ${diff(9) ? `<circle cx="110" cy="316" r="2.8" fill="#8d6e32"/>` : ""}
+
+      <!-- Spot 6: Giant Clam Left -->
+      <g transform="translate(54 264)">
+        <path d="M-22 6 Q0 -16 22 6 Z" fill="#ab47bc"/>
+        <path d="M-22 6 Q0 18 22 6 Z" fill="#8e24aa"/>
+        ${diff(6) ? `<circle cx="0" cy="4" r="4.5" fill="#fff"/>` : `<circle cx="0" cy="4" r="2.2" fill="#f8bbd0"/>`}
+      </g>
+
+      <!-- Spot 7: Sunken Anchor Center -->
+      <g transform="translate(150 264)" stroke="#455a64" stroke-width="4" fill="none">
+        <line x1="0" y1="-22" x2="0" y2="16"/>
+        <line x1="-12" y1="-12" x2="12" y2="-12"/>
+        <path d="M-18 6 A18 14 0 0 0 18 6"/>
+        <circle cx="0" cy="-26" r="${diff(7) ? "6" : "3.5"}" stroke-width="2.5"/>
+      </g>
+
+      <!-- Spot 8: Starfish Right -->
+      <g transform="translate(245 262)">
+        <polygon points="0,-16 4,-5 16,-5 6,3 10,15 0,8 -10,15 -6,3 -16,-5 -4,-5" fill="#ff7043"/>
+        ${diff(8) ? `<circle cx="0" cy="-12" r="2.5" fill="#fff59d"/>` : ""}
       </g>
     `
   },
   {
-    name: "OCEAN DEPTHS",
+    name: "LIBRARY OF SECRETS",
     spots: [
-      { x: 25, y: 20 },
-      { x: 75, y: 26 },
-      { x: 48, y: 53 },
-      { x: 22, y: 80 },
-      { x: 78, y: 76 }
+      { x: 18, y: 15 }, // 0: Hanging lantern tassel
+      { x: 52, y: 16 }, // 1: Arch window keystone
+      { x: 84, y: 15 }, // 2: Top scroll ribbon
+      { x: 20, y: 40 }, // 3: Globe tilt ring
+      { x: 50, y: 42 }, // 4: Portrait frame gem
+      { x: 80, y: 40 }, // 5: Telescope lens cap
+      { x: 20, y: 68 }, // 6: Candle flame height
+      { x: 52, y: 66 }, // 7: Open book bookmark
+      { x: 82, y: 68 }, // 8: Inkwell feather barb
+      { x: 50, y: 90 }  // 9: Rug fringe thread
     ],
     render: (level, diff) => `
-      <rect width="300" height="360" fill="#0d47a1"/>
-      <rect width="300" height="170" fill="#1565c0"/>
-      <path d="M0 305 Q75 290 150 305 T300 305 V360 H0 Z" fill="#e6c373"/>
-      <g fill="none" stroke="#81d4fa" stroke-width="3">
-        <circle cx="75" cy="72" r="10"/><circle cx="88" cy="52" r="6"/>
-        ${diff(0) ? `<circle cx="64" cy="44" r="8"/>` : ""}
+      <rect width="300" height="360" fill="#241914"/>
+      <!-- Bookshelf background grid -->
+      <g fill="#36241c">
+        <rect x="14" y="18" width="82" height="225"/><rect x="204" y="18" width="82" height="225"/>
       </g>
-      <g transform="translate(225 94)">
-        <ellipse cx="0" cy="0" rx="28" ry="16" fill="#ff7043"/>
-        <polygon points="24,0 42,-14 42,14" fill="#ff7043"/>
-        <circle cx="-12" cy="-4" r="3.5" fill="#111"/>
-        ${diff(1) ? `<path d="M-4 -14 L6 -26 L12 -12 Z" fill="#ffd54f"/>` : ""}
+      <g fill="#5c3d2e">
+        <rect x="14" y="75" width="82" height="6"/><rect x="14" y="135" width="82" height="6"/><rect x="14" y="195" width="82" height="6"/>
+        <rect x="204" y="75" width="82" height="6"/><rect x="204" y="135" width="82" height="6"/><rect x="204" y="195" width="82" height="6"/>
       </g>
-      <g transform="translate(145 190)">
-        <ellipse cx="0" cy="0" rx="46" ry="26" fill="${diff(2) ? "#ab47bc" : "#26c6da"}"/>
-        <polygon points="-42,0 -66,-20 -66,20" fill="${diff(2) ? "#ab47bc" : "#26c6da"}"/>
-        <circle cx="24" cy="-6" r="5" fill="#fff"/><circle cx="25" cy="-6" r="2.5" fill="#111"/>
-        <path d="M-5 -8 Q5 0 -5 8" fill="none" stroke="#fff" stroke-width="3"/>
+
+      <!-- Spot 0: Hanging Lantern Top-Left -->
+      <line x1="54" y1="0" x2="54" y2="34" stroke="#8c6d3f" stroke-width="2"/>
+      <polygon points="44,34 64,34 60,56 48,56" fill="#ffca28" stroke="#8c6d3f" stroke-width="2"/>
+      ${diff(0) ? `<line x1="54" y1="56" x2="54" y2="66" stroke="#e53935" stroke-width="2.5"/>` : ""}
+
+      <!-- Spot 1: Gothic Window Center -->
+      <path d="M116 110 V52 Q150 18 184 52 V110 Z" fill="#1a2639" stroke="#6d4c41" stroke-width="4"/>
+      <line x1="150" y1="32" x2="150" y2="110" stroke="#6d4c41" stroke-width="2.5"/>
+      <line x1="116" y1="74" x2="184" y2="74" stroke="#6d4c41" stroke-width="2.5"/>
+      ${diff(1) ? `<polygon points="146,28 154,28 150,38" fill="#d8b45c"/>` : ""}
+
+      <!-- Spot 2: Top-Right Scroll -->
+      <rect x="220" y="44" width="52" height="14" rx="4" fill="#e6d5b8"/>
+      <rect x="242" y="43" width="8" height="16" fill="#b71c1c"/>
+      ${diff(2) ? `<path d="M242 59 L238 68 L244 65" fill="#b71c1c"/>` : ""}
+
+      <!-- Spot 3: Antique Globe Left -->
+      <g transform="translate(56 164)">
+        <circle r="18" fill="#4db6ac"/>
+        <path d="M-8 -8 Q0 -2 6 -10 Q12 0 4 8 Q-6 10 -8 -8 Z" fill="#81c784"/>
+        <path d="M-21 -6 A22 22 0 0 0 21 6" fill="none" stroke="#d8b45c" stroke-width="2.5"/>
+        ${diff(3) ? `<line x1="0" y1="18" x2="0" y2="29" stroke="#8c6d3f" stroke-width="3"/>` : `<line x1="-4" y1="18" x2="4" y2="29" stroke="#8c6d3f" stroke-width="3"/>`}
       </g>
-      <g transform="translate(66 288)">
-        <path d="M-12 22 Q-20 0 -10 -22 M0 22 Q8 -4 -2 -28 M12 22 Q20 2 10 -20" fill="none" stroke="#2e7d32" stroke-width="6" stroke-linecap="round"/>
-        ${diff(3) ? `<circle cx="0" cy="-12" r="7" fill="#ff5252"/>` : ""}
+
+      <!-- Spot 4: Portrait Frame Center -->
+      <rect x="122" y="126" width="56" height="68" fill="#4e342e" stroke="#d8b45c" stroke-width="3"/>
+      <circle cx="150" cy="152" r="10" fill="#d7ccc8"/>
+      <path d="M134 184 Q150 164 166 184 Z" fill="#5d4037"/>
+      <circle cx="150" cy="126" r="3" fill="${diff(4) ? "#ff5252" : "#4fc3f7"}"/>
+
+      <!-- Spot 5: Brass Telescope Right -->
+      <g transform="translate(242 166)">
+        <line x1="-22" y1="10" x2="22" y2="-10" stroke="#d8b45c" stroke-width="7" stroke-linecap="round"/>
+        <line x1="0" y1="2" x2="-10" y2="26" stroke="#5d4037" stroke-width="2.5"/>
+        <line x1="0" y1="2" x2="10" y2="26" stroke="#5d4037" stroke-width="2.5"/>
+        ${diff(5) ? `<circle cx="24" cy="-11" r="4" fill="#81d4fa"/>` : ""}
       </g>
-      <g transform="translate(234 274)">
-        <rect x="-26" y="-12" width="52" height="30" rx="4" fill="#6d4c41" stroke="#ffd54f" stroke-width="3"/>
-        <line x1="-26" y1="0" x2="26" y2="0" stroke="#ffd54f" stroke-width="3"/>
-        ${diff(4) ? `<circle cx="0" cy="-16" r="8" fill="#ffd54f"/>` : ""}
-      </g>
-    `
-  },
-  {
-    name: "DESERT OASIS",
-    spots: [
-      { x: 76, y: 18 },
-      { x: 26, y: 36 },
-      { x: 64, y: 52 },
-      { x: 25, y: 74 },
-      { x: 76, y: 80 }
-    ],
-    render: (level, diff) => `
-      <rect width="300" height="360" fill="#ff8a65"/>
-      <rect width="300" height="190" fill="#ffb74d"/>
-      <circle cx="228" cy="65" r="28" fill="#fff59d"/>
-      ${diff(0) ? `<path d="M170 42 Q185 32 196 42 Q207 32 220 42" fill="none" stroke="#4e342e" stroke-width="3"/>` : ""}
-      <polygon points="20,210 82,120 144,210" fill="#d4a359" stroke="#a17432" stroke-width="3"/>
-      ${diff(1) ? `<polygon points="62,150 82,120 102,150" fill="#fff8e1"/>` : ""}
-      <polygon points="125,210 195,135 265,210" fill="${diff(2) ? "#c68b3e" : "#e0b36b"}" stroke="#a17432" stroke-width="3"/>
-      <rect y="205" width="300" height="155" fill="#f3c677"/>
-      <g transform="translate(75 266)">
-        <rect x="-7" y="-26" width="14" height="54" rx="7" fill="#388e3c"/>
-        <path d="M-7 0 H-20 V-16" fill="none" stroke="#388e3c" stroke-width="9" stroke-linecap="round"/>
-        <path d="M7 6 H20 V-12" fill="none" stroke="#388e3c" stroke-width="9" stroke-linecap="round"/>
-        ${diff(3) ? `<circle cx="0" cy="-30" r="6" fill="#ff4081"/>` : ""}
-      </g>
-      <g transform="translate(228 288)">
-        <ellipse cx="0" cy="10" rx="44" ry="18" fill="#29b6f6" stroke="#81d4fa" stroke-width="3"/>
-        ${diff(4) ? `<path d="M-14 8 Q0 -6 14 8 Z" fill="#fff"/>` : ""}
-      </g>
-    `
-  },
-  {
-    name: "NIGHT SKYLINE",
-    spots: [
-      { x: 24, y: 18 },
-      { x: 75, y: 22 },
-      { x: 50, y: 48 },
-      { x: 24, y: 76 },
-      { x: 78, y: 75 }
-    ],
-    render: (level, diff) => `
-      <rect width="300" height="360" fill="#141829"/>
-      <circle cx="72" cy="65" r="24" fill="#fff59d"/>
-      ${diff(0) ? `<circle cx="82" cy="58" r="20" fill="#141829"/>` : ""}
-      <g fill="#ffd54f">
-        <circle cx="215" cy="52" r="3"/><circle cx="245" cy="82" r="3"/>
-        ${diff(1) ? `<polygon points="225,72 228,80 236,80 230,85 232,93 225,88 218,93 220,85 214,80 222,80"/>` : ""}
-      </g>
-      <rect x="35" y="145" width="68" height="175" fill="#263238"/>
-      <rect x="114" y="110" width="72" height="210" fill="#37474f"/>
-      <rect x="197" y="160" width="68" height="160" fill="#263238"/>
-      <rect x="132" y="135" width="36" height="36" fill="${diff(2) ? "#ff7043" : "#ffd54f"}"/>
-      <rect x="132" y="185" width="36" height="36" fill="#ffd54f"/>
-      <g fill="#ffd54f">
-        <rect x="50" y="255" width="14" height="20"/>
-        ${diff(3) ? `<rect x="74" y="255" width="14" height="20"/>` : ""}
-      </g>
-      <rect y="318" width="300" height="42" fill="#111"/>
-      <g transform="translate(234 270)">
-        <rect x="-18" y="-12" width="36" height="22" rx="4" fill="#e53935"/>
-        <circle cx="-10" cy="12" r="5" fill="#cfd8dc"/><circle cx="10" cy="12" r="5" fill="#cfd8dc"/>
-        ${diff(4) ? `<rect x="-8" y="-19" width="16" height="7" fill="#ffd54f"/>` : ""}
-      </g>
+
+      <!-- Study Desk -->
+      <rect x="0" y="254" width="300" height="14" fill="#5d3a24"/>
+      <rect x="0" y="268" width="300" height="92" fill="#2e1d14"/>
+      <rect x="55" y="294" width="190" height="52" fill="#4a251c" stroke="#d8b45c" stroke-width="1.5"/>
+      ${diff(9) ? `<line x1="150" y1="346" x2="150" y2="356" stroke="#d8b45c" stroke-width="2"/>` : ""}
+
+      <!-- Spot 6: Candle Left -->
+      <rect x="46" y="224" width="14" height="30" fill="#f5f5f5"/>
+      <ellipse cx="53" cy="${diff(6) ? "214" : "218"}" rx="4" ry="${diff(6) ? "8" : "5"}" fill="#ffb300"/>
+
+      <!-- Spot 7: Open Book Center -->
+      <path d="M116 250 Q135 242 150 250 Q165 242 184 250 V232 Q165 224 150 232 Q135 224 116 232 Z" fill="#f5eedc" stroke="#8d6e63" stroke-width="2"/>
+      ${diff(7) ? `<line x1="156" y1="232" x2="160" y2="256" stroke="#e53935" stroke-width="2.5"/>` : ""}
+
+      <!-- Spot 8: Inkwell & Quill Right -->
+      <rect x="236" y="240" width="18" height="14" rx="3" fill="#263238"/>
+      <path d="M246 240 Q256 218 266 212 Q256 226 248 240 Z" fill="#eceff1"/>
+      ${diff(8) ? `<line x1="258" y1="220" x2="264" y2="222" stroke="#cfd8dc" stroke-width="1.5"/>` : ""}
     `
   }
 ];
+
+function pickFiveSpotsForLevel(level) {
+  // Deterministic pseudo-random shuffle of [0..9] based on level so A & B match
+  const indices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  let seed = level * 7919 + 104729;
+  for (let i = indices.length - 1; i > 0; i--) {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    const j = seed % (i + 1);
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  return indices.slice(0, 5);
+}
 
 function differenceScene(level, side) {
   const themeIndex = (level - 1) % differenceThemes.length;
   const theme = differenceThemes[themeIndex];
   const offset = side === "B" ? 1 : 0;
-  const isDifferent = index => ((level + index + offset) % 2 === 0);
+
+  // Only the 5 selected spots for this level can differ between Picture A and Picture B
+  const isDifferent = index => {
+    if (!differenceActiveSpots.includes(index)) return false;
+    return ((level + index + offset) % 2 === 0);
+  };
 
   return `
   <svg viewBox="0 0 300 360"
@@ -2072,17 +2284,22 @@ function toggleDifferenceLayout() {
   const wrap = document.getElementById("differencePictures");
   const btn = document.getElementById("diffLayoutBtn");
   if (wrap) wrap.classList.toggle("stacked", differenceStacked);
-  if (btn) btn.textContent = differenceStacked ? "⇄ Side-by-Side" : "⇅ Stack View";
+  if (btn) btn.textContent = differenceStacked ? "⇄ Side-by-Side" : "⇅ Stack View (Zoom)";
 }
 
 function differenceRender() {
   const themeIndex = (differenceGameLevel - 1) % differenceThemes.length;
   const theme = differenceThemes[themeIndex];
 
+  const tierLabel = differenceGameLevel >= 36 ? "INSANE" : differenceGameLevel >= 16 ? "MASTER" : "SHARP";
   const tagEl = document.getElementById("differenceSceneTag");
   if (tagEl) {
-    tagEl.textContent = "LEVEL " + differenceGameLevel + " · " + theme.name;
+    tagEl.textContent = "LVL " + differenceGameLevel + " · " + theme.name + " [" + tierLabel + "]";
   }
+
+  // Tighter hitbox on higher levels
+  const hitboxSize = differenceGameLevel >= 36 ? "12%" : differenceGameLevel >= 16 ? "14%" : "16%";
+  const wrongPenalty = differenceGameLevel >= 36 ? 5 : 4;
 
   ["A", "B"].forEach(side => {
     const box = document.getElementById("differencePicture" + side);
@@ -2107,25 +2324,26 @@ function differenceRender() {
       box.appendChild(xMark);
       setTimeout(() => xMark.remove(), 650);
 
-      differenceTimeLeft = Math.max(0, differenceTimeLeft - 3);
+      differenceTimeLeft = Math.max(0, differenceTimeLeft - wrongPenalty);
       errorSound();
       buzz();
       differenceUpdateHUD();
 
       const msgEl = document.getElementById("differenceMessage");
       if (msgEl) {
-        msgEl.textContent = "❌ No difference there! (-3s penalty)";
+        msgEl.textContent = "❌ Miss! (-" + wrongPenalty + "s penalty)";
       }
       if (differenceTimeLeft <= 0) {
         differenceFinish(false);
       }
     };
 
-    theme.spots.forEach((spot, index) => {
+    differenceActiveSpots.forEach((spotIdx, activeSlot) => {
+      const spot = theme.spots[spotIdx];
       const marker = document.createElement("button");
       marker.type = "button";
-      const found = differenceFound.includes(index);
-      const hinted = differenceHintTarget === index;
+      const found = differenceFound.includes(activeSlot);
+      const hinted = differenceHintTarget === activeSlot;
 
       if (found) marker.className = "diff-found-ring";
       else if (hinted) marker.className = "diff-hint-ring";
@@ -2135,7 +2353,7 @@ function differenceRender() {
         left:${spot.x}%;
         top:${spot.y}%;
         transform:translate(-50%,-50%);
-        width:22%;
+        width:${hitboxSize};
         aspect-ratio:1;
         border-radius:50%;
         padding:0;
@@ -2147,7 +2365,7 @@ function differenceRender() {
 
       marker.onclick = e => {
         e.stopPropagation();
-        differenceTap(index);
+        differenceTap(activeSlot);
       };
       marker.disabled = found;
 
@@ -2170,11 +2388,11 @@ function differenceUpdateHUD() {
   if (hintBtn) hintBtn.disabled = differenceHintsLeft <= 0 || !differencePlaying;
 }
 
-function differenceTap(index) {
+function differenceTap(slotIndex) {
   if (!differencePlaying) return;
-  if (differenceFound.includes(index)) return;
+  if (differenceFound.includes(slotIndex)) return;
 
-  differenceFound.push(index);
+  differenceFound.push(slotIndex);
   differencePoints += 100;
   differenceHintTarget = -1;
 
@@ -2187,8 +2405,8 @@ function differenceTap(index) {
   const remaining = 5 - differenceFound.length;
   document.getElementById("differenceMessage").textContent =
     remaining > 0
-      ? "✓ Great catch! " + remaining + " difference" + (remaining === 1 ? "" : "s") + " remaining."
-      : "✓ All 5 differences found!";
+      ? "✓ Eagle eye! " + remaining + " difference" + (remaining === 1 ? "" : "s") + " left."
+      : "✓ All 5 micro-differences found!";
 
   if (differenceFound.length === 5) {
     differenceFinish(true);
@@ -2198,7 +2416,7 @@ function differenceTap(index) {
 function differenceUseHint() {
   if (!differencePlaying || differenceHintsLeft <= 0) return;
 
-  const next = [0, 1, 2, 3, 4].find(index => !differenceFound.includes(index));
+  const next = [0, 1, 2, 3, 4].find(slot => !differenceFound.includes(slot));
   if (next === undefined) return;
 
   differenceHintsLeft--;
@@ -2209,14 +2427,14 @@ function differenceUseHint() {
   differenceRender();
 
   document.getElementById("differenceMessage").textContent =
-    "💡 Look at the glowing golden circle!";
+    "💡 Look closely inside the glowing circle!";
 
   setTimeout(() => {
     if (differencePlaying && differenceHintTarget === next) {
       differenceHintTarget = -1;
       differenceRender();
     }
-  }, 2400);
+  }, 2200);
 }
 
 function differenceFinish(won) {
@@ -2269,7 +2487,7 @@ function differenceFinish(won) {
 
     if (endCard) {
       endTag.textContent = "LEVEL " + differenceGameLevel + " COMPLETE";
-      endTitle.textContent = "🏆 Sharp Eyes!";
+      endTitle.textContent = "🏆 Eagle Eyes!";
       endDesc.textContent = firstCompletion
         ? "New level unlocked! Your XP has been added."
         : "Replay completed! (No duplicate completion XP)";
@@ -2288,7 +2506,7 @@ function differenceFinish(won) {
     if (endCard) {
       endTag.textContent = "TIME UP";
       endTitle.textContent = "⏰ Out of Time!";
-      endDesc.textContent = "You found " + differenceFound.length + " of 5 differences. Give it another shot!";
+      endDesc.textContent = "You found " + differenceFound.length + " of 5 micro-differences. Look closer next try!";
       endScore.textContent = differencePoints;
       endTime.textContent = "0s";
       endXP.textContent = "+0";
@@ -2315,9 +2533,10 @@ window.startDifferenceGame = function (level) {
   clearInterval(differenceGameTimer);
 
   differenceGameLevel = level;
+  differenceActiveSpots = pickFiveSpotsForLevel(level);
   differenceFound = [];
   differencePoints = 0;
-  differenceTimeLeft = 60;
+  differenceTimeLeft = level >= 36 ? 50 : 60;
   differenceHintsLeft = 3;
   differenceHintTarget = -1;
   differencePlaying = true;
@@ -2326,7 +2545,7 @@ window.startDifferenceGame = function (level) {
   if (endCard) endCard.classList.add("hidden");
 
   document.getElementById("differencePlayLevel").textContent = level;
-  document.getElementById("differenceMessage").textContent = "Compare both pictures and tap all 5 differences!";
+  document.getElementById("differenceMessage").textContent = "Inspect every tiny detail and find all 5 differences!";
 
   differenceUpdateHUD();
   differenceRender();
