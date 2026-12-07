@@ -219,7 +219,33 @@ body.welcome .nav{
   opacity: 1;
   cursor: default;
 }
-  
+
+/* FIND THE DIFFERENCE POLISH */
+@keyframes diffPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(216, 180, 92, 0.7); }
+  50% { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 10px rgba(216, 180, 92, 0); }
+}
+.diff-hint-ring {
+  animation: diffPulse 0.9s infinite ease-in-out;
+  background: rgba(216, 180, 92, 0.28) !important;
+  border: 3px solid #f3dc9b !important;
+}
+.diff-found-ring {
+  background: rgba(121, 214, 163, 0.3) !important;
+  border: 3px solid #79d6a3 !important;
+  box-shadow: 0 0 12px rgba(121, 214, 163, 0.5);
+}
+.diff-pic-box {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 560px) {
+  #differencePictures {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+  }
+}
 </style></head>
 <body><div class="app">
 <header class="top">
@@ -372,7 +398,7 @@ body.welcome .nav{
   <div class="hero" style="padding-bottom:12px">
     <div class="tag gold">PLAYER GUIDE</div>
     <h1>HOW TO <span class="gold">PLAY</span></h1>
-    <p>Everything you need to know before starting. Learn the objective, controls, difficulty levels and scoring for all three playable games.</p>
+    <p>Everything you need to know before starting. Learn the objective, controls, difficulty levels and scoring for all playable games.</p>
   </div>
 
   <div class="card section" style="border:1px solid #c49a43">
@@ -478,8 +504,6 @@ body.welcome .nav{
   </div>
 
   <div class="card section">
-    
-  <div class="card section">
     <div class="tag gold">04 · FIND THE DIFFERENCE</div>
     <h2 style="margin:10px 0">Look closely. Spot them all.</h2>
     <p class="muted">A visual observation challenge. Compare two pictures and find all five hidden differences before time runs out.</p>
@@ -513,7 +537,8 @@ body.welcome .nav{
 
     <p class="tiny"><b>Observation tip:</b> Compare the pictures section by section. Look at colours, shapes, objects and small details.</p>
   </div>
-    
+
+  <div class="card section">
     <div class="tag">COMING SOON</div>
     <h3 style="margin:10px 0">∑ Logic Rush</h3>
     <p class="tiny muted">Logic Rush will bring number patterns and missing-number puzzles. This mode is not playable yet.</p>
@@ -806,7 +831,7 @@ body.welcome .nav{
       <span class="tag gold" id="differenceProgress">0%</span>
     </div>
     <div style="height:9px;background:#292929;border-radius:20px;overflow:hidden;margin-top:12px">
-      <div id="differenceProgressBar" style="height:100%;width:0%;background:#c49a43;border-radius:20px"></div>
+      <div id="differenceProgressBar" style="height:100%;width:0%;background:#c49a43;border-radius:20px;transition:width .3s ease"></div>
     </div>
     <p class="tiny muted" id="differenceNextLevel" style="margin-top:12px">
       Complete Level 1 to unlock Level 2.
@@ -819,22 +844,22 @@ body.welcome .nav{
 
     <div class="listitem">
       <b>🔍 COMPARE TWO PICTURES</b>
-      <p class="tiny muted">Look carefully at both pictures. They may look identical, but some details are different.</p>
+      <p class="tiny muted">Look carefully at both pictures. They may look identical, but 5 details are different.</p>
     </div>
 
     <div class="listitem">
       <b>👆 FIND AND TAP</b>
-      <p class="tiny muted">Tap the different objects or details in the pictures.</p>
+      <p class="tiny muted">Tap the different objects or details in either Picture A or Picture B (+100 pts each).</p>
     </div>
 
     <div class="listitem">
       <b>💡 USE HINTS</b>
-      <p class="tiny muted">If you get stuck, use a hint to help locate a difference.</p>
+      <p class="tiny muted">You have 3 hints per round. Use a hint to highlight an unfound difference.</p>
     </div>
 
     <div class="listitem">
       <b>🏆 COMPLETE LEVELS</b>
-      <p class="tiny muted">Find every difference to complete a level and unlock the next one.</p>
+      <p class="tiny muted">Find all 5 differences within 60 seconds to unlock the next level and earn XP.</p>
     </div>
   </div>
 
@@ -851,8 +876,8 @@ body.welcome .nav{
     </div>
   </div>
 
-  <button type="button" class="btn"
-    onclick="startDifferenceGame();"
+  <button type="button" id="differencePlayNextBtn" class="btn"
+    onclick="startDifferenceGame()"
     style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
     PLAY NEXT LEVEL →
   </button>
@@ -861,12 +886,12 @@ body.welcome .nav{
 
 <section id="differencePlay" class="screen">
 
-  <button class="btn secondary" onclick="show('differenceLobby')" style="width:auto;margin-bottom:15px">
+  <button class="btn secondary" onclick="exitDifferenceGame()" style="width:auto;margin-bottom:15px">
     ← Back to Levels
   </button>
 
   <div style="text-align:center;padding:12px 0 18px">
-    <div class="tag gold">BRAIN TRAINING ARCADE</div>
+    <div class="tag gold" id="differenceSceneTag">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:28px;margin:12px 0">
       FIND THE <span class="gold">DIFFERENCE</span>
     </h1>
@@ -905,11 +930,11 @@ body.welcome .nav{
       class="grid"
       style="grid-template-columns:1fr 1fr;gap:8px">
 
-      <div class="card" id="differencePictureA"
+      <div class="card diff-pic-box" id="differencePictureA"
         style="min-height:220px;padding:5px;position:relative;overflow:hidden">
       </div>
 
-      <div class="card" id="differencePictureB"
+      <div class="card diff-pic-box" id="differencePictureB"
         style="min-height:220px;padding:5px;position:relative;overflow:hidden">
       </div>
 
@@ -921,7 +946,7 @@ body.welcome .nav{
       <b>💡 HINTS</b>
       <span class="gold" id="differenceHints">3 Available</span>
     </div>
-    <button class="btn secondary" onclick="differenceUseHint()" style="width:100%;margin-top:12px">
+    <button type="button" id="differenceHintBtn" class="btn secondary" onclick="differenceUseHint()" style="width:100%;margin-top:12px">
       USE A HINT
     </button>
   </div>
@@ -933,7 +958,7 @@ body.welcome .nav{
     </div>
   </div>
 
-  <button class="btn secondary" onclick="show('differenceLobby')" style="width:100%;margin:10px 0 20px">
+  <button type="button" class="btn secondary" onclick="exitDifferenceGame()" style="width:100%;margin:10px 0 20px">
     EXIT GAME
   </button>
 
@@ -1036,8 +1061,7 @@ body.welcome .nav{
   <div class="card section" style="text-align:center">
     <p class="tiny muted">DIFFICULTY</p>
     <b id="reflexCurrentDifficulty">EASY</b>
-    <p class="tiny muted" style="margin-top:8px">
-<div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center;margin-top:12px">
+    <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center;margin-top:12px">
 
   <div>
     <img src="angry_mole.png" style="width:48px;height:48px;object-fit:contain">
@@ -1055,7 +1079,6 @@ body.welcome .nav{
   </div>
 
 </div>
-    </p>
   </div>
 
 </section>
@@ -1323,10 +1346,10 @@ function renderArcade(){
     </div>
   `).join('');
 }
-function renderProfile(){$('avatars').innerHTML=['⚡','🧠','🚀','🎯','🌟','🦊','🐼','🦁'].map(a=>`<button iclass="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar===a?'var(--gold)':'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`).join('')}
+function renderProfile(){$('avatars').innerHTML=['⚡','🧠','🚀','🎯','🌟','🦊','🐼','🦁'].map(a=>`<button class="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar===a?'var(--gold)':'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`).join('')}
 function saveProfile(){let n=$('nameInput').value.trim().slice(0,18);data.name=n||'Player';data.avatar=selectedAvatar;save()}
 function renderBests(){$('bests').innerHTML=Object.entries(data.bests).map(([k,v])=>`<div class="listitem between"><span>${modes[k][0]}</span><b class="gold">${v}</b></div>`).join('')}
-function renderHistory(){$('history').innerHTML=data.history.length?data.history.slice(0,8).map(h=>`<div class="listitem between"><span>${modes[h.mode][0]} · ${h.date}</span><b>${h.score} pts</b></div>`).join(''):'Finish a round to see your activity here.'}
+function renderHistory(){$('history').innerHTML=data.history.length?data.history.slice(0,8).map(h=>`<div class="listitem between"><span>${(modes[h.mode]?modes[h.mode][0]:h.mode)} · ${h.date}</span><b>${h.score} pts</b></div>`).join(''):'Finish a round to see your activity here.'}
 const awards=[['first','First Steps','Complete your first round.'],['ten','Getting Started','Complete 10 rounds.'],['combo','Combo Starter','Reach a 5-answer combo.'],['memory','Memory Builder','Complete Memory Rush.'],['logic','Problem Solver','Complete Logic Rush.'],['reflex','Quick Thinker','Complete Reflex Rush.'],['all','Arcade Explorer','Play all four game modes.'],['streak','Consistent Player','Play on 3 different days.']];
 function renderBadges(){$('badges').innerHTML=awards.map(a=>`<div class="listitem between"><div><b>${data.achievements.includes(a[0])?'🏅':'🔒'} ${a[1]}</b><div class="tiny">${a[2]}</div></div><span class="tag">${data.achievements.includes(a[0])?'UNLOCKED':'LOCKED'}</span></div>`).join('')}
 function unlock(id){if(!data.achievements.includes(id))data.achievements.push(id)}
@@ -1426,7 +1449,7 @@ function playButtonSound(){
   try{
     if(!buttonAudio){
       buttonAudio = new (window.AudioContext || window.webkitAudioContext)();
-   console.log("Button Audio Started"); }
+    }
 
     if(buttonAudio.state === 'suspended'){
       buttonAudio.resume();
@@ -1670,6 +1693,8 @@ boot();
 // FIND THE DIFFERENCE — COMPLETE ENGINE
 // ======================================
 
+let differenceUnlocked = 1;
+let differenceCompletedLevels = [];
 let differenceGameLevel = 1;
 let differenceFound = [];
 let differencePoints = 0;
@@ -1679,133 +1704,348 @@ let differenceGameTimer = null;
 let differencePlaying = false;
 let differenceHintTarget = -1;
 
-const differenceSpots = [
-  { x: 80, y: 17 },
-  { x: 27, y: 27 },
-  { x: 63, y: 54 },
-  { x: 84, y: 44 },
-  { x: 25, y: 81 }
+function differenceSaveProgress() {
+  localStorage.setItem("nr_difference_progress", JSON.stringify({
+    unlocked: differenceUnlocked,
+    completed: differenceCompletedLevels
+  }));
+}
+
+function differenceLoadProgress() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("nr_difference_progress")
+    );
+
+    if (saved) {
+      differenceUnlocked = Math.max(
+        1,
+        Math.min(50, Number(saved.unlocked) || 1)
+      );
+
+      differenceCompletedLevels = Array.isArray(saved.completed)
+        ? saved.completed.filter(level =>
+            Number.isInteger(level) && level >= 1 && level <= 50
+          )
+        : [];
+    }
+  } catch (error) {
+    differenceUnlocked = 1;
+    differenceCompletedLevels = [];
+  }
+}
+
+function differenceUpdateLobby() {
+  const completed = differenceCompletedLevels.length;
+  const percent = Math.round((completed / 50) * 100);
+
+  const compEl = document.getElementById("differenceCompleted");
+  const progEl = document.getElementById("differenceProgress");
+  const barEl = document.getElementById("differenceProgressBar");
+  const nextEl = document.getElementById("differenceNextLevel");
+  const nextBtn = document.getElementById("differencePlayNextBtn");
+
+  if (compEl) compEl.textContent = completed + "/50";
+  if (progEl) progEl.textContent = percent + "%";
+  if (barEl) barEl.style.width = percent + "%";
+
+  if (nextEl) {
+    nextEl.textContent = completed === 50
+      ? "🏆 All 50 levels completed! Replay any level below."
+      : "Next unlocked level: Level " + differenceUnlocked;
+  }
+
+  if (nextBtn) {
+    nextBtn.textContent = completed === 50
+      ? "REPLAY LEVEL 50 →"
+      : "PLAY LEVEL " + differenceUnlocked + " →";
+  }
+
+  const grid = document.getElementById("differenceLevelGrid");
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  for (let i = 1; i <= 50; i++) {
+    const unlocked = i <= differenceUnlocked;
+    const done = differenceCompletedLevels.includes(i);
+
+    const button = document.createElement("button");
+    button.className = "card";
+    button.type = "button";
+    button.textContent = done ? "✓ " + i : unlocked ? i : "🔒";
+
+    button.disabled = !unlocked;
+    button.style.cssText =
+      "padding:13px 2px;font-weight:bold;text-align:center;" +
+      (done
+        ? "border:1px solid #c49a43;color:#c49a43;background:#241b0c;"
+        : unlocked
+          ? "border:1px solid #6b6b75;color:#f5f2e9;"
+          : "opacity:.38;cursor:not-allowed;");
+
+    if (unlocked) {
+      button.onclick = () => startDifferenceGame(i);
+    }
+
+    grid.appendChild(button);
+  }
+}
+
+const differenceThemes = [
+  {
+    name: "SUNNY VALLEY",
+    spots: [
+      { x: 80, y: 17 },
+      { x: 27, y: 27 },
+      { x: 63, y: 54 },
+      { x: 84, y: 44 },
+      { x: 25, y: 81 }
+    ],
+    render: (level, diff) => {
+      const sky = level % 2 === 0 ? "#82c0e6" : "#97d2f0";
+      const wall = level > 25 ? "#e09052" : "#e5a15e";
+      const roof = level % 3 === 0 ? "#9e3b33" : "#b94d42";
+      return `
+        <rect width="300" height="360" fill="${sky}"/>
+        <rect y="240" width="300" height="120" fill="#79b96b"/>
+        <circle cx="240" cy="60" r="27" fill="#ffcf55"/>
+        ${diff(0) ? `<g stroke="#ffcf55" stroke-width="5"><path d="M240 18 V8 M240 102 V112 M198 60 H188 M282 60 H292"/><path d="M210 30 L202 22 M270 90 L278 98"/></g>` : ""}
+        <g fill="white">
+          <circle cx="60" cy="92" r="19"/><circle cx="82" cy="83" r="23"/><circle cx="104" cy="94" r="17"/>
+          ${diff(1) ? `<circle cx="67" cy="76" r="12"/>` : ""}
+        </g>
+        <rect x="105" y="155" width="105" height="105" fill="${wall}" stroke="#874d30" stroke-width="4"/>
+        <path d="M90 158 L157 105 L225 158 Z" fill="${roof}" stroke="#77352e" stroke-width="4"/>
+        <rect x="145" y="205" width="28" height="55" fill="#81502e"/>
+        <rect x="177" y="180" width="22" height="24" fill="${diff(2) ? "#70d9e9" : "#f4df9a"}" stroke="#784b30" stroke-width="3"/>
+        <path d="M188 180 V204 M177 192 H199" stroke="#784b30" stroke-width="2"/>
+        <rect x="246" y="175" width="13" height="85" fill="#80502e"/>
+        <circle cx="252" cy="157" r="38" fill="#32834b"/><circle cx="227" cy="175" r="25" fill="#3c9952"/><circle cx="274" cy="178" r="24" fill="#3c9952"/>
+        ${diff(3) ? `<circle cx="250" cy="150" r="8" fill="#e84d42"/><path d="M250 142 Q255 132 261 137" stroke="#347b40" stroke-width="3" fill="none"/>` : ""}
+        <path d="M35 300 Q75 260 115 300" fill="none" stroke="#32834b" stroke-width="4"/>
+        <g transform="translate(75 292)">
+          ${diff(4)
+            ? `<circle cx="0" cy="-12" r="9" fill="#f5a2d0"/><circle cx="12" cy="0" r="9" fill="#f5a2d0"/><circle cx="0" cy="12" r="9" fill="#f5a2d0"/><circle cx="-12" cy="0" r="9" fill="#f5a2d0"/>`
+            : `<circle cx="0" cy="-12" r="9" fill="#f4df65"/><circle cx="12" cy="0" r="9" fill="#f4df65"/><circle cx="-12" cy="0" r="9" fill="#f4df65"/>`}
+          <circle r="7" fill="#a45b35"/>
+        </g>
+        <path d="M0 325 Q70 305 140 325 T300 325" fill="none" stroke="#4d9d49" stroke-width="4"/>
+      `;
+    }
+  },
+  {
+    name: "SPACE MISSION",
+    spots: [
+      { x: 22, y: 18 },
+      { x: 78, y: 24 },
+      { x: 50, y: 46 },
+      { x: 24, y: 74 },
+      { x: 76, y: 78 }
+    ],
+    render: (level, diff) => `
+      <rect width="300" height="360" fill="#10162f"/>
+      <circle cx="40" cy="40" r="2" fill="#fff"/><circle cx="130" cy="30" r="2.5" fill="#ffd54f"/><circle cx="265" cy="145" r="2" fill="#fff"/><circle cx="95" cy="190" r="2" fill="#90caf9"/>
+      <circle cx="66" cy="65" r="24" fill="#ffb74d"/>
+      ${diff(0) ? `<ellipse cx="66" cy="65" rx="38" ry="9" fill="none" stroke="#ffe082" stroke-width="4" transform="rotate(-18 66 65)"/>` : ""}
+      <circle cx="234" cy="86" r="22" fill="#cfd8dc"/>
+      <circle cx="227" cy="80" r="5" fill="#90a4ae"/>
+      ${diff(1) ? `<circle cx="242" cy="92" r="6" fill="#78909c"/>` : ""}
+      <path d="M150 95 C175 130 180 185 175 225 L125 225 C120 185 125 130 150 95 Z" fill="#eceff1"/>
+      <path d="M150 95 C163 115 167 130 168 140 L132 140 C133 130 137 115 150 95 Z" fill="#e53935"/>
+      <path d="M125 195 L103 230 L125 225 Z" fill="#e53935"/>
+      <path d="M175 195 L197 230 L175 225 Z" fill="#e53935"/>
+      <circle cx="150" cy="166" r="16" fill="${diff(2) ? "#4dd0e1" : "#ffd54f"}" stroke="#37474f" stroke-width="4"/>
+      <path d="M135 225 L150 262 L165 225 Z" fill="#ff9800"/>
+      <ellipse cx="150" cy="340" rx="170" ry="50" fill="#263238"/>
+      <g transform="translate(72 266)">
+        <ellipse cx="0" cy="0" rx="26" ry="9" fill="#90caf9"/>
+        <path d="M-13 -2 A13 11 0 0 1 13 -2 Z" fill="#e1f5fe"/>
+        ${diff(3) ? `<path d="M-12 9 L-18 26 H18 L12 9 Z" fill="#fff176" opacity="0.5"/>` : ""}
+      </g>
+      <g transform="translate(228 280)">
+        <line x1="0" y1="20" x2="0" y2="-28" stroke="#cfd8dc" stroke-width="4"/>
+        <polygon points="0,-28 32,-18 0,-8" fill="${diff(4) ? "#66bb6a" : "#ffca28"}"/>
+        <ellipse cx="0" cy="22" rx="18" ry="6" fill="#546e7a"/>
+      </g>
+    `
+  },
+  {
+    name: "OCEAN DEPTHS",
+    spots: [
+      { x: 25, y: 20 },
+      { x: 75, y: 26 },
+      { x: 48, y: 53 },
+      { x: 22, y: 80 },
+      { x: 78, y: 76 }
+    ],
+    render: (level, diff) => `
+      <rect width="300" height="360" fill="#0d47a1"/>
+      <rect width="300" height="170" fill="#1565c0"/>
+      <path d="M0 305 Q75 290 150 305 T300 305 V360 H0 Z" fill="#e6c373"/>
+      <g fill="none" stroke="#81d4fa" stroke-width="3">
+        <circle cx="75" cy="72" r="10"/><circle cx="88" cy="52" r="6"/>
+        ${diff(0) ? `<circle cx="64" cy="44" r="8"/>` : ""}
+      </g>
+      <g transform="translate(225 94)">
+        <ellipse cx="0" cy="0" rx="28" ry="16" fill="#ff7043"/>
+        <polygon points="24,0 42,-14 42,14" fill="#ff7043"/>
+        <circle cx="-12" cy="-4" r="3.5" fill="#111"/>
+        ${diff(1) ? `<path d="M-4 -14 L6 -26 L12 -12 Z" fill="#ffd54f"/>` : ""}
+      </g>
+      <g transform="translate(145 190)">
+        <ellipse cx="0" cy="0" rx="46" ry="26" fill="${diff(2) ? "#ab47bc" : "#26c6da"}"/>
+        <polygon points="-42,0 -66,-20 -66,20" fill="${diff(2) ? "#ab47bc" : "#26c6da"}"/>
+        <circle cx="24" cy="-6" r="5" fill="#fff"/><circle cx="25" cy="-6" r="2.5" fill="#111"/>
+        <path d="M-5 -8 Q5 0 -5 8" fill="none" stroke="#fff" stroke-width="3"/>
+      </g>
+      <g transform="translate(66 288)">
+        <path d="M-12 22 Q-20 0 -10 -22 M0 22 Q8 -4 -2 -28 M12 22 Q20 2 10 -20" fill="none" stroke="#2e7d32" stroke-width="6" stroke-linecap="round"/>
+        ${diff(3) ? `<circle cx="0" cy="-12" r="7" fill="#ff5252"/>` : ""}
+      </g>
+      <g transform="translate(234 274)">
+        <rect x="-26" y="-12" width="52" height="30" rx="4" fill="#6d4c41" stroke="#ffd54f" stroke-width="3"/>
+        <line x1="-26" y1="0" x2="26" y2="0" stroke="#ffd54f" stroke-width="3"/>
+        ${diff(4) ? `<circle cx="0" cy="-16" r="8" fill="#ffd54f"/>` : ""}
+      </g>
+    `
+  },
+  {
+    name: "DESERT OASIS",
+    spots: [
+      { x: 76, y: 18 },
+      { x: 26, y: 36 },
+      { x: 64, y: 52 },
+      { x: 25, y: 74 },
+      { x: 76, y: 80 }
+    ],
+    render: (level, diff) => `
+      <rect width="300" height="360" fill="#ff8a65"/>
+      <rect width="300" height="190" fill="#ffb74d"/>
+      <circle cx="228" cy="65" r="28" fill="#fff59d"/>
+      ${diff(0) ? `<path d="M170 42 Q185 32 196 42 Q207 32 220 42" fill="none" stroke="#4e342e" stroke-width="3"/>` : ""}
+      <polygon points="20,210 82,120 144,210" fill="#d4a359" stroke="#a17432" stroke-width="3"/>
+      ${diff(1) ? `<polygon points="62,150 82,120 102,150" fill="#fff8e1"/>` : ""}
+      <polygon points="125,210 195,135 265,210" fill="${diff(2) ? "#c68b3e" : "#e0b36b"}" stroke="#a17432" stroke-width="3"/>
+      <rect y="205" width="300" height="155" fill="#f3c677"/>
+      <g transform="translate(75 266)">
+        <rect x="-7" y="-26" width="14" height="54" rx="7" fill="#388e3c"/>
+        <path d="M-7 0 H-20 V-16" fill="none" stroke="#388e3c" stroke-width="9" stroke-linecap="round"/>
+        <path d="M7 6 H20 V-12" fill="none" stroke="#388e3c" stroke-width="9" stroke-linecap="round"/>
+        ${diff(3) ? `<circle cx="0" cy="-30" r="6" fill="#ff4081"/>` : ""}
+      </g>
+      <g transform="translate(228 288)">
+        <ellipse cx="0" cy="10" rx="44" ry="18" fill="#29b6f6" stroke="#81d4fa" stroke-width="3"/>
+        ${diff(4) ? `<path d="M-14 8 Q0 -6 14 8 Z" fill="#fff"/>` : ""}
+      </g>
+    `
+  },
+  {
+    name: "NIGHT SKYLINE",
+    spots: [
+      { x: 24, y: 18 },
+      { x: 75, y: 22 },
+      { x: 50, y: 48 },
+      { x: 24, y: 76 },
+      { x: 78, y: 75 }
+    ],
+    render: (level, diff) => `
+      <rect width="300" height="360" fill="#141829"/>
+      <circle cx="72" cy="65" r="24" fill="#fff59d"/>
+      ${diff(0) ? `<circle cx="82" cy="58" r="20" fill="#141829"/>` : ""}
+      <g fill="#ffd54f">
+        <circle cx="215" cy="52" r="3"/><circle cx="245" cy="82" r="3"/>
+        ${diff(1) ? `<polygon points="225,72 228,80 236,80 230,85 232,93 225,88 218,93 220,85 214,80 222,80"/>` : ""}
+      </g>
+      <rect x="35" y="145" width="68" height="175" fill="#263238"/>
+      <rect x="114" y="110" width="72" height="210" fill="#37474f"/>
+      <rect x="197" y="160" width="68" height="160" fill="#263238"/>
+      <rect x="132" y="135" width="36" height="36" fill="${diff(2) ? "#ff7043" : "#ffd54f"}"/>
+      <rect x="132" y="185" width="36" height="36" fill="#ffd54f"/>
+      <g fill="#ffd54f">
+        <rect x="50" y="255" width="14" height="20"/>
+        ${diff(3) ? `<rect x="74" y="255" width="14" height="20"/>` : ""}
+      </g>
+      <rect y="318" width="300" height="42" fill="#111"/>
+      <g transform="translate(234 270)">
+        <rect x="-18" y="-12" width="36" height="22" rx="4" fill="#e53935"/>
+        <circle cx="-10" cy="12" r="5" fill="#cfd8dc"/><circle cx="10" cy="12" r="5" fill="#cfd8dc"/>
+        ${diff(4) ? `<rect x="-8" y="-19" width="16" height="7" fill="#ffd54f"/>` : ""}
+      </g>
+    `
+  }
 ];
 
 function differenceScene(level, side) {
+  const themeIndex = (level - 1) % differenceThemes.length;
+  const theme = differenceThemes[themeIndex];
   const offset = side === "B" ? 1 : 0;
 
-  const different = index =>
-    (level + index + offset) % 2 === 0;
+  const isDifferent = index => ((level + index + offset) % 2 === 0);
 
   return `
   <svg viewBox="0 0 300 360"
     xmlns="http://www.w3.org/2000/svg"
-    style="width:100%;display:block;border-radius:10px">
-
-    <rect width="300" height="360" fill="#91c9e8"/>
-    <rect y="240" width="300" height="120" fill="#79b96b"/>
-
-    <circle cx="240" cy="60" r="27" fill="#ffcf55"/>
-
-    ${different(0) ? `
-      <g stroke="#ffcf55" stroke-width="5">
-        <path d="M240 18 V8 M240 102 V112 M198 60 H188 M282 60 H292"/>
-        <path d="M210 30 L202 22 M270 90 L278 98"/>
-      </g>` : ""}
-
-    <g fill="white">
-      <circle cx="60" cy="92" r="19"/>
-      <circle cx="82" cy="83" r="23"/>
-      <circle cx="104" cy="94" r="17"/>
-      ${different(1) ? `<circle cx="67" cy="76" r="12"/>` : ""}
-    </g>
-
-    <rect x="105" y="155" width="105" height="105"
-      fill="#e5a15e" stroke="#874d30" stroke-width="4"/>
-
-    <path d="M90 158 L157 105 L225 158 Z"
-      fill="#b94d42" stroke="#77352e" stroke-width="4"/>
-
-    <rect x="145" y="205" width="28" height="55"
-      fill="#81502e"/>
-
-    <rect x="177" y="180" width="22" height="24"
-      fill="${different(2) ? "#70d9e9" : "#f4df9a"}"
-      stroke="#784b30" stroke-width="3"/>
-
-    <path d="M188 180 V204 M177 192 H199"
-      stroke="#784b30" stroke-width="2"/>
-
-    <rect x="246" y="175" width="13" height="85"
-      fill="#80502e"/>
-
-    <circle cx="252" cy="157" r="38" fill="#32834b"/>
-    <circle cx="227" cy="175" r="25" fill="#3c9952"/>
-    <circle cx="274" cy="178" r="24" fill="#3c9952"/>
-
-    ${different(3) ? `
-      <circle cx="250" cy="150" r="8" fill="#e84d42"/>
-      <path d="M250 142 Q255 132 261 137"
-        stroke="#347b40" stroke-width="3" fill="none"/>
-    ` : ""}
-
-    <path d="M35 300 Q75 260 115 300"
-      fill="none" stroke="#32834b" stroke-width="4"/>
-
-    <g transform="translate(75 292)">
-      ${different(4) ? `
-        <circle cx="0" cy="-12" r="9" fill="#f5a2d0"/>
-        <circle cx="12" cy="0" r="9" fill="#f5a2d0"/>
-        <circle cx="0" cy="12" r="9" fill="#f5a2d0"/>
-        <circle cx="-12" cy="0" r="9" fill="#f5a2d0"/>
-      ` : `
-        <circle cx="0" cy="-12" r="9" fill="#f4df65"/>
-        <circle cx="12" cy="0" r="9" fill="#f4df65"/>
-        <circle cx="-12" cy="0" r="9" fill="#f4df65"/>
-      `}
-      <circle r="7" fill="#a45b35"/>
-    </g>
-
-    <path d="M0 325 Q70 305 140 325 T300 325"
-      fill="none" stroke="#4d9d49" stroke-width="4"/>
-
+    style="width:100%;display:block;border-radius:10px;pointer-events:none">
+    ${theme.render(level, isDifferent)}
   </svg>`;
 }
 
 function differenceRender() {
+  const themeIndex = (differenceGameLevel - 1) % differenceThemes.length;
+  const theme = differenceThemes[themeIndex];
+
+  const tagEl = document.getElementById("differenceSceneTag");
+  if (tagEl) {
+    tagEl.textContent = "LEVEL " + differenceGameLevel + " · " + theme.name;
+  }
+
   ["A", "B"].forEach(side => {
-    const box = document.getElementById(
-      "differencePicture" + side
-    );
+    const box = document.getElementById("differencePicture" + side);
+    if (!box) return;
 
-    box.innerHTML = differenceScene(
-      differenceGameLevel, side
-    );
-
+    box.innerHTML = differenceScene(differenceGameLevel, side);
     box.style.position = "relative";
 
-    differenceSpots.forEach((spot, index) => {
-      const marker = document.createElement("button");
+    box.onclick = e => {
+      if (!differencePlaying) return;
+      if (e.target.closest("button")) return;
+      buzz();
+      const msgEl = document.getElementById("differenceMessage");
+      if (msgEl) {
+        msgEl.textContent = "No difference there — look closer at both pictures!";
+      }
+    };
 
+    theme.spots.forEach((spot, index) => {
+      const marker = document.createElement("button");
       marker.type = "button";
+      const found = differenceFound.includes(index);
+      const hinted = differenceHintTarget === index;
+
+      if (found) marker.className = "diff-found-ring";
+      else if (hinted) marker.className = "diff-hint-ring";
 
       marker.style.cssText = `
         position:absolute;
         left:${spot.x}%;
         top:${spot.y}%;
         transform:translate(-50%,-50%);
-        width:20%;
+        width:22%;
         aspect-ratio:1;
         border-radius:50%;
         padding:0;
-        background:${differenceFound.includes(index)
-          ? "rgba(196,154,67,.35)"
-          : "transparent"};
-        border:${differenceFound.includes(index) ||
-          differenceHintTarget === index
-          ? "3px solid #c49a43"
-          : "2px solid transparent"};
+        background:transparent;
+        border:2px solid transparent;
         z-index:5;
+        cursor:pointer;
       `;
 
-      marker.onclick = () => differenceTap(index);
-      marker.disabled = differenceFound.includes(index);
+      marker.onclick = e => {
+        e.stopPropagation();
+        differenceTap(index);
+      };
+      marker.disabled = found;
 
       box.appendChild(marker);
     });
@@ -1813,17 +2053,17 @@ function differenceRender() {
 }
 
 function differenceUpdateHUD() {
-  document.getElementById("differenceFound").textContent =
-    differenceFound.length + "/5";
+  const foundEl = document.getElementById("differenceFound");
+  const timerEl = document.getElementById("differenceTimer");
+  const scoreEl = document.getElementById("differenceScore");
+  const hintsEl = document.getElementById("differenceHints");
+  const hintBtn = document.getElementById("differenceHintBtn");
 
-  document.getElementById("differenceTimer").textContent =
-    differenceTimeLeft + "s";
-
-  document.getElementById("differenceScore").textContent =
-    differencePoints;
-
-  document.getElementById("differenceHints").textContent =
-    differenceHintsLeft + " Available";
+  if (foundEl) foundEl.textContent = differenceFound.length + "/5";
+  if (timerEl) timerEl.textContent = differenceTimeLeft + "s";
+  if (scoreEl) scoreEl.textContent = differencePoints;
+  if (hintsEl) hintsEl.textContent = differenceHintsLeft + " Available";
+  if (hintBtn) hintBtn.disabled = differenceHintsLeft <= 0 || !differencePlaying;
 }
 
 function differenceTap(index) {
@@ -1840,10 +2080,11 @@ function differenceTap(index) {
   differenceUpdateHUD();
   differenceRender();
 
+  const remaining = 5 - differenceFound.length;
   document.getElementById("differenceMessage").textContent =
-    "Great observation! " +
-    (5 - differenceFound.length) +
-    " differences remaining.";
+    remaining > 0
+      ? "Great observation! " + remaining + " difference" + (remaining === 1 ? "" : "s") + " remaining."
+      : "All 5 differences found!";
 
   if (differenceFound.length === 5) {
     differenceFinish(true);
@@ -1862,18 +2103,19 @@ function differenceUseHint() {
   differenceHintsLeft--;
   differenceHintTarget = next;
 
+  sound();
   differenceUpdateHUD();
   differenceRender();
 
   document.getElementById("differenceMessage").textContent =
-    "Look for the highlighted area!";
+    "💡 Look at the glowing circle!";
 
   setTimeout(() => {
-    if (differencePlaying) {
+    if (differencePlaying && differenceHintTarget === next) {
       differenceHintTarget = -1;
       differenceRender();
     }
-  }, 1800);
+  }, 2200);
 }
 
 function differenceFinish(won) {
@@ -1881,6 +2123,8 @@ function differenceFinish(won) {
 
   differencePlaying = false;
   clearInterval(differenceGameTimer);
+  differenceGameTimer = null;
+  differenceUpdateHUD();
 
   if (won) {
     const firstCompletion =
@@ -1898,13 +2142,37 @@ function differenceFinish(won) {
       );
 
       const reward = 100 + bonus;
-
       data.xp = (Number(data.xp) || 0) + reward;
-
-      localStorage.setItem(KEY, JSON.stringify(data));
-      renderAll();
     }
 
+    data.games = (Number(data.games) || 0) + 1;
+    data.totalCorrect = (Number(data.totalCorrect) || 0) + 5;
+    data.totalAttempts = (Number(data.totalAttempts) || 0) + 5;
+
+    const today = new Date().toISOString().slice(0, 10);
+    if (data.lastDay !== today) {
+      data.streak = data.lastDay
+        ? ((new Date(today) - new Date(data.lastDay) === 86400000) ? data.streak + 1 : 1)
+        : 1;
+      data.lastDay = today;
+    }
+    if (data.missionDay !== today) {
+      data.missionDay = today;
+      data.missionCount = 0;
+    }
+    data.missionCount = Math.min(3, data.missionCount + 1);
+    data.history.unshift({
+      mode: "Find The Difference (Lvl " + differenceGameLevel + ")",
+      score: differencePoints,
+      date: today
+    });
+    data.history = data.history.slice(0, 20);
+
+    unlock("first");
+    if (data.games >= 10) unlock("ten");
+    if (data.streak >= 3) unlock("streak");
+
+    save();
     differenceSaveProgress();
 
     document.getElementById("differenceScore").textContent =
@@ -1912,24 +2180,37 @@ function differenceFinish(won) {
 
     document.getElementById("differenceMessage").textContent =
       firstCompletion
-        ? "🏆 LEVEL COMPLETE! +" + (100 + bonus) + " XP"
-        : "🏆 LEVEL COMPLETED! Great replay!";
+        ? "🏆 LEVEL " + differenceGameLevel + " COMPLETE! +" + (100 + bonus) + " XP Earned!"
+        : "🏆 LEVEL " + differenceGameLevel + " COMPLETED! (Replay — No duplicate XP)";
 
     differenceUpdateLobby();
 
     setTimeout(() => {
-      show("differenceLobby");
-    }, 1800);
+      if (currentScreen === "differencePlay") {
+        show("differenceLobby");
+      }
+    }, 2000);
 
   } else {
     document.getElementById("differenceMessage").textContent =
-      "⏰ Time's up! Try again.";
+      "⏰ Time's up! Level failed. Try again!";
 
     setTimeout(() => {
-      show("differenceLobby");
-    }, 1500);
+      if (currentScreen === "differencePlay") {
+        show("differenceLobby");
+      }
+    }, 1800);
   }
 }
+
+window.exitDifferenceGame = function() {
+  differencePlaying = false;
+  clearInterval(differenceGameTimer);
+  differenceGameTimer = null;
+  differenceHintTarget = -1;
+  differenceUpdateLobby();
+  show("differenceLobby");
+};
 
 window.startDifferenceGame = function(level) {
   level = Number(level || differenceUnlocked);
@@ -1946,11 +2227,9 @@ window.startDifferenceGame = function(level) {
   differenceHintTarget = -1;
   differencePlaying = true;
 
-  document.getElementById("differencePlayLevel").textContent =
-    level;
-
+  document.getElementById("differencePlayLevel").textContent = level;
   document.getElementById("differenceMessage").textContent =
-    "Find all 5 differences!";
+    "Compare both pictures and tap all 5 differences!";
 
   differenceUpdateHUD();
   differenceRender();
@@ -1971,6 +2250,7 @@ window.startDifferenceGame = function(level) {
 
 window.differenceUseHint = differenceUseHint;
 
+differenceLoadProgress();
 differenceUpdateLobby();
   
 </script><script type="module">
@@ -2202,93 +2482,6 @@ window.loadLeaderboard = async (mode = "xp") => {
 };
 
 let reflexDifficulty = "easy";
-
-// FIND THE DIFFERENCE — PROGRESS SYSTEM
-
-let differenceUnlocked = 1;
-let differenceCompletedLevels = [];
-
-function differenceSaveProgress() {
-  localStorage.setItem("nr_difference_progress", JSON.stringify({
-    unlocked: differenceUnlocked,
-    completed: differenceCompletedLevels
-  }));
-}
-
-function differenceLoadProgress() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem("nr_difference_progress")
-    );
-
-    if (saved) {
-      differenceUnlocked = Math.max(
-        1,
-        Math.min(50, Number(saved.unlocked) || 1)
-      );
-
-      differenceCompletedLevels = Array.isArray(saved.completed)
-        ? saved.completed.filter(level =>
-            Number.isInteger(level) && level >= 1 && level <= 50
-          )
-        : [];
-    }
-  } catch (error) {
-    differenceUnlocked = 1;
-    differenceCompletedLevels = [];
-  }
-}
-
-function differenceUpdateLobby() {
-  const completed = differenceCompletedLevels.length;
-  const percent = Math.round((completed / 50) * 100);
-
-  document.getElementById("differenceCompleted").textContent =
-    completed + "/50";
-
-  document.getElementById("differenceProgress").textContent =
-    percent + "%";
-
-  document.getElementById("differenceProgressBar").style.width =
-    percent + "%";
-
-  document.getElementById("differenceNextLevel").textContent =
-    completed === 50
-      ? "🏆 All 50 levels completed!"
-      : "Next unlocked level: " + differenceUnlocked;
-
-  const grid = document.getElementById("differenceLevelGrid");
-  if (!grid) return;
-
-  grid.innerHTML = "";
-
-  for (let i = 1; i <= 50; i++) {
-    const unlocked = i <= differenceUnlocked;
-    const done = differenceCompletedLevels.includes(i);
-
-    const button = document.createElement("button");
-    button.className = "card";
-    button.type = "button";
-    button.textContent = done ? "✓ " + i : unlocked ? i : "🔒";
-
-    button.disabled = !unlocked;
-    button.style.cssText =
-      "padding:13px 2px;font-weight:bold;" +
-      (done
-        ? "border:1px solid #c49a43;color:#c49a43;"
-        : unlocked
-          ? "border:1px solid #555;"
-          : "opacity:.4;");
-
-    if (unlocked) {
-      button.onclick = () => startDifferenceGame(i);
-    }
-
-    grid.appendChild(button);
-  }
-}
-
-differenceLoadProgress();
   
 window.selectReflexDifficulty = (level) => {
   const options = ["easy", "medium", "hard"];
@@ -2348,26 +2541,26 @@ function reflexRenderBoard() {
       "min-height:82px;font-size:34px;border:1px solid #383838;cursor:pointer;background:#171717";
 
     if (mole) {
-  const img = document.createElement("img");
+      const img = document.createElement("img");
 
-  const moleImages = {
-    angry: "angry_mole.png",
-    happy: "happy_mole.png",
-    golden: "golden_mole.png",
-    curious: "curious_mole.png",
-    sleepy: "sleepy_mole.png"
-  };
+      const moleImages = {
+        angry: "angry_mole.png",
+        happy: "happy_mole.png",
+        golden: "golden_mole.png",
+        curious: "curious_mole.png",
+        sleepy: "sleepy_mole.png"
+      };
 
-  img.src = moleImages[mole];
-  img.alt = mole + " mole";
-  img.style.width = "100%";
-  img.style.height = "75px";
-  img.style.objectFit = "contain";
+      img.src = moleImages[mole];
+      img.alt = mole + " mole";
+      img.style.width = "100%";
+      img.style.height = "75px";
+      img.style.objectFit = "contain";
 
-  cell.appendChild(img);
-} else {
-  cell.textContent = "🕳️";
-}
+      cell.appendChild(img);
+    } else {
+      cell.textContent = "🕳️";
+    }
 
     cell.onclick = () => reflexTap(i);
     board.appendChild(cell);
@@ -2438,7 +2631,7 @@ function reflexTap(index) {
   reflexUpdateHUD();
   reflexRenderBoard();
 }
-// FIND THE DIFFERENCE GAME ENGINE STARTS HERE 
+
 window.startReflexGame = function() {
   lastMode = "reflex";
   clearInterval(reflexClock);
