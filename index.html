@@ -456,132 +456,6 @@ body.welcome .nav{
 
   <button class="btn" onclick="show('home')" style="width:100%;margin:8px 0">GOT IT · BACK TO HOME</button>
 </section>
-  
-<section id="memoryHowTo" class="screen">
-
-  <button class="btn secondary" onclick="show('memoryLobby')" style="width:auto;margin-bottom:18px">
-    ← BACK TO LOBBY
-  </button>
-
-  <div style="text-align:center;padding:18px 0 24px">
-    <div class="tag gold">BRAIN TRAINING ARCADE</div>
-    <h1 style="font-size:32px;margin:12px 0">
-      MEMORY <span class="gold">RUSH</span>
-    </h1>
-    <p class="muted">Watch. Remember. Repeat.</p>
-    <div style="font-size:48px;margin:15px">🧠</div>
-    <h2>HOW TO PLAY</h2>
-    <p class="tiny muted">Learn the rules, master the sequence and beat your best.</p>
-  </div>
-
-  <div class="card section">
-    <div class="tag gold">01 · THE OBJECTIVE</div>
-    <h2 style="margin:10px 0">Remember Every Move</h2>
-    <p class="muted">Memory Rush challenges your ability to observe, remember and repeat an increasingly longer sequence of glowing tiles.</p>
-  </div>
-
-  <div class="card section">
-    <div class="tag gold">02 · HOW TO PLAY</div>
-    <h2 style="margin:10px 0">Master the Sequence</h2>
-
-    <div class="listitem">
-      <b>01 · 👀 WATCH THE SEQUENCE</b>
-      <p class="tiny muted">Watch carefully as the tiles glow one after another. Pay attention to the exact order.</p>
-    </div>
-
-    <div class="listitem">
-      <b>02 · 🧠 REMEMBER</b>
-      <p class="tiny muted">Memorize every glowing tile. The sequence gets one step longer after each successful round.</p>
-    </div>
-
-    <div class="listitem">
-      <b>03 · 👆 REPEAT THE ORDER</b>
-      <p class="tiny muted">When the WATCH phase ends and YOUR TURN appears, tap the same tiles in exactly the same order.</p>
-    </div>
-
-    <div class="listitem">
-      <b>04 · 🏆 COMPLETE ROUNDS</b>
-      <p class="tiny muted">Complete the full sequence to earn points and advance to the next round.</p>
-    </div>
-
-    <div class="listitem">
-      <b>05 · ⚠️ AVOID WRONG TAPS</b>
-      <p class="tiny muted">An incorrect tile ends your Classic or Timed run. In Endless mode, you lose one life instead.</p>
-    </div>
-  </div>
-
-  <div class="card section">
-    <div class="tag gold">03 · DIFFICULTY LEVELS</div>
-    <h2 style="margin:10px 0">Choose Your Challenge</h2>
-
-    <div class="listitem">
-      <b>🌱 EASY · 6 TILES</b>
-      <p class="tiny muted">A beginner-friendly board with 6 possible tiles.</p>
-    </div>
-
-    <div class="listitem">
-      <b>⚡ MEDIUM · 9 TILES</b>
-      <p class="tiny muted">A larger board with 9 possible tiles. Stay focused.</p>
-    </div>
-
-    <div class="listitem">
-      <b>🔥 HARD · 12 TILES</b>
-      <p class="tiny muted">The biggest board with 12 possible tiles. Test your memory and concentration.</p>
-    </div>
-
-    <p class="tiny muted">Remember: Difficulty controls the number of available tiles. The sequence itself grows longer with every successful round.</p>
-  </div>
-
-  <div class="card section">
-    <div class="tag gold">04 · GAME MODES</div>
-    <h2 style="margin:10px 0">Choose Your Play Style</h2>
-
-    <div class="listitem">
-      <b>🎯 CLASSIC MODE</b>
-      <p class="tiny muted">Play without a countdown. One incorrect answer ends your run.</p>
-    </div>
-
-    <div class="listitem">
-      <b>⏱️ TIMED MODE</b>
-      <p class="tiny muted">Complete as many successful rounds as possible within 60 seconds. One incorrect answer ends your run.</p>
-    </div>
-
-    <div class="listitem">
-      <b>♾️ ENDLESS MODE</b>
-      <p class="tiny muted">Keep playing with 3 lives. Every incorrect answer costs one life. The run ends when all lives are used.</p>
-    </div>
-  </div>
-
-  <div class="card section">
-    <div class="tag gold">05 · SCORING, XP & TIPS</div>
-    <h2 style="margin:10px 0">Score More. Remember Better.</h2>
-
-    <p class="tiny muted">Every successfully completed round awards points equal to the sequence length multiplied by 10.</p>
-
-    <ul class="tiny">
-      <li>Complete a 1-step sequence to earn 10 points.</li>
-      <li>Complete a 2-step sequence to earn 20 points.</li>
-      <li>Longer successful sequences award more points.</li>
-      <li>Your final Memory Rush score is converted into the same amount of XP.</li>
-      <li>Your personal best is updated when you beat your previous record.</li>
-    </ul>
-
-    <h3 style="margin-top:18px">PRO TIPS</h3>
-    <ul class="tiny">
-      <li>Focus on the glowing tiles, not the entire board.</li>
-      <li>Remember the sequence in small groups.</li>
-      <li>Stay calm when the sequence gets longer.</li>
-      <li>Never tap before the YOUR TURN phase.</li>
-      <li>Practise on Easy before attempting Hard.</li>
-    </ul>
-  </div>
-
-  <button class="btn" onclick="startMemoryGame()" style="width:100%;margin:8px 0 20px">
-    LET'S PLAY →
-  </button>
-
-</section>
-
 <section id="memoryLobby" class="screen">
 
   <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">
@@ -637,35 +511,6 @@ body.welcome .nav{
     </div>
   </div>
 
-  <div class="section">
-    <div class="between">
-      <h3>CHOOSE GAME MODE</h3>
-      <span class="tag">3 MODES</span>
-    </div>
-
-    <div class="grid" style="grid-template-columns:1fr;gap:10px">
-
-      <div class="card" id="memoryClassic" onclick="selectMemoryMode('classic')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
-        <h3>🎯 CLASSIC</h3>
-        <p class="tiny muted">Relaxed sequence memory challenge.</p>
-        <div class="tiny gold" id="memoryClassicStatus">✓ SELECTED</div>
-      </div>
-
-      <div class="card" id="memoryTimed" onclick="selectMemoryMode('timed')" style="border:1px solid #383838;cursor:pointer">
-        <h3>⏱️ TIMED</h3>
-        <p class="tiny muted">Beat the clock and test your speed.</p>
-        <div class="tiny muted" id="memoryTimedStatus">TAP TO SELECT</div>
-      </div>
-
-      <div class="card" id="memoryEndless" onclick="selectMemoryMode('endless')" style="border:1px solid #383838;cursor:pointer">
-        <h3>♾️ ENDLESS</h3>
-        <p class="tiny muted">Keep progressing as long as you can.</p>
-        <div class="tiny muted" id="memoryEndlessStatus">TAP TO SELECT</div>
-      </div>
-
-    </div>
-  </div>
-
   <div class="card section">
     <div class="tag gold">HOW TO PLAY</div>
     <h2 style="margin:10px 0 16px">Master Your Memory</h2>
@@ -699,10 +544,9 @@ body.welcome .nav{
     <p class="tiny muted">Your best Memory Rush score.</p>
   </div>
 
-  <button class="btn" onclick="show('memoryHowTo')" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
+  <button class="btn" onclick="startMemoryGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
   START GAME →
 </button>
-  
 
 </section>
 
@@ -887,17 +731,6 @@ body.welcome .nav{
       <h2 id="memoryScore">0</h2>
     </div>
   </div>
-
-<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-  <div class="card" style="text-align:center">
-    <div class="tiny muted">TIME LEFT</div>
-    <h2 id="memoryTime">60s</h2>
-  </div>
-  <div class="card" style="text-align:center">
-    <div class="tiny muted">LIVES</div>
-    <h2 id="memoryLives">❤️❤️❤️</h2>
-  </div>
-</div>
   
   <div class="card section" style="text-align:center">
     <div class="tag gold" id="memoryPhase">GET READY</div>
@@ -912,14 +745,12 @@ body.welcome .nav{
   </div>
 
   <div class="card section" style="text-align:center">
-    <p class="tiny muted">MODE</p>
-    <b id="memoryCurrentMode">CLASSIC</b>
-    <p class="tiny muted" style="margin-top:8px">DIFFICULTY</p>
-    <b id="memoryCurrentDifficulty">EASY</b>
-  </div>
+  <p class="tiny muted">CURRENT DIFFICULTY</p>
+  <h2 class="gold" id="memoryCurrentDifficulty">EASY</h2>
+</div>
 
-
-    RESTART GAME
+      <button class="btn secondary" onclick="startMemoryGame()" style="width:100%;margin-top:10px">
+    RESTART GAME ↻
   </button>
 
   <button class="btn" onclick="startMemoryGame()" style="width:100%;margin-top:10px">
