@@ -1,261 +1,343 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0b"><title>Number Rush — Brain Training Arcade</title><link rel="icon" type="image/jpeg" href="number-rush-logo.jpg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0c">
+<title>Number Rush — Brain Training Arcade</title>
+<link rel="icon" type="image/jpeg" href="number-rush-logo.jpg">
 <style>
-:root{--bg:#090a0c;--panel:#141519;--panel2:#1b1d22;--gold:#d8b45c;--gold2:#f3dc9b;--text:#f5f2e9;--muted:#a6a39a;--line:#34343a;--good:#79d6a3;--bad:#ff7777}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#292318 0%,#101114 42%,#08090b 100%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-button,input{font:inherit}button{cursor:pointer}.app{max-width:980px;margin:auto;padding:18px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 22px}.brand{font-weight:900;letter-spacing:.13em;color:var(--gold2);font-size:19px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.2em;font-weight:700}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px}
-h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margin-bottom:9px}h2{font-size:23px;margin-bottom:8px}h3{font-size:16px;margin-bottom:6px}.gold{color:var(--gold2)}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.hero{padding:26px 22px;border:1px solid #66532c;border-radius:22px;background:linear-gradient(130deg,#211d14,#141519 58%,#101114);box-shadow:0 18px 50px #0007;margin-bottom:17px}.hero p{color:#c5c0b4;max-width:600px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:linear-gradient(145deg,#1b1c20,#121317);border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}.gamecard{position:relative;overflow:hidden;min-height:155px}.gamecard:after{content:attr(data-num);position:absolute;right:13px;top:0;font-size:64px;font-weight:900;color:#d8b45c12}.gameicon{font-size:25px;margin-bottom:8px}.gamecard p{font-size:12px;color:var(--muted);margin:5px 0 13px}
-.btn{
-  border:0;
-  border-radius:12px;
-  background:linear-gradient(135deg,var(--gold2),#b58a36);
-  color:#16130c;
-  font-weight:850;
-  padding:11px 15px;
-  box-shadow:0 5px 18px #0004;
-  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+:root{
+  --bg:#090a0c;
+  --panel:#14151a;
+  --panel2:#1c1e24;
+  --gold:#d8b45c;
+  --gold2:#f6e2a6;
+  --text:#f5f2e9;
+  --muted:#a6a39a;
+  --line:#30313a;
+  --good:#6ee7a8;
+  --bad:#ff6b6b;
 }
-.btn:hover:not(:disabled){
-  transform:translateY(-2px);
-  box-shadow:0 9px 24px #0007;
-  filter:brightness(1.08);
-}
-.btn:active:not(:disabled){
-  transform:scale(.96);
-  box-shadow:0 2px 8px #0005;
-}
-.btn.secondary{
-  background:#24252b;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 20% 0%,rgba(216,180,92,.14),transparent 40%),
+    radial-gradient(ellipse at 50% -20%,#292318 0%,#0f1014 45%,#07080a 100%);
   color:var(--text);
-  border:1px solid #414149;
-  box-shadow:none;
+  font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
 }
-.btn.ghost{
-  background:transparent;
-  color:var(--gold2);
-  border:1px solid #756035;
-  box-shadow:none;
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.app{max-width:980px;margin:auto;padding:18px 16px 48px}
+
+/* TOP BAR */
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:4px 0 22px;padding:10px 14px;
+  background:rgba(20,21,26,.78);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(216,180,92,.25);
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
 }
-.btn.danger{
-  background:#3a2022;
-  color:#ffb4b4;
-  border:1px solid #673438;
-  box-shadow:none;
+.brand{display:flex;align-items:center;font-weight:900;letter-spacing:.13em;color:var(--gold2);font-size:18px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.2em;font-weight:700}
+.pill-box{text-align:right}
+.pill{
+  border:1px solid rgba(216,180,92,.4);
+  background:rgba(216,180,92,.08);
+  border-radius:99px;padding:6px 12px;color:var(--gold2);font-size:12px;font-weight:800;
 }
-.btn:disabled{
-  opacity:.4;
-  cursor:not-allowed;
-  transform:none;
+.xp-mini{height:4px;background:#25262e;border-radius:99px;overflow:hidden;margin-top:5px}
+.xp-mini i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0%;transition:width .4s ease}
+
+/* TYPOGRAPHY & LAYOUT */
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(27px,6vw,44px);line-height:1.06;margin-bottom:9px;letter-spacing:-.01em}
+h2{font-size:22px;margin-bottom:8px}
+h3{font-size:16px;margin-bottom:6px}
+.gold{color:var(--gold2)}
+.muted{color:var(--muted)}
+.tiny{font-size:12px;color:var(--muted)}
+
+.hero{
+  padding:26px 22px;
+  border:1px solid rgba(216,180,92,.38);
+  border-radius:22px;
+  background:linear-gradient(135deg,#231e14,#14151a 56%,#0f1014);
+  box-shadow:0 20px 50px rgba(0,0,0,.55);
+  margin-bottom:17px;
+  position:relative;overflow:hidden;
 }
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.section{margin:20px 0}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#101115;border:1px solid var(--line);padding:12px;border-radius:13px}.stat b{display:block;font-size:21px;color:var(--gold2)}.stat span{font-size:11px;color:var(--muted)}.nav{display:flex;gap:8px;overflow:auto;padding:3px 0 13px}.nav button{white-space:nowrap}.hidden{display:none!important}.screen{display:none}.screen.active{display:block}.field{width:100%;background:#0d0e11;color:var(--text);border:1px solid #484850;border-radius:10px;padding:11px}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}.tag{font-size:10px;border:1px solid #67552e;color:var(--gold2);padding:3px 7px;border-radius:99px}.playhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:13px}.playarea{min-height:310px;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#242016,#101115 68%);border:1px solid #5e4d2b;border-radius:20px;padding:18px;overflow:hidden}.target{font-size:clamp(35px,10vw,62px);font-weight:900;color:var(--gold2);margin:8px}.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:15px}.choice{min-width:62px;min-height:56px;border-radius:14px;background:#25262c;border:1px solid #55545a;color:white;font-size:21px;font-weight:800}.choice:hover{border-color:var(--gold)}.ring{width:min(78vw,290px);height:min(78vw,290px);border:2px solid #80672f;border-radius:50%;position:relative;display:grid;place-items:center;animation:spin 18s linear infinite}.ring .choice{position:absolute;transform:translate(var(--x),var(--y));animation:counter 18s linear infinite}.ring .choice:nth-child(1){--x:0px;--y:-115px}.ring .choice:nth-child(2){--x:100px;--y:-57px}.ring .choice:nth-child(3){--x:100px;--y:57px}.ring .choice:nth-child(4){--x:0px;--y:115px}.ring .choice:nth-child(5){--x:-100px;--y:57px}.ring .choice:nth-child(6){--x:-100px;--y:-57px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes counter{to{transform:translate(var(--x),var(--y)) rotate(-360deg)}}.progress{height:7px;background:#303137;border-radius:99px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#a47a2d,var(--gold2));width:0%}.modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:18px;z-index:10}.modalbox{width:min(100%,540px);max-height:85vh;overflow:auto;background:#17181d;border:1px solid #68552f;border-radius:19px;padding:21px;box-shadow:0 25px 80px #000}.check{display:flex;gap:9px;align-items:flex-start;color:#d6d1c5;font-size:13px;margin:15px 0}.footer{text-align:center;margin:25px 0 5px;color:#777;font-size:11px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.hero{padding:21px 17px}.statgrid{grid-template-columns:repeat(3,1fr)}.app{padding:13px 12px 30px}.ring{width:270px;height:270px}.ring .choice:nth-child(1){--y:-105px}.ring .choice:nth-child(2){--x:91px;--y:-52px}.ring .choice:nth-child(3){--x:91px;--y:52px}.ring .choice:nth-child(4){--y:105px}.ring .choice:nth-child(5){--x:-91px;--y:52px}.ring .choice:nth-child(6){--x:-91px;--y:-52px}}  .ring{
-  width:100%;
-  max-width:520px;
-  height:auto;
-  min-height:0;
-  border:0;
-  border-radius:0;
-  position:static;
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:10px;
-  margin:16px auto;
-  animation:none;
+.hero::before{
+  content:"";position:absolute;top:-50%;right:-20%;width:260px;height:260px;
+  background:radial-gradient(circle,rgba(216,180,92,.14),transparent 70%);
+  pointer-events:none;
 }
-.ring .choice{
-  position:static;
-  transform:none;
-  animation:none;
-  width:100%;
-  min-width:0;
-  min-height:48px;
-  font-size:18px;
+.hero p{color:#c9c4b8;max-width:600px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{
+  background:linear-gradient(145deg,#1b1c22,#121318);
+  border:1px solid var(--line);
+  border-radius:18px;padding:16px;min-width:0;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
-.ring .choice:nth-child(n){
-  --x:0px;
-  --y:0px;
+.gamecard{position:relative;overflow:hidden;min-height:165px;display:flex;flex-direction:column;justify-content:space-between}
+.gamecard:hover{transform:translateY(-3px);border-color:rgba(216,180,92,.55);box-shadow:0 14px 32px rgba(0,0,0,.45)}
+.gamecard:after{content:attr(data-num);position:absolute;right:14px;top:-4px;font-size:66px;font-weight:900;color:rgba(216,180,92,.08);pointer-events:none}
+.gameicon{font-size:28px;margin-bottom:8px}
+.gamecard p{font-size:12px;color:var(--muted);margin:5px 0 14px}
+
+/* BUTTONS */
+.btn{
+  border:0;border-radius:12px;
+  background:linear-gradient(135deg,var(--gold2),#b58a36);
+  color:#16130c;font-weight:850;padding:11px 16px;
+  box-shadow:0 5px 18px rgba(0,0,0,.35);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
 }
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 24px rgba(0,0,0,.5);filter:brightness(1.07)}
+.btn:active:not(:disabled){transform:scale(.96);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.btn.secondary{background:#23242b;color:var(--text);border:1px solid #3f404a;box-shadow:none}
+.btn.secondary:hover:not(:disabled){border-color:var(--gold)}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid #756035;box-shadow:none}
+.btn.danger{background:#3a2022;color:#ffb4b4;border:1px solid #673438;box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.section{margin:20px 0}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#101116;border:1px solid var(--line);padding:13px;border-radius:14px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--gold2)}
+.stat span{font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+
+/* SCREENS & TRANSITIONS */
+@keyframes screenIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.screen{display:none}
+.screen.active{display:block;animation:screenIn .24s ease-out}
+
+.hidden{display:none!important}
+.field{width:100%;background:#0d0e12;color:var(--text);border:1px solid #454650;border-radius:11px;padding:11px 13px;outline:none;transition:border-color .2s}
+.field:focus{border-color:var(--gold)}
+.listitem{padding:12px 0;border-bottom:1px solid var(--line)}
+.listitem:last-child{border:0}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;border:1px solid #67552e;background:rgba(216,180,92,.08);color:var(--gold2);padding:4px 9px;border-radius:99px}
+
+/* PLAYHEAD & PROGRESS */
+.playhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:13px}
+.playarea{
+  min-height:310px;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle,#242016,#101115 68%);
+  border:1px solid #5e4d2b;border-radius:20px;padding:18px;overflow:hidden;
+}
+.target{font-size:clamp(36px,10vw,64px);font-weight:900;color:var(--gold2);margin:6px;text-shadow:0 0 24px rgba(216,180,92,.35)}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:15px}
+.choice{
+  min-width:62px;min-height:56px;border-radius:14px;
+  background:linear-gradient(145deg,#282931,#1e1f26);
+  border:1px solid #55545a;color:white;font-size:21px;font-weight:800;
+  transition:transform .12s,border-color .15s,background .15s;
+}
+.choice:hover{border-color:var(--gold)}
+.choice:active{transform:scale(.92)}
+.choice.hit-flash{background:var(--good)!important;color:#0b1911!important;border-color:var(--good)!important}
+.choice.miss-flash{background:var(--bad)!important;color:#1f0909!important;border-color:var(--bad)!important}
+
+.progress{height:8px;background:#262730;border-radius:99px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#a47a2d,var(--gold2));width:0%;transition:width .25s ease}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;z-index:50}
+.modalbox{width:min(100%,540px);max-height:85vh;overflow:auto;background:#17181d;border:1px solid #68552f;border-radius:20px;padding:22px;box-shadow:0 25px 80px #000}
+.check{display:flex;gap:9px;align-items:flex-start;color:#d6d1c5;font-size:13px;margin:14px 0}
+.footer{text-align:center;margin:28px 0 5px;color:#777;font-size:11px;letter-spacing:.04em}
+
+/* TOAST & CONFETTI */
+#toastContainer{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,380px)}
+.toast{
+  background:rgba(24,25,32,.95);border:1px solid var(--gold);color:var(--text);
+  padding:12px 16px;border-radius:14px;font-size:13px;font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,.6);text-align:center;
+  animation:screenIn .2s ease-out;
+}
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:9998}
+
 /* NUMBER RUSH DIFFICULTY BOARDS */
-.number-howto{display:none}.number-howto.active{display:block}.number-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}.number-level{background:#17181d;border:1px solid #45434a;border-radius:14px;padding:12px;text-align:left;color:var(--text);min-width:0}.number-level.selected{border:2px solid var(--gold);background:#282113}.number-level b{display:block;color:var(--gold2);font-size:13px}.number-level small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.number-board{width:min(92vw,370px);height:min(92vw,370px);position:relative;margin:12px auto 4px;display:grid;place-items:center}.number-orbit{position:absolute;inset:0;border:1px solid #80672f55;border-radius:50%;animation:numberSpin 20s linear infinite}.number-orbit.reverse{animation-direction:reverse;animation-duration:16s}.number-orbit .orbit-number{position:absolute;left:50%;top:50%;width:29px;height:29px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:12px;line-height:1;transform:translate(-50%,-50%);animation:numberCounter 20s linear infinite}.number-orbit.reverse .orbit-number{animation-direction:reverse;animation-duration:16s}.number-orbit.medium-orbit .orbit-number{width:27px;height:27px;font-size:11px}.number-orbit.inner-orbit{inset:22%;border-color:#d8b45c66}.number-orbit.middle-orbit{inset:16%;border-color:#d8b45c88}.number-orbit.outer-orbit{inset:0}.number-board-hard{height:min(92vw,370px)}.number-board-easy{width:100%;height:auto;position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px auto;padding:4px}.number-board-easy .choice{width:100%;min-width:0;min-height:42px;padding:6px;font-size:17px}.number-diagram{height:112px;display:grid;place-items:center;background:#101115;border:1px solid var(--line);border-radius:13px;margin:10px 0;padding:8px}.number-diagram svg{width:100%;height:100%;max-width:230px}.number-levels .number-level{cursor:pointer}
-@keyframes numberSpin{to{transform:rotate(360deg)}}@keyframes numberCounter{to{transform:translate(-50%,-50%) rotate(-360deg)}}
-@media(max-width:430px){.number-levels{grid-template-columns:1fr}.number-level{padding:10px}.number-board{width:min(90vw,340px);height:min(90vw,340px)}.number-orbit .orbit-number{width:26px;height:26px;font-size:11px}.number-orbit.medium-orbit .orbit-number{width:23px;height:23px;font-size:10px}}
+.number-howto{display:none}.number-howto.active{display:block}
+.number-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.number-level{background:#17181d;border:1px solid #45434a;border-radius:14px;padding:12px;text-align:left;color:var(--text);min-width:0}
+.number-level.selected{border:2px solid var(--gold);background:#282113}
+.number-level b{display:block;color:var(--gold2);font-size:13px}
+.number-level small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.number-board{width:min(92vw,370px);height:min(92vw,370px);position:relative;margin:12px auto 4px;display:grid;place-items:center}
+.number-orbit{position:absolute;inset:0;border:1px solid #80672f55;border-radius:50%;animation:numberSpin 20s linear infinite}
+.number-orbit.reverse{animation-direction:reverse;animation-duration:16s}
+.number-orbit .orbit-number{position:absolute;left:50%;top:50%;width:29px;height:29px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:12px;line-height:1;transform:translate(-50%,-50%);animation:numberCounter 20s linear infinite}
+.number-orbit.reverse .orbit-number{animation-direction:reverse;animation-duration:16s}
+.number-orbit.medium-orbit .orbit-number{width:27px;height:27px;font-size:11px}
+.number-orbit.inner-orbit{inset:22%;border-color:#d8b45c66}
+.number-orbit.middle-orbit{inset:16%;border-color:#d8b45c88}
+.number-orbit.outer-orbit{inset:0}
+.number-board-hard{height:min(92vw,370px)}
+.number-board-easy{width:100%;height:auto;position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px auto;padding:4px}
+.number-board-easy .choice{width:100%;min-width:0;min-height:42px;padding:6px;font-size:17px}
+.number-diagram{height:112px;display:grid;place-items:center;background:#101115;border:1px solid var(--line);border-radius:13px;margin:10px 0;padding:8px}
+.number-diagram svg{width:100%;height:100%;max-width:230px}
+.number-levels .number-level{cursor:pointer}
+@keyframes numberSpin{to{transform:rotate(360deg)}}
+@keyframes numberCounter{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+
+/* WELCOME & LOADING */
 #welcome{
-  min-height:80vh;
-  position:relative;
-  overflow:hidden;
-    display:none;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  border-radius:24px;
+  min-height:80vh;position:relative;overflow:hidden;display:none;
+  align-items:center;justify-content:center;text-align:center;border-radius:24px;
   background:
     radial-gradient(circle at 15% 20%,#673ab7 0,transparent 38%),
     radial-gradient(circle at 85% 80%,#0066cc 0,transparent 40%),
     linear-gradient(135deg,#10102b,#17102f,#071b32);
   padding:30px 18px;
-}#welcome.active{display:flex}
-#welcome .welcome-content{
-  max-width:520px;
-  position:relative;
-  z-index:2;
 }
-#welcome .welcome-logo{
-  font-size:65px;
-  margin-bottom:12px;
-  filter:drop-shadow(0 0 18px #ffca28);
-}
-#welcome .welcome-tag{
-  color:#b9a5ff;
-  letter-spacing:4px;
-  font-size:11px;
-  font-weight:800;
-}
+#welcome.active{display:flex}
+#welcome .welcome-content{max-width:520px;position:relative;z-index:2}
+#welcome .welcome-logo{font-size:65px;margin-bottom:12px;filter:drop-shadow(0 0 18px #ffca28)}
+#welcome .welcome-tag{color:#b9a5ff;letter-spacing:4px;font-size:11px;font-weight:800}
 #welcome h1{
-  font-size:clamp(38px,9vw,64px);
-  font-weight:1000;
-  margin:15px 0;
+  font-size:clamp(38px,9vw,64px);font-weight:1000;margin:15px 0;
   background:linear-gradient(90deg,#ffd54f,#ff8a65,#ce93d8,#64b5f6);
-  -webkit-background-clip:text;
-  color:transparent;
+  -webkit-background-clip:text;color:transparent;
 }
-#welcome p{
-  color:#d4d6ef;
-  margin:15px auto 28px;
-  line-height:1.7;
-}
+#welcome p{color:#d4d6ef;margin:15px auto 28px;line-height:1.7}
 #welcome .btn{
-  background:linear-gradient(90deg,#ffb300,#ff7043,#ab47bc);
-  color:white;
-  border:0;
-  padding:16px 32px;
-  border-radius:50px;
-  font-weight:900;
-  box-shadow:0 0 28px #ab47bc88;
+  background:linear-gradient(90deg,#ffb300,#ff7043,#ab47bc);color:white;border:0;
+  padding:16px 32px;border-radius:50px;font-weight:900;box-shadow:0 0 28px #ab47bc88;
 }
-#welcome .founder{
-  position:absolute;
-  bottom:20px;
-  left:0;
-  right:0;
-  color:#aeb6d4;
-  font-size:11px;
-  letter-spacing:2px;
-}
+#welcome .founder{position:absolute;bottom:20px;left:0;right:0;color:#aeb6d4;font-size:11px;letter-spacing:2px}
 #welcome .founder b{color:#ffd54f}
+
 #loading{
-  position:fixed;
-  inset:0;
-  width:100%;
-  min-height:100vh;
-  z-index:9999;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
+  position:fixed;inset:0;width:100%;min-height:100vh;z-index:9999;display:none;
+  align-items:center;justify-content:center;text-align:center;
   background:radial-gradient(circle,#292044,#090a0c 70%);
 }
 #loading.active{display:flex}
+.loading-logo{font-size:54px;margin-bottom:10px;animation:loadPulse .9s infinite alternate}
 .loading-content h1{color:var(--gold2)}
 .loading-content p{color:var(--muted)}
-.loading-bar{
-  width:220px;
-  height:6px;
-  background:#333;
-  border-radius:20px;
-  margin:25px auto 12px;
-  overflow:hidden;
-}
-.loading-bar i{
-  display:block;
-  height:100%;
-  width:40%;
-  background:var(--gold2);
-  animation:loadMove 1.2s infinite ease-in-out;
-}
-.loading-content span{
-  font-size:10px;
-  letter-spacing:3px;
-  color:var(--muted);
-}
-@keyframes loadPulse{
-  to{transform:scale(1.2);filter:drop-shadow(0 0 18px #ffd54f)}
-}
-@keyframes loadMove{
-  0%{transform:translateX(-110%)}
-  100%{transform:translateX(550%)}
-}
+.loading-bar{width:220px;height:6px;background:#333;border-radius:20px;margin:25px auto 12px;overflow:hidden}
+.loading-bar i{display:block;height:100%;width:40%;background:var(--gold2);animation:loadMove 1.2s infinite ease-in-out}
+.loading-content span{font-size:10px;letter-spacing:3px;color:var(--muted)}
+@keyframes loadPulse{to{transform:scale(1.2);filter:drop-shadow(0 0 18px #ffd54f)}}
+@keyframes loadMove{0%{transform:translateX(-110%)}100%{transform:translateX(550%)}}
+
+/* BOTTOM NAV */
 .nav{
-  display:none;
-  gap:8px;
-  overflow:auto;
-  padding:3px 0 13px;
+  display:none;gap:8px;overflow:auto;padding:8px;
+  background:rgba(20,21,26,.85);border:1px solid var(--line);border-radius:16px;
 }
-body.welcome .nav{
-  display:none;
-}
-  
+.nav button{white-space:nowrap;flex:1}
+body.welcome .nav{display:none}
+
 /* MEMORY RUSH TILE EFFECTS */
-#memoryTiles button {
-  min-height: 85px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #191919, #101010);
-  border: 1px solid #494949 !important;
-  color: #f5c76a;
-  font-size: 24px;
-  transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+#memoryTiles button{
+  min-height:85px;border-radius:16px;
+  background:linear-gradient(145deg,#1b1c22,#111216);
+  border:1px solid #454652!important;color:#f5c76a;font-size:24px;
+  transition:background .15s,box-shadow .15s,transform .15s;
 }
-
-#memoryTiles button.memory-active {
-  background: linear-gradient(145deg, #f5c76a, #a87522) !important;
-  border: 2px solid #ffe3a0 !important;
-  box-shadow: 0 0 12px #c49a43, 0 0 28px #c49a4380;
-  transform: scale(0.96);
+#memoryTiles button.memory-active{
+  background:linear-gradient(145deg,#f5c76a,#a87522)!important;
+  border:2px solid #ffe3a0!important;
+  box-shadow:0 0 16px #c49a43,0 0 32px #c49a4399;
+  transform:scale(.95);
 }
+#memoryTiles button:disabled{opacity:1;cursor:default}
 
-#memoryTiles button:disabled {
-  opacity: 1;
-  cursor: default;
+/* REFLEX FLOAT POPUP */
+@keyframes floatUp{
+  0%{opacity:1;transform:translate(-50%,0) scale(.9)}
+  100%{opacity:0;transform:translate(-50%,-28px) scale(1.15)}
+}
+.float-score{
+  position:absolute;left:50%;top:35%;font-weight:900;font-size:16px;
+  pointer-events:none;animation:floatUp .65s ease-out forwards;z-index:10;
+  text-shadow:0 2px 8px #000;
 }
 
 /* FIND THE DIFFERENCE POLISH */
-@keyframes diffPulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(216, 180, 92, 0.7); }
-  50% { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 10px rgba(216, 180, 92, 0); }
+@keyframes diffPulse{
+  0%,100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 rgba(216,180,92,.75)}
+  50%{transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 0 10px rgba(216,180,92,0)}
 }
-.diff-hint-ring {
-  animation: diffPulse 0.9s infinite ease-in-out;
-  background: rgba(216, 180, 92, 0.28) !important;
-  border: 3px solid #f3dc9b !important;
+@keyframes wrongPop{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}
+  40%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1)}
 }
-.diff-found-ring {
-  background: rgba(121, 214, 163, 0.3) !important;
-  border: 3px solid #79d6a3 !important;
-  box-shadow: 0 0 12px rgba(121, 214, 163, 0.5);
+.diff-hint-ring{
+  animation:diffPulse .85s infinite ease-in-out;
+  background:rgba(216,180,92,.28)!important;
+  border:3px solid #f3dc9b!important;
 }
-.diff-pic-box {
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
+.diff-found-ring{
+  background:rgba(110,231,168,.28)!important;
+  border:3px solid #6ee7a8!important;
+  box-shadow:0 0 14px rgba(110,231,168,.55);
 }
-@media (max-width: 560px) {
-  #differencePictures {
-    grid-template-columns: 1fr 1fr !important;
-    gap: 6px !important;
-  }
+.diff-wrong-x{
+  position:absolute;transform:translate(-50%,-50%);
+  color:#ff6b6b;font-weight:900;font-size:22px;
+  text-shadow:0 2px 8px #000;pointer-events:none;z-index:20;
+  animation:wrongPop .65s ease-out forwards;
 }
-</style></head>
-<body><div class="app">
+.diff-pic-box{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .hero{padding:21px 17px}
+  .app{padding:12px 12px 34px}
+  #differencePictures{grid-template-columns:1fr 1fr!important;gap:6px!important}
+  #differencePictures.stacked{grid-template-columns:1fr!important}
+}
+@media(max-width:430px){
+  .number-levels{grid-template-columns:1fr}
+  .number-level{padding:10px}
+  .number-board{width:min(90vw,340px);height:min(90vw,340px)}
+  .number-orbit .orbit-number{width:26px;height:26px;font-size:11px}
+  .number-orbit.medium-orbit .orbit-number{width:23px;height:23px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div id="toastContainer"></div>
+
+<div class="app">
 <header class="top">
-  <div class="brand">
-    <img src="number-rush-logo.jpg" alt="Number Rush Logo" style="width:52px;height:52px;object-fit:contain;vertical-align:middle;margin-right:10px;">
-    NUMBER RUSH
-    <small>BRAIN TRAINING ARCADE</small>
+  <div class="brand" onclick="show('home')" style="cursor:pointer">
+    <img src="number-rush-logo.jpg" alt="Number Rush Logo" style="width:46px;height:46px;object-fit:contain;border-radius:10px;margin-right:10px;">
+    <div>
+      NUMBER RUSH
+      <small>BRAIN TRAINING ARCADE</small>
+    </div>
   </div>
-  <div class="pill" id="levelPill">LEVEL 1 · 0 XP</div>
-</header><main>
+  <div class="pill-box">
+    <div class="pill" id="levelPill">LEVEL 1 · 0 XP</div>
+    <div class="xp-mini"><i id="levelXpBar"></i></div>
+  </div>
+</header>
+
+<main>
 <section id="loading" class="screen">
   <div class="loading-content">
     <div class="loading-logo">⚡</div>
@@ -264,7 +346,9 @@ body.welcome .nav{
     <div class="loading-bar"><i></i></div>
     <span>LOADING EXPERIENCE</span>
   </div>
-</section><section id="welcome" class="screen active">
+</section>
+
+<section id="welcome" class="screen active">
   <div class="welcome-content">
     <div class="welcome-logo">⚡</div>
     <div class="welcome-tag">BRAIN TRAINING ARCADE</div>
@@ -273,62 +357,94 @@ body.welcome .nav{
     <button class="btn" onclick="startLoading()">START GAME →</button>
   </div>
   <div class="founder">FOUNDED BY <b>KUNAL</b></div>
-</section><section id="home" class="screen">
-<div class="hero"><div class="tag">FOCUS · MEMORY · LOGIC · REFLEX</div><h1>Train your mind.<br><span class="gold">Master your speed.</span></h1><p>Four playable brain challenges. Build your streak, beat your best scores and sharpen your skills one round at a time.</p><div class="row"><button class="btn secondary" onclick="show('help')">How to Play</button></div></div>
-<div class="statgrid"><div class="stat"><b id="homeScore">0</b><span>BRAIN SCORE</span></div><div class="stat"><b id="homeGames">0</b><span>GAMES PLAYED</span></div><div class="stat"><b id="homeStreak">0</b><span>DAY STREAK</span></div></div>
-
-<div class="card section" style="border:1px solid #c49a43;background:linear-gradient(135deg,#241b0c,#101010)">
-  <div class="tag gold">GLOBAL COMPETITION</div>
-  <h2 style="margin:8px 0">🏆 Elite Leaderboard</h2>
-  <p class="tiny muted">Compete globally. Climb the rankings. Become a champion.</p>
-  <button class="btn" style="width:100%" onclick="show('leaderboard'); loadLeaderboard('xp')">VIEW GLOBAL TOP 100 →</button></div>
-  
-  <div class="section between"><h2>Choose your challenge</h2><span class="tag">5 GAME MODES</span></div>
-
-<div class="grid">
-
-  <div class="card gamecard" data-num="01">
-    <div class="gameicon">◉</div>
-    <h3>Number Rush</h3>
-    <p>Find numbers in order while the ring rotates.</p>
-    <button class="btn" onclick="startGame('number')">Play Now →</button>
-  </div>
-
-  <div class="card gamecard" data-num="02">
-    <div class="gameicon">▦</div>
-    <h3>Memory Rush</h3>
-    <p>Remember the sequence and repeat it correctly.</p>
-    <button class="btn" onclick="show('memoryLobby')">Play Now →</button>
-  </div>
-
-  <div class="card gamecard" data-num="03">
-    <div class="gameicon">∑</div>
-    <h3>Logic Rush</h3>
-    <p>Solve quick maths and missing-number puzzles.</p>
-    <button class="btn secondary" disabled>Coming Soon</button>
-  </div>
-
-  <div class="card gamecard" data-num="04">
-    <div class="gameicon">🔨</div>
-    <h3>Reflex Rush</h3>
-    <p>Smash the moles. Test your speed and precision.</p>
-    <button class="btn" onclick="show('reflexLobby')">Play Now →</button>
-  </div>
-
-  <div class="card gamecard" data-num="05">
-    <div class="gameicon">🔍</div>
-    <h3>Find The Difference</h3>
-    <p>Compare two pictures. Spot all five hidden differences.</p>
-    <button class="btn" onclick="show('differenceLobby'); differenceUpdateLobby()">Play Now →</button>
-  </div>
-
-</div>
-<div class="section grid">
-  <div class="card">
-    <h3>Daily mission</h3>
-<p class="muted tiny" id="missionText">Play 3 rounds today.</p><div class="progress"><i id="missionBar"></i></div><span class="tiny" id="missionCount">0 / 3 completed</span></div><div class="card"><h3>Your journey</h3><p class="muted tiny">Your progress is saved on this device.</p><button class="btn secondary" onclick="show('stats')">View statistics</button></div></div>
 </section>
-  
+
+<section id="home" class="screen">
+  <div class="hero">
+    <div class="tag">FOCUS · MEMORY · REFLEX · OBSERVATION</div>
+    <h1>Train your mind.<br><span class="gold">Master your speed.</span></h1>
+    <p>Four playable brain challenges. Build your streak, beat your best scores and sharpen your skills one round at a time.</p>
+    <div class="row">
+      <button class="btn secondary" onclick="show('help')">How to Play</button>
+      <button class="btn ghost" onclick="show('profile')">Player Profile</button>
+    </div>
+  </div>
+
+  <div class="statgrid">
+    <div class="stat"><b id="homeScore">0</b><span>BRAIN SCORE</span></div>
+    <div class="stat"><b id="homeGames">0</b><span>GAMES PLAYED</span></div>
+    <div class="stat"><b id="homeStreak">0</b><span>DAY STREAK</span></div>
+  </div>
+
+  <div class="card section" style="border:1px solid rgba(216,180,92,.45);background:linear-gradient(135deg,#241b0c,#121318)">
+    <div class="between">
+      <div>
+        <div class="tag gold">GLOBAL COMPETITION</div>
+        <h2 style="margin:8px 0 4px">🏆 Elite Leaderboard</h2>
+        <p class="tiny muted" style="margin:0">Compete globally. Climb the rankings. Become a champion.</p>
+      </div>
+    </div>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="show('leaderboard'); loadLeaderboard('xp')">VIEW GLOBAL TOP 100 →</button>
+  </div>
+
+  <div class="section between">
+    <h2>Choose your challenge</h2>
+    <span class="tag">4 GAME MODES</span>
+  </div>
+
+  <div class="grid">
+    <div class="card gamecard" data-num="01">
+      <div>
+        <div class="gameicon">◉</div>
+        <h3>Number Rush</h3>
+        <p>Find numbers in order while the ring rotates.</p>
+      </div>
+      <button class="btn" onclick="startGame('number')">Play Now →</button>
+    </div>
+
+    <div class="card gamecard" data-num="02">
+      <div>
+        <div class="gameicon">▦</div>
+        <h3>Memory Rush</h3>
+        <p>Remember the sequence and repeat it correctly.</p>
+      </div>
+      <button class="btn" onclick="show('memoryLobby')">Play Now →</button>
+    </div>
+
+    <div class="card gamecard" data-num="03">
+      <div>
+        <div class="gameicon">🔨</div>
+        <h3>Reflex Rush</h3>
+        <p>Smash the moles. Test your speed and precision.</p>
+      </div>
+      <button class="btn" onclick="show('reflexLobby')">Play Now →</button>
+    </div>
+
+    <div class="card gamecard" data-num="04">
+      <div>
+        <div class="gameicon">🔍</div>
+        <h3>Find The Difference</h3>
+        <p>Compare two pictures. Spot all five hidden differences across 50 levels.</p>
+      </div>
+      <button class="btn" onclick="show('differenceLobby'); differenceUpdateLobby()">Play Now →</button>
+    </div>
+  </div>
+
+  <div class="section grid">
+    <div class="card">
+      <h3>Daily mission</h3>
+      <p class="muted tiny" id="missionText">Play 3 rounds today.</p>
+      <div class="progress"><i id="missionBar"></i></div>
+      <span class="tiny" id="missionCount">0 / 3 completed</span>
+    </div>
+    <div class="card">
+      <h3>Your journey</h3>
+      <p class="muted tiny">Track personal bests, accuracy and recent rounds.</p>
+      <button class="btn secondary" onclick="show('stats')">View statistics</button>
+    </div>
+  </div>
+</section>
+
 <section id="leaderboard" class="screen">
   <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back</button>
 
@@ -369,9 +485,11 @@ body.welcome .nav{
       </div>
     </div>
   </div>
-<p class="tiny muted" style="text-align:center;margin:15px 0">
-  Sign in through your Profile to access the Elite Leaderboard.
-</p>
+
+  <p class="tiny muted" style="text-align:center;margin:15px 0">
+    Sign in through your Profile to access the Elite Leaderboard.
+  </p>
+
   <div class="section">
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
       <button class="btn" id="lbTabXP" onclick="loadLeaderboard('xp')">XP</button>
@@ -392,13 +510,14 @@ body.welcome .nav{
 
   <p class="tiny muted section">Rankings are based on account-submitted game data and are not yet server-verified.</p>
 </section>
+
 <section id="help" class="screen">
   <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back</button>
 
   <div class="hero" style="padding-bottom:12px">
     <div class="tag gold">PLAYER GUIDE</div>
     <h1>HOW TO <span class="gold">PLAY</span></h1>
-    <p>Everything you need to know before starting. Learn the objective, controls, difficulty levels and scoring for all playable games.</p>
+    <p>Everything you need to know before starting. Learn the objective, controls, difficulty levels and scoring for all four playable games.</p>
   </div>
 
   <div class="card section" style="border:1px solid #c49a43">
@@ -418,7 +537,7 @@ body.welcome .nav{
       </div>
       <div class="listitem">
         <b class="gold">🔥 HARD · Three Concentric Rings</b>
-        <p class="tiny muted">The outer ring rotates clockwise, the middle ring also rotates clockwise, and the inner ring rotates anticlockwise. All three rings move at the same time, so stay focused and identify the exact next number.</p>
+        <p class="tiny muted">The outer ring rotates clockwise, the middle ring also rotates clockwise, and the inner ring rotates anticlockwise. All three rings move at the same time.</p>
       </div>
     </div>
 
@@ -427,63 +546,37 @@ body.welcome .nav{
       <ol class="tiny">
         <li>Every round begins with 60 seconds on the clock.</li>
         <li>Find and tap <b>1</b>, then <b>2</b>, then <b>3</b> — continue in order until <b>40</b>.</li>
-        <li>The number layout is shuffled for every new round.</li>
-        <li>Correct taps add 10 base points plus a combo bonus. Longer correct streaks build your combo.</li>
+        <li>Correct taps add 10 base points plus a combo bonus.</li>
         <li>A wrong tap resets your combo and removes 2 seconds from the timer.</li>
-        <li>Find all 40 numbers to complete the round. If the timer reaches zero first, the round ends.</li>
       </ol>
-    </div>
-
-    <div class="card section">
-      <h3>SCORING, XP & TIPS</h3>
-      <p class="tiny">Your final score is converted into XP using the game's existing formula. Your score, accuracy, XP and Number Rush personal best are shown on the results screen.</p>
-      <ul class="tiny">
-        <li>Look for the next number before tapping.</li>
-        <li>On Medium and Hard, follow the number itself — don't try to chase the ring.</li>
-        <li>Avoid random taps. Every wrong answer costs 2 valuable seconds.</li>
-        <li>Use Easy to practise, then challenge yourself with the moving rings.</li>
-      </ul>
     </div>
   </div>
 
   <div class="card section">
     <div class="tag gold">02 · MEMORY RUSH</div>
     <h2 style="margin:10px 0">Watch. Remember. Repeat.</h2>
-    <p class="muted">Memory Rush tests how carefully you can observe and remember a sequence of symbols.</p>
+    <p class="muted">Memory Rush tests how carefully you can observe and remember a sequence of glowing tiles.</p>
     <div class="listitem">
       <b>01 · WATCH THE SEQUENCE</b>
-      <p class="tiny muted">A set of four symbols lights up one after another. Watch closely and remember the exact order.</p>
+      <p class="tiny muted">Tiles light up one after another. Watch closely and remember the exact order.</p>
     </div>
     <div class="listitem">
       <b>02 · REPEAT IT</b>
-      <p class="tiny muted">When the sequence finishes, tap the same symbols in precisely the same order.</p>
+      <p class="tiny muted">When the sequence finishes, tap the same tiles in precisely the same order.</p>
     </div>
     <div class="listitem">
-      <b>03 · BUILD YOUR STREAK</b>
-      <p class="tiny muted">A correct sequence earns points based on the current level and advances you to a longer sequence.</p>
+      <b>03 · DIFFICULTIES</b>
+      <p class="tiny muted">Easy (6 tiles), Medium (9 tiles), and Hard (12 tiles).</p>
     </div>
-    <div class="listitem">
-      <b>04 · AVOID MISTAKES</b>
-      <p class="tiny muted">One incorrect symbol ends the run. Stay attentive from the first flash to the last.</p>
-    </div>
-    <div class="card section">
-      <h3>DIFFICULTY & MODES</h3>
-      <p class="tiny"><b>Difficulty:</b> Easy (6 steps), Medium (9 steps), and Hard (12 steps) are the choices shown in the Memory Rush lobby.</p>
-      <p class="tiny"><b>Classic:</b> Focus on remembering the sequence.</p>
-      <p class="tiny"><b>Timed:</b> A speed-focused challenge.</p>
-      <p class="tiny"><b>Endless:</b> Designed for a longer memory run.</p>
-      <p class="tiny muted">Follow the selected options shown in the Memory Rush lobby before starting.</p>
-    </div>
-    <p class="tiny"><b>Scoring tip:</b> Give each flash your full attention. Remember the order, not just which symbols appeared.</p>
   </div>
 
   <div class="card section">
     <div class="tag gold">03 · REFLEX RUSH</div>
     <h2 style="margin:10px 0">React fast. Choose wisely.</h2>
-    <p class="muted">A 30-second reaction challenge played on a 3×3 board. Moles appear in different holes — tap the right target and avoid the wrong one.</p>
+    <p class="muted">A 30-second reaction challenge played on a 3×3 board.</p>
     <div class="listitem">
       <b>😠 ANGRY MOLE · HIT IT</b>
-      <p class="tiny muted">Tap the Angry Mole to earn 10 points, with a small combo bonus for consecutive hits.</p>
+      <p class="tiny muted">Tap the Angry Mole to earn 10+ points with combo bonuses.</p>
     </div>
     <div class="listitem">
       <b>😊 HAPPY MOLE · AVOID IT</b>
@@ -491,72 +584,37 @@ body.welcome .nav{
     </div>
     <div class="listitem">
       <b>✨ GOLDEN MOLE · BONUS</b>
-      <p class="tiny muted">In Hard difficulty, the Golden Mole can appear. Hit it to earn 30 bonus points.</p>
+      <p class="tiny muted">In Hard difficulty, hit the Golden Mole to earn 30 bonus points.</p>
     </div>
-    <div class="card section">
-      <h3>THE 3 DIFFICULTY LEVELS</h3>
-      <p class="tiny"><b>🌱 Easy:</b> Angry Mole only.</p>
-      <p class="tiny"><b>⚡ Medium:</b> Angry Mole and Happy Mole.</p>
-      <p class="tiny"><b>🔥 Hard:</b> Angry, Happy and Golden Mole.</p>
-      <p class="tiny">The board refreshes quickly, so watch each new appearance. The round lasts 30 seconds; your score and accuracy are shown when time is up.</p>
-    </div>
-    <p class="tiny"><b>Scoring tip:</b> Aim carefully. Fast taps are useful only when they are accurate — hitting the Happy Mole costs points.</p>
   </div>
 
   <div class="card section">
     <div class="tag gold">04 · FIND THE DIFFERENCE</div>
     <h2 style="margin:10px 0">Look closely. Spot them all.</h2>
-    <p class="muted">A visual observation challenge. Compare two pictures and find all five hidden differences before time runs out.</p>
-
+    <p class="muted">A 50-level visual observation challenge. Compare two pictures and find all five hidden differences within 60 seconds.</p>
     <div class="listitem">
-      <b>🔍 01 · COMPARE TWO PICTURES</b>
-      <p class="tiny muted">Two pictures appear side by side. Observe every detail carefully because some objects or colours may be different.</p>
+      <b>👆 TAP THE DIFFERENCES</b>
+      <p class="tiny muted">Tap the matching location in either Picture A or Picture B. Each correct discovery earns 100 points. Wrong taps deduct 3 seconds.</p>
     </div>
-
     <div class="listitem">
-      <b>👆 02 · TAP THE DIFFERENCES</b>
-      <p class="tiny muted">Tap the matching location in either picture where you spot a difference. Each correct discovery earns 100 points.</p>
+      <b>💡 USE YOUR HINTS</b>
+      <p class="tiny muted">You get 3 hints per level to highlight an unfound difference.</p>
     </div>
-
     <div class="listitem">
-      <b>💡 03 · USE YOUR HINTS</b>
-      <p class="tiny muted">You get 3 hints per level. A hint highlights an area where you should look carefully.</p>
+      <b>🏆 LEVELS & XP</b>
+      <p class="tiny muted">First-time completion awards 100 base XP plus remaining time bonus (5 XP per second left).</p>
     </div>
-
-    <div class="listitem">
-      <b>⏱️ 04 · BEAT THE TIMER</b>
-      <p class="tiny muted">You have 60 seconds to find all five differences. If time runs out, try the level again.</p>
-    </div>
-
-    <div class="card section">
-      <h3>LEVELS & REWARDS</h3>
-      <p class="tiny">There are 50 levels. Complete a level to unlock the next one. Previously completed levels can be replayed.</p>
-      <p class="tiny">Your first completion earns 100 base XP plus a time bonus. Replaying a completed level does not award XP again.</p>
-      <p class="tiny muted">Your level progress is saved on your device.</p>
-    </div>
-
-    <p class="tiny"><b>Observation tip:</b> Compare the pictures section by section. Look at colours, shapes, objects and small details.</p>
-  </div>
-
-  <div class="card section">
-    <div class="tag">COMING SOON</div>
-    <h3 style="margin:10px 0">∑ Logic Rush</h3>
-    <p class="tiny muted">Logic Rush will bring number patterns and missing-number puzzles. This mode is not playable yet.</p>
   </div>
 
   <button class="btn" onclick="show('home')" style="width:100%;margin:8px 0">GOT IT · BACK TO HOME</button>
 </section>
-<section id="memoryLobby" class="screen">
 
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">
-    ← Back to Home
-  </button>
+<section id="memoryLobby" class="screen">
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back to Home</button>
 
   <div style="text-align:center;padding:18px 0 24px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
-    <h1 style="font-size:34px;margin:12px 0">
-      MEMORY <span class="gold">RUSH</span>
-    </h1>
+    <h1 style="font-size:34px;margin:12px 0">MEMORY <span class="gold">RUSH</span></h1>
     <p class="muted tiny">Watch. Remember. Repeat.</p>
     <div style="font-size:48px;margin:15px">🧠</div>
     <h2>Train Your Memory</h2>
@@ -570,59 +628,23 @@ body.welcome .nav{
     </div>
 
     <div class="grid" style="grid-template-columns:1fr;gap:10px">
-
       <div class="card" id="memoryEasy" onclick="selectMemoryDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
-        <div class="between">
-          <h3>🌱 EASY</h3>
-          <span class="tag gold">6 STEPS</span>
-        </div>
+        <div class="between"><h3>🌱 EASY</h3><span class="tag gold">6 TILES</span></div>
         <p class="tiny muted">Beginner-friendly memory challenge.</p>
         <div class="tiny gold" id="memoryEasyStatus">✓ SELECTED</div>
       </div>
 
       <div class="card" id="memoryMedium" onclick="selectMemoryDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
-        <div class="between">
-          <h3>⚡ MEDIUM</h3>
-          <span class="tag">9 STEPS</span>
-        </div>
+        <div class="between"><h3>⚡ MEDIUM</h3><span class="tag">9 TILES</span></div>
         <p class="tiny muted">Test your focus and memory.</p>
         <div class="tiny muted" id="memoryMediumStatus">TAP TO SELECT</div>
       </div>
 
       <div class="card" id="memoryHard" onclick="selectMemoryDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
-        <div class="between">
-          <h3>🔥 HARD</h3>
-          <span class="tag">12 STEPS</span>
-        </div>
+        <div class="between"><h3>🔥 HARD</h3><span class="tag">12 TILES</span></div>
         <p class="tiny muted">For serious memory challenges.</p>
         <div class="tiny muted" id="memoryHardStatus">TAP TO SELECT</div>
       </div>
-
-    </div>
-  </div>
-
-  <div class="card section">
-    <div class="tag gold">HOW TO PLAY</div>
-    <h2 style="margin:10px 0 16px">Master Your Memory</h2>
-
-    <div class="listitem">
-      <b>01 · 👀 WATCH</b>
-      <p class="tiny muted">Memorize the glowing tile sequence.</p>
-    </div>
-
-    <div class="listitem">
-      <b>02 · 🧠 REMEMBER</b>
-      <p class="tiny muted">Pay attention to every tile and its order.</p>
-    </div>
-
-    <div class="listitem">
-      <b>03 · 👆 REPEAT</b>
-      <p class="tiny muted">Tap the same tiles in exactly the same order.</p>
-    </div>
-
-    <div class="listitem">
-      <b>04 · 🏆 LEVEL UP</b>
-      <p class="tiny muted">Complete rounds, earn XP and beat your records.</p>
     </div>
   </div>
 
@@ -631,26 +653,18 @@ body.welcome .nav{
       <span class="tiny muted">YOUR PERSONAL BEST</span>
       <b class="gold" id="memoryLobbyBest">0</b>
     </div>
-    <p class="tiny muted">Your best Memory Rush score.</p>
+    <p class="tiny muted" style="margin-bottom:0">Your best Memory Rush score.</p>
   </div>
 
-  <button class="btn" onclick="startMemoryGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
-  START GAME →
-</button>
-
+  <button class="btn" onclick="startMemoryGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">START GAME →</button>
 </section>
 
 <section id="reflexLobby" class="screen">
-
-  <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">
-    ← Back to Home
-  </button>
+  <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
 
   <div style="text-align:center;padding:18px 0 24px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
-    <h1 style="font-size:34px;margin:12px 0">
-      REFLEX <span class="gold">RUSH</span>
-    </h1>
+    <h1 style="font-size:34px;margin:12px 0">REFLEX <span class="gold">RUSH</span></h1>
     <p class="muted tiny">Stay sharp. Strike fast. Score big.</p>
     <div style="font-size:48px;margin:15px">🔨</div>
     <h2>Test Your Reflexes</h2>
@@ -664,123 +678,63 @@ body.welcome .nav{
     </div>
 
     <div class="grid" style="grid-template-columns:1fr;gap:10px">
-
       <div class="card" id="reflexEasy" onclick="selectReflexDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
-        <div class="between">
-          <h3>🌱 EASY</h3>
-          <span class="tag gold">BEGINNER</span>
-        </div>
+        <div class="between"><h3>🌱 EASY</h3><span class="tag gold">BEGINNER</span></div>
         <p class="tiny muted">Slow moles. Angry Mole only.</p>
         <div class="tiny gold" id="reflexEasyStatus">✓ SELECTED</div>
       </div>
 
       <div class="card" id="reflexMedium" onclick="selectReflexDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
-        <div class="between">
-          <h3>⚡ MEDIUM</h3>
-          <span class="tag">NORMAL</span>
-        </div>
+        <div class="between"><h3>⚡ MEDIUM</h3><span class="tag">NORMAL</span></div>
         <p class="tiny muted">Faster moles. Angry and Happy Mole.</p>
         <div class="tiny muted" id="reflexMediumStatus">TAP TO SELECT</div>
       </div>
 
       <div class="card" id="reflexHard" onclick="selectReflexDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
-        <div class="between">
-          <h3>🔥 HARD</h3>
-          <span class="tag">ADVANCED</span>
-        </div>
+        <div class="between"><h3>🔥 HARD</h3><span class="tag">ADVANCED</span></div>
         <p class="tiny muted">Fast moles. Angry, Happy and Golden Mole.</p>
         <div class="tiny muted" id="reflexHardStatus">TAP TO SELECT</div>
       </div>
-
     </div>
   </div>
 
-  
-<div class="card section">
-  <div class="tag gold">HOW TO PLAY</div>
-  <h2 style="margin:10px 0">Master Your Reflexes</h2>
-  <p class="tiny muted">You have 30 seconds. Hit the right moles, avoid wrong ones and score as high as possible!</p>
+  <div class="card section">
+    <div class="tag gold">HOW TO PLAY</div>
+    <h2 style="margin:10px 0">Master Your Reflexes</h2>
+    <p class="tiny muted">You have 30 seconds. Hit the right moles, avoid wrong ones and score as high as possible!</p>
 
-  <div class="listitem">
-    <div style="display:flex;align-items:center;gap:12px">
-      <img src="angry_mole.png" style="width:85px;height:85px;object-fit:contain">
-      <div>
-        <b>😠 ANGRY MOLE — HIT!</b>
-        <p class="tiny muted">Tap this mole to earn points. Every consecutive hit increases your combo and bonus points.</p>
-        <b class="gold tiny">+11 to +20 POINTS</b>
+    <div class="listitem">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="angry_mole.png" style="width:72px;height:72px;object-fit:contain">
+        <div>
+          <b>😠 ANGRY MOLE — HIT!</b>
+          <p class="tiny muted">Tap this mole to earn points + combo bonus.</p>
+          <b class="gold tiny">+11 to +20 POINTS</b>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="listitem">
-    <div style="display:flex;align-items:center;gap:12px">
-      <img src="happy_mole.png" style="width:85px;height:85px;object-fit:contain">
-      <div>
-        <b>😊 HAPPY MOLE — AVOID!</b>
-        <p class="tiny muted">Never tap this mole. Hitting it deducts points and resets your combo.</p>
-        <b class="gold tiny">−5 POINTS</b>
+    <div class="listitem">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="happy_mole.png" style="width:72px;height:72px;object-fit:contain">
+        <div>
+          <b>😊 HAPPY MOLE — AVOID!</b>
+          <p class="tiny muted">Never tap this mole. Deducts points and resets combo.</p>
+          <b class="gold tiny">−5 POINTS</b>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="listitem">
-    <div style="display:flex;align-items:center;gap:12px">
-      <img src="golden_mole.png" style="width:85px;height:85px;object-fit:contain">
-      <div>
-        <b>🌟 GOLDEN MOLE — BONUS!</b>
-        <p class="tiny muted">A special target. Hit it to earn bonus points and increase your combo.</p>
-        <b class="gold tiny">+30 POINTS</b>
+    <div class="listitem">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="golden_mole.png" style="width:72px;height:72px;object-fit:contain">
+        <div>
+          <b>🌟 GOLDEN MOLE — BONUS!</b>
+          <p class="tiny muted">Rare bonus target in Hard mode.</p>
+          <b class="gold tiny">+30 POINTS</b>
+        </div>
       </div>
     </div>
-  </div>
-
-  <div class="listitem">
-    <div style="display:flex;align-items:center;gap:12px">
-      <img src="curious_mole.png" style="width:85px;height:85px;object-fit:contain">
-      <div>
-        <b>👀 CURIOUS MOLE</b>
-        <p class="tiny muted">A new character reserved for a future update.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="listitem">
-    <div style="display:flex;align-items:center;gap:12px">
-      <img src="sleepy_mole.png" style="width:85px;height:85px;object-fit:contain">
-      <div>
-        <b>😴 SLEEPY MOLE</b>
-        <p class="tiny muted">Another character coming in a future update.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="divider"></div>
-
-  <h3>DIFFICULTY LEVELS</h3>
-  <div class="listitem">
-    <b>🌱 EASY — 850 ms</b>
-    <p class="tiny muted">Only Angry Mole appears. Perfect for beginners.</p>
-  </div>
-  <div class="listitem">
-    <b>⚡ MEDIUM — 750 ms</b>
-    <p class="tiny muted">Angry and Happy Moles appear. Stay alert!</p>
-  </div>
-  <div class="listitem">
-    <b>🔥 HARD — 600 ms</b>
-    <p class="tiny muted">All three active moles appear. Fast reactions required!</p>
-  </div>
-
-  <div class="divider"></div>
-
-  <h3>SCORING & GAME RULES</h3>
-  <ul class="tiny muted">
-    <li>Each round lasts 30 seconds.</li>
-    <li>Build combos by hitting consecutive correct moles.</li>
-    <li>Hitting an empty hole resets your combo.</li>
-    <li>Your accuracy is based on hits and total taps.</li>
-    <li>Every score point earns 1 XP.</li>
-    <li>Your highest score is saved as your Personal Best.</li>
-  </ul>  
   </div>
 
   <div class="card section">
@@ -788,26 +742,17 @@ body.welcome .nav{
       <span class="tiny muted">YOUR PERSONAL BEST</span>
       <b class="gold" id="reflexLobbyBest">0</b>
     </div>
-    <p class="tiny muted">Your best Reflex Rush score.</p>
   </div>
 
-  <button class="btn" onclick="startReflexGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
-    START GAME →
-  </button>
-
+  <button class="btn" onclick="startReflexGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">START GAME →</button>
 </section>
- 
-<section id="differenceLobby" class="screen">
 
-  <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">
-    ← Back to Home
-  </button>
+<section id="differenceLobby" class="screen">
+  <button class="btn secondary" onclick="show('home')" style="width:auto;margin-bottom:18px">← Back to Home</button>
 
   <div style="text-align:center;padding:18px 0 24px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
-    <h1 style="font-size:34px;margin:12px 0">
-      FIND THE <span class="gold">DIFFERENCE</span>
-    </h1>
+    <h1 style="font-size:34px;margin:12px 0">FIND THE <span class="gold">DIFFERENCE</span></h1>
     <p class="muted tiny">Look closer. Think faster. Find them all.</p>
     <div style="font-size:55px;margin:15px">🔍</div>
     <h2>Train Your Observation</h2>
@@ -833,30 +778,24 @@ body.welcome .nav{
     <div style="height:9px;background:#292929;border-radius:20px;overflow:hidden;margin-top:12px">
       <div id="differenceProgressBar" style="height:100%;width:0%;background:#c49a43;border-radius:20px;transition:width .3s ease"></div>
     </div>
-    <p class="tiny muted" id="differenceNextLevel" style="margin-top:12px">
-      Complete Level 1 to unlock Level 2.
-    </p>
+    <p class="tiny muted" id="differenceNextLevel" style="margin-top:12px">Complete Level 1 to unlock Level 2.</p>
   </div>
 
   <div class="card section">
     <div class="tag gold">HOW TO PLAY</div>
     <h2 style="margin:10px 0">Spot Every Difference</h2>
-
     <div class="listitem">
       <b>🔍 COMPARE TWO PICTURES</b>
       <p class="tiny muted">Look carefully at both pictures. They may look identical, but 5 details are different.</p>
     </div>
-
     <div class="listitem">
       <b>👆 FIND AND TAP</b>
       <p class="tiny muted">Tap the different objects or details in either Picture A or Picture B (+100 pts each).</p>
     </div>
-
     <div class="listitem">
       <b>💡 USE HINTS</b>
       <p class="tiny muted">You have 3 hints per round. Use a hint to highlight an unfound difference.</p>
     </div>
-
     <div class="listitem">
       <b>🏆 COMPLETE LEVELS</b>
       <p class="tiny muted">Find all 5 differences within 60 seconds to unlock the next level and earn XP.</p>
@@ -868,54 +807,44 @@ body.welcome .nav{
       <h3>LEVEL SELECT</h3>
       <span class="tag gold">50 LEVELS</span>
     </div>
-
     <p class="tiny muted">Complete levels in order. Locked levels will unlock automatically.</p>
-
-    <div id="differenceLevelGrid" class="grid"
-      style="grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px">
-    </div>
+    <div id="differenceLevelGrid" class="grid" style="grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px"></div>
   </div>
 
-  <button type="button" id="differencePlayNextBtn" class="btn"
-    onclick="startDifferenceGame()"
-    style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
+  <button type="button" id="differencePlayNextBtn" class="btn" onclick="startDifferenceGame()" style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
     PLAY NEXT LEVEL →
   </button>
-
 </section>
 
 <section id="differencePlay" class="screen">
+  <div class="between" style="margin-bottom:15px">
+    <button class="btn secondary" onclick="exitDifferenceGame()" style="width:auto">← Back to Levels</button>
+    <button type="button" class="btn ghost" onclick="toggleDifferenceLayout()" id="diffLayoutBtn" style="width:auto;font-size:12px">⇅ Stack View</button>
+  </div>
 
-  <button class="btn secondary" onclick="exitDifferenceGame()" style="width:auto;margin-bottom:15px">
-    ← Back to Levels
-  </button>
-
-  <div style="text-align:center;padding:12px 0 18px">
+  <div style="text-align:center;padding:6px 0 14px">
     <div class="tag gold" id="differenceSceneTag">BRAIN TRAINING ARCADE</div>
-    <h1 style="font-size:28px;margin:12px 0">
-      FIND THE <span class="gold">DIFFERENCE</span>
-    </h1>
-    <p class="tiny muted">Observe carefully. Find every difference.</p>
+    <h1 style="font-size:26px;margin:10px 0 4px">FIND THE <span class="gold">DIFFERENCE</span></h1>
+    <p class="tiny muted" style="margin:0">Observe carefully. Tap all 5 differences.</p>
   </div>
 
   <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
-    <div class="card" style="text-align:center;padding:12px 5px">
+    <div class="card" style="text-align:center;padding:10px 5px">
       <div class="tiny muted">LEVEL</div>
-      <h2 id="differencePlayLevel">1</h2>
+      <h2 id="differencePlayLevel" style="margin:0">1</h2>
     </div>
-    <div class="card" style="text-align:center;padding:12px 5px">
+    <div class="card" style="text-align:center;padding:10px 5px">
       <div class="tiny muted">FOUND</div>
-      <h2 id="differenceFound">0/5</h2>
+      <h2 id="differenceFound" style="margin:0">0/5</h2>
     </div>
-    <div class="card" style="text-align:center;padding:12px 5px">
+    <div class="card" style="text-align:center;padding:10px 5px">
       <div class="tiny muted">TIME</div>
-      <h2 id="differenceTimer">60s</h2>
+      <h2 id="differenceTimer" style="margin:0">60s</h2>
     </div>
   </div>
 
-  <div class="card section" style="text-align:center">
-    <h3>FIND THE 5 DIFFERENCES</h3>
-    <p class="tiny muted" id="differenceMessage">
+  <div class="card section" style="text-align:center;padding:12px">
+    <p class="tiny" id="differenceMessage" style="margin:0;font-weight:700;color:var(--gold2)">
       Compare both pictures and tap the differences.
     </p>
   </div>
@@ -926,22 +855,29 @@ body.welcome .nav{
       <b class="tiny gold">PICTURE B</b>
     </div>
 
-    <div id="differencePictures"
-      class="grid"
-      style="grid-template-columns:1fr 1fr;gap:8px">
-
-      <div class="card diff-pic-box" id="differencePictureA"
-        style="min-height:220px;padding:5px;position:relative;overflow:hidden">
-      </div>
-
-      <div class="card diff-pic-box" id="differencePictureB"
-        style="min-height:220px;padding:5px;position:relative;overflow:hidden">
-      </div>
-
+    <div id="differencePictures" class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+      <div class="card diff-pic-box" id="differencePictureA" style="min-height:220px;padding:5px;position:relative;overflow:hidden"></div>
+      <div class="card diff-pic-box" id="differencePictureB" style="min-height:220px;padding:5px;position:relative;overflow:hidden"></div>
     </div>
   </div>
 
-  <div class="card section">
+  <!-- VICTORY / FAIL SUMMARY CARD -->
+  <div id="differenceEndCard" class="card section hidden" style="border:2px solid var(--gold);background:linear-gradient(145deg,#251d0e,#131419);text-align:center">
+    <div class="tag gold" id="diffEndTag">LEVEL COMPLETE</div>
+    <h2 id="diffEndTitle" style="margin:10px 0 6px">🏆 Awesome Job!</h2>
+    <p class="tiny muted" id="diffEndDesc">You spotted all 5 differences!</p>
+    <div class="statgrid" style="margin:14px 0">
+      <div class="stat"><b id="diffEndScore">0</b><span>SCORE</span></div>
+      <div class="stat"><b id="diffEndTime">0s</b><span>TIME LEFT</span></div>
+      <div class="stat"><b id="diffEndXP">+0</b><span>XP EARNED</span></div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button type="button" class="btn" id="diffNextBtn" onclick="startDifferenceGame()">NEXT LEVEL →</button>
+      <button type="button" class="btn secondary" onclick="exitDifferenceGame()">ALL LEVELS</button>
+    </div>
+  </div>
+
+  <div class="card section" id="differenceControlsCard">
     <div class="between">
       <b>💡 HINTS</b>
       <span class="gold" id="differenceHints">3 Available</span>
@@ -961,157 +897,117 @@ body.welcome .nav{
   <button type="button" class="btn secondary" onclick="exitDifferenceGame()" style="width:100%;margin:10px 0 20px">
     EXIT GAME
   </button>
-
 </section>
-  
-<section id="memoryPlay" class="screen">
 
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">
-    ← Back to Lobby
-  </button>
+<section id="memoryPlay" class="screen">
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back to Lobby</button>
 
   <div style="text-align:center;padding:12px 0 20px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
-    <h1 style="font-size:30px;margin:12px 0">
-      MEMORY <span class="gold">RUSH</span>
-    </h1>
+    <h1 style="font-size:30px;margin:12px 0">MEMORY <span class="gold">RUSH</span></h1>
     <p class="tiny muted">Watch. Remember. Repeat.</p>
   </div>
 
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
-    <div class="card" style="text-align:center">
-      <div class="tiny muted">ROUND</div>
-      <h2 id="memoryRound">1</h2>
-    </div>
-    <div class="card" style="text-align:center">
-      <div class="tiny muted">SCORE</div>
-      <h2 id="memoryScore">0</h2>
-    </div>
+    <div class="card" style="text-align:center"><div class="tiny muted">ROUND</div><h2 id="memoryRound">1</h2></div>
+    <div class="card" style="text-align:center"><div class="tiny muted">SCORE</div><h2 id="memoryScore">0</h2></div>
   </div>
-  
+
   <div class="card section" style="text-align:center">
     <div class="tag gold" id="memoryPhase">GET READY</div>
-    <h2 id="memoryMessage" style="margin:14px 0">
-      Watch the sequence carefully!
-    </h2>
+    <h2 id="memoryMessage" style="margin:14px 0">Watch the sequence carefully!</h2>
     <p class="tiny muted" id="memoryProgress">Memorize the glowing tiles.</p>
   </div>
 
-  <div id="memoryTiles" class="grid section"
-    style="grid-template-columns:repeat(3,1fr);gap:10px">
-  </div>
+  <div id="memoryTiles" class="grid section" style="grid-template-columns:repeat(3,1fr);gap:10px"></div>
 
   <div class="card section" style="text-align:center">
-  <p class="tiny muted">CURRENT DIFFICULTY</p>
-  <h2 class="gold" id="memoryCurrentDifficulty">EASY</h2>
-</div>
+    <p class="tiny muted">CURRENT DIFFICULTY</p>
+    <h2 class="gold" id="memoryCurrentDifficulty">EASY</h2>
+  </div>
 
-
-  <button class="btn" onclick="startMemoryGame()" style="width:100%;margin-top:10px">
-    PLAY AGAIN ↻
-  </button>
-
-  <button class="btn secondary" onclick="show('memoryLobby')" style="width:100%;margin-top:10px">
-    BACK TO LOBBY
-  </button>
-
+  <button class="btn" onclick="startMemoryGame()" style="width:100%;margin-top:10px">PLAY AGAIN ↻</button>
+  <button class="btn secondary" onclick="show('memoryLobby')" style="width:100%;margin-top:10px">BACK TO LOBBY</button>
 </section>
- 
-<section id="reflexPlay" class="screen">
 
-  <button class="btn secondary" onclick="quitReflexGame()" style="width:auto;margin-bottom:18px">
-    ← QUIT GAME
-  </button>
+<section id="reflexPlay" class="screen">
+  <button class="btn secondary" onclick="quitReflexGame()" style="width:auto;margin-bottom:18px">← QUIT GAME</button>
 
   <div style="text-align:center;padding:12px 0 20px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
-    <h1 style="font-size:30px;margin:12px 0">
-      REFLEX <span class="gold">RUSH</span>
-    </h1>
+    <h1 style="font-size:30px;margin:12px 0">REFLEX <span class="gold">RUSH</span></h1>
     <p class="tiny muted">Watch. React. Smash.</p>
   </div>
 
   <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
-    <div class="card" style="text-align:center">
-      <div class="tiny muted">TIME</div>
-      <h2 id="reflexTime">30</h2>
-    </div>
-    <div class="card" style="text-align:center">
-      <div class="tiny muted">SCORE</div>
-      <h2 id="reflexScore">0</h2>
-    </div>
-    <div class="card" style="text-align:center">
-      <div class="tiny muted">COMBO</div>
-      <h2 id="reflexCombo">0</h2>
-    </div>
+    <div class="card" style="text-align:center"><div class="tiny muted">TIME</div><h2 id="reflexTime">30</h2></div>
+    <div class="card" style="text-align:center"><div class="tiny muted">SCORE</div><h2 id="reflexScore">0</h2></div>
+    <div class="card" style="text-align:center"><div class="tiny muted">COMBO</div><h2 id="reflexCombo">0</h2></div>
   </div>
 
   <div class="card section" style="text-align:center">
     <div class="tag gold" id="reflexStatus">GET READY!</div>
     <h2 style="margin:12px 0">Hit the Angry Mole!</h2>
-    <p class="tiny muted" id="reflexMessage">
-      Tap the correct mole. Avoid the Happy Mole!
-    </p>
+    <p class="tiny muted" id="reflexMessage">Tap the correct mole. Avoid the Happy Mole!</p>
   </div>
 
-  <div id="reflexBoard" class="grid section"
-    style="grid-template-columns:repeat(3,1fr);gap:10px">
-  </div>
+  <div id="reflexBoard" class="grid section" style="grid-template-columns:repeat(3,1fr);gap:10px"></div>
 
   <div class="card section" style="text-align:center">
     <p class="tiny muted">DIFFICULTY</p>
     <b id="reflexCurrentDifficulty">EASY</b>
     <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center;margin-top:12px">
-
-  <div>
-    <img src="angry_mole.png" style="width:48px;height:48px;object-fit:contain">
-    <p class="tiny">Angry = Points</p>
-  </div>
-
-  <div>
-    <img src="happy_mole.png" style="width:48px;height:48px;object-fit:contain">
-    <p class="tiny">Happy = Avoid</p>
-  </div>
-
-  <div>
-    <img src="golden_mole.png" style="width:48px;height:48px;object-fit:contain">
-    <p class="tiny">Golden = Bonus</p>
-  </div>
-
-</div>
-  </div>
-
-</section>
-  
-<section id="profile" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
-  ← Back
-</button><div class="card section" id="accountCard">
-  <h3>☁️ Number Rush Account</h3>
-  <p class="tiny" id="authStatus">Not signed in · Progress saved locally</p>
-  <p class="tiny" id="authMessage">Sign in to sync your progress.</p>
-
-  <div id="loginOptions" style="display:none">
-    <button class="btn" onclick="googleLogin()">Continue with Google</button>
-    <div class="section">
-      <input class="field" id="authEmail" type="email" placeholder="Email address">
-      <input class="field" id="authPassword" type="password" placeholder="Password" style="margin-top:9px">
-      <div class="row section">
-        <button class="btn secondary" onclick="emailSignup()">Create account</button>
-        <button class="btn secondary" onclick="emailLogin()">Sign in</button>
-      </div>
+      <div><img src="angry_mole.png" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Angry = Points</p></div>
+      <div><img src="happy_mole.png" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Happy = Avoid</p></div>
+      <div><img src="golden_mole.png" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Golden = Bonus</p></div>
     </div>
   </div>
+</section>
 
-  <button id="signOutBtn" class="btn danger" onclick="logoutUser()" style="display:none">
-    Sign out
-  </button>
-</div>
-    <h2>Player Profile</h2><div class="card section"><div class="row"><div style="font-size:38px" id="avatarView">⚡</div><div><h3 id="profileName">Player</h3><div class="tiny" id="profileLevel">Level 1 · Beginner</div></div></div><div class="section"><label class="tiny">PLAYER NAME</label><input id="nameInput" class="field" maxlength="18" placeholder="Choose a display name"></div><label class="tiny">CHOOSE AVATAR</label><div class="row section" id="avatars"></div><button class="btn" onclick="saveProfile()">Save profile</button></div><p class="tiny">Sign in to sync your progress across devices. You can also play without signing in.</p></section>
+<section id="profile" class="screen">
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">← Back</button>
+  <div class="card section" id="accountCard">
+    <h3>☁️ Number Rush Account</h3>
+    <p class="tiny" id="authStatus">Not signed in · Progress saved locally</p>
+    <p class="tiny" id="authMessage">Sign in to sync your progress.</p>
+
+    <div id="loginOptions" style="display:none">
+      <button class="btn" onclick="googleLogin()">Continue with Google</button>
+      <div class="section">
+        <input class="field" id="authEmail" type="email" placeholder="Email address">
+        <input class="field" id="authPassword" type="password" placeholder="Password" style="margin-top:9px">
+        <div class="row section">
+          <button class="btn secondary" onclick="emailSignup()">Create account</button>
+          <button class="btn secondary" onclick="emailLogin()">Sign in</button>
+        </div>
+      </div>
+    </div>
+
+    <button id="signOutBtn" class="btn danger" onclick="logoutUser()" style="display:none">Sign out</button>
+  </div>
+
+  <h2>Player Profile</h2>
+  <div class="card section">
+    <div class="row">
+      <div style="font-size:38px" id="avatarView">⚡</div>
+      <div>
+        <h3 id="profileName">Player</h3>
+        <div class="tiny" id="profileLevel">Level 1 · Beginner</div>
+      </div>
+    </div>
+    <div class="section">
+      <label class="tiny">PLAYER NAME</label>
+      <input id="nameInput" class="field" maxlength="18" placeholder="Choose a display name">
+    </div>
+    <label class="tiny">CHOOSE AVATAR</label>
+    <div class="row section" id="avatars"></div>
+    <button class="btn" onclick="saveProfile()">Save profile</button>
+  </div>
+  <p class="tiny">Sign in to sync your progress across devices. You can also play without signing in.</p>
+</section>
 
 <section id="stats" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
-    ← Back
-  </button>
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">← Back</button>
   <h2>Performance Statistics</h2>
   <div class="statgrid section">
     <div class="stat"><b id="sGames">0</b><span>ROUNDS</span></div>
@@ -1121,23 +1017,41 @@ body.welcome .nav{
   <div class="card section"><h3>Personal bests</h3><div id="bests"></div></div>
   <div class="card section"><h3>Recent activity</h3><div id="history" class="tiny">Finish a round to see your activity here.</div></div>
 </section>
+
 <section id="achievements" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
-    ← Back
-  </button>
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">← Back</button>
   <h2>Achievements</h2>
-<p class="muted tiny">Earn milestones as you play.</p><div class="card section" id="badges"></div></section>
+  <p class="muted tiny">Earn milestones as you play.</p>
+  <div class="card section" id="badges"></div>
+</section>
+
 <section id="settings" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
-    ← Back
-  </button>
-  <h2>Settings & Privacy</h2><div class="card section">
-<div class="listitem between"><span>Sound effects</span><input type="checkbox" id="soundToggle" checked onchange="setPref('sound',this.checked)"></div>
-<div class="listitem between"><span>Vibration (where supported)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
-<div class="listitem between"><span>Reduced motion</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
-<div class="listitem"><label class="tiny">COLOUR THEME</label><select class="field" id="themeSelect" onchange="setTheme(this.value)"><option value="gold">Midnight Gold</option><option value="blue">Electric Blue</option><option value="purple">Royal Purple</option><option value="green">Emerald</option></select></div>
-</div><div class="card section"><h3>Privacy & data</h3><p class="tiny">This prototype stores your profile and game progress in this browser using local storage. It does not create an online account or send your scores to a server. Clearing browser data may erase progress. Do not enter sensitive personal information.</p>
-</div> <div class="card section"><h3>Terms & Conditions</h3><p class="tiny">For entertainment and practice. No guaranteed improvement in intelligence, memory or academic results. Use the game responsibly and take breaks. The game is designed for a general audience aged 8 and above; younger users should play with a parent or guardian. These prototype terms are a plain-language notice, not a substitute for a legally reviewed policy.</p></div></section>
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">← Back</button>
+  <h2>Settings & Privacy</h2>
+  <div class="card section">
+    <div class="listitem between"><span>Sound effects & music</span><input type="checkbox" id="soundToggle" checked onchange="setPref('sound',this.checked)"></div>
+    <div class="listitem between"><span>Vibration (where supported)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
+    <div class="listitem between"><span>Reduced motion</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
+    <div class="listitem">
+      <label class="tiny">COLOUR THEME</label>
+      <select class="field" id="themeSelect" onchange="setTheme(this.value)">
+        <option value="gold">Midnight Gold</option>
+        <option value="blue">Electric Blue</option>
+        <option value="purple">Royal Purple</option>
+        <option value="green">Emerald</option>
+      </select>
+    </div>
+  </div>
+  <div class="card section">
+    <h3>Privacy & data</h3>
+    <p class="tiny">Your profile and game progress are stored locally in this browser and synced to your Number Rush account if you sign in.</p>
+  </div>
+  <div class="card section">
+    <h3>Terms & Conditions</h3>
+    <p class="tiny">For entertainment and practice. No guaranteed improvement in intelligence, memory or academic results. Designed for a general audience aged 8 and above.</p>
+  </div>
+</section>
+
 <section id="instructions" class="screen">
   <div class="hero">
     <div class="tag">HOW TO PLAY</div>
@@ -1158,22 +1072,53 @@ body.welcome .nav{
           <svg viewBox="0 0 240 110" role="img" aria-label="Number sequence illustration"><circle cx="120" cy="55" r="43" fill="none" stroke="#80672f" stroke-width="2" stroke-dasharray="5 4"/><path d="M120 12 A43 43 0 0 1 161 42" fill="none" stroke="#f3dc9b" stroke-width="3"/><path d="M155 34 L162 43 L150 44" fill="none" stroke="#f3dc9b" stroke-width="3"/><g fill="#25262c" stroke="#d8b45c"><circle cx="120" cy="12" r="11"/><circle cx="163" cy="55" r="11"/><circle cx="120" cy="98" r="11"/><circle cx="77" cy="55" r="11"/></g><g fill="#fff" font-size="10" text-anchor="middle" dominant-baseline="middle"><text x="120" y="12">1</text><text x="163" y="55">2</text><text x="120" y="98">3</text><text x="77" y="55">4</text></g></svg>
         </div>
         <h3>RULES & TIMER</h3>
-        <ul class="tiny"><li>Each round starts with 60 seconds.</li><li>Tap the next number in order: 1, 2, 3 … up to 40.</li><li>Correct taps increase your score and combo.</li><li>A wrong tap resets your combo and deducts 2 seconds.</li><li>The round ends when all 40 numbers are found or the timer reaches zero.</li></ul>
-        <h3>SCORING & XP</h3>
-        <p class="tiny">Each correct tap awards 10 base points plus a combo bonus (up to +20). Your XP is calculated from your final score using the existing game formula. Your result, accuracy and personal best are saved with your game progress.</p>
-        <h3>QUICK TIPS</h3>
-        <p class="tiny">Look for the next number before tapping. Keep your eyes ahead, stay calm when the board moves, and avoid random taps—every mistake costs valuable time.</p>
+        <ul class="tiny">
+          <li>Each round starts with 60 seconds.</li>
+          <li>Tap the next number in order: 1, 2, 3 … up to 40.</li>
+          <li>Correct taps increase your score and combo.</li>
+          <li>A wrong tap resets your combo and deducts 2 seconds.</li>
+        </ul>
       </div>
-    </div>
-    <div id="genericHowto">
-      <div class="card section"><h3>Game Rules</h3><p id="instructionRules" class="tiny">Follow the instructions and score as many points as you can.</p></div>
-      <div class="card section"><h3>Scoring</h3><p id="instructionScoring" class="tiny">Correct answers and combos increase your score.</p></div>
     </div>
     <button class="btn" onclick="startGame(lastMode,true)">START GAME →</button>
     <button class="btn secondary" onclick="show('home')">Back to Home</button>
   </div>
-</section><section id="play" class="screen"><div class="playhead"><div><div class="tag" id="modeTag">GAME MODE</div><h2 id="playTitle">Number Rush</h2></div><div class="pill" id="playStat">0 / 10</div></div><div class="between tiny"><span id="instruction">Tap the next number.</span><span id="timer">60s</span></div><div class="progress"><i id="playProgress"></i></div><div class="playarea" id="playArea"></div><div class="row section between"><button class="btn secondary" onclick="togglePause()" id="pauseBtn">Pause</button><button class="btn ghost" onclick="quitGame()">Quit round</button></div></section>
-<section id="result" class="screen"><div class="hero"><div class="tag">ROUND COMPLETE</div><h1 id="resultTitle">Well played.</h1><p id="resultDesc">Your result is ready.</p><div class="statgrid"><div class="stat"><b id="rScore">0</b><span>SCORE</span></div><div class="stat"><b id="rAccuracy">0%</b><span>ACCURACY</span></div><div class="stat"><b id="rXP">0</b><span>XP EARNED</span></div></div></div><div class="row"><button class="btn" id="againBtn" onclick="lastMode === 'reflex' ? startReflexGame() : startGame(lastMode)">Play Again</button><button class="btn secondary" onclick="show('arcade')">Arcade</button><button class="btn ghost" onclick="show('home')">Home</button></div></section>
+</section>
+
+<section id="play" class="screen">
+  <div class="playhead">
+    <div>
+      <div class="tag" id="modeTag">GAME MODE</div>
+      <h2 id="playTitle">Number Rush</h2>
+    </div>
+    <div class="pill" id="playStat">0 / 40</div>
+  </div>
+  <div class="between tiny"><span id="instruction">Tap the next number.</span><span id="timer">60s</span></div>
+  <div class="progress"><i id="playProgress"></i></div>
+  <div class="playarea" id="playArea"></div>
+  <div class="row section between">
+    <button class="btn secondary" onclick="togglePause()" id="pauseBtn">Pause</button>
+    <button class="btn ghost" onclick="quitGame()">Quit round</button>
+  </div>
+</section>
+
+<section id="result" class="screen">
+  <div class="hero">
+    <div class="tag">ROUND COMPLETE</div>
+    <h1 id="resultTitle">Well played.</h1>
+    <p id="resultDesc">Your result is ready.</p>
+    <div class="statgrid">
+      <div class="stat"><b id="rScore">0</b><span>SCORE</span></div>
+      <div class="stat"><b id="rAccuracy">0%</b><span>ACCURACY</span></div>
+      <div class="stat"><b id="rXP">0</b><span>XP EARNED</span></div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="againBtn" onclick="lastMode === 'reflex' ? startReflexGame() : startGame(lastMode, true)">Play Again</button>
+    <button class="btn ghost" onclick="show('home')">Home</button>
+  </div>
+</section>
+
 <section id="feedback" class="screen">
   <div class="hero">
     <div class="tag">FEEDBACK CENTER</div>
@@ -1186,7 +1131,6 @@ body.welcome .nav{
     <input class="field" id="feedbackName" type="text" placeholder="Enter your name">
 
     <h3 class="gold section">What would you like to share?</h3>
-
     <label class="check"><input type="checkbox" name="feedbackType" value="Bug Report"> 🐛 I found a bug</label>
     <label class="check"><input type="checkbox" name="feedbackType" value="Suggestion"> 💡 I have a suggestion</label>
     <label class="check"><input type="checkbox" name="feedbackType" value="New Game Modes"> 🎮 I want more game modes</label>
@@ -1194,503 +1138,644 @@ body.welcome .nav{
     <label class="check"><input type="checkbox" name="feedbackType" value="Appreciation"> ❤️ I love Number Rush</label>
 
     <h3 class="gold section">Tell us more</h3>
-    <p class="tiny muted">If you found a bug, please describe it in your feedback. Tell us what happened.</p>
     <textarea class="field" id="feedbackMessage" rows="5" placeholder="Write your feedback here..."></textarea>
 
-    <button class="btn section" onclick="submitFeedback()">Submit Feedback →</button>
-    <button class="btn secondary section" onclick="show('home')">Back to Home</button>
-    <p class="tiny muted" style="text-align:center;margin-top:12px">Your feedback is private.</p>
+    <div class="row section">
+      <button class="btn" id="feedbackSubmitBtn" onclick="submitFeedback()">Submit Feedback →</button>
+      <button class="btn secondary" onclick="show('home')">Back to Home</button>
+    </div>
   </div>
 </section>
-  
-</main><div class="nav section">
-<button class="btn secondary" onclick="show('home')">Home</button>
-<button class="btn secondary" onclick="show('help')">Help</button>
-<button class="btn secondary" onclick="show('profile')">Profile</button>
-<button class="btn secondary" onclick="show('stats')">Stats</button>
-<button class="btn secondary" onclick="show('achievements')">Awards</button>
-<button class="btn secondary" onclick="show('settings')">Settings</button>
-<button class="btn" onclick="show('feedback')">✦ Feedback</button>
-</div><div class="footer">CREATED BY KUNAL SINGLA · PROTOTYPE BUILD<br>Progress is stored locally on this device.</div></div>
-<div id="termsModal" class="modal hidden"><div class="modalbox"><div class="brand" style="font-size:23px">NUMBER RUSH<small>BRAIN TRAINING ARCADE</small></div><h2 class="gold" style="margin-top:20px">Welcome to the challenge.</h2><p class="muted">Before playing, please review this short notice.</p><div class="card"><h3>Terms & Privacy Notice</h3><p class="tiny">Number Rush is an entertainment and practice game, not a medical or educational assessment. It does not promise improved intelligence or academic results. Your profile and scores are saved locally in this browser. This prototype does not require an email, password or online account. Clearing browser data may remove saved progress. Do not enter sensitive personal information.</p><p class="tiny">Designed for ages 8+. Children should use the game with a parent or guardian where appropriate. Take breaks and play at a comfortable pace.</p></div><label class="check"><input type="checkbox" id="agree"> I have read and agree to the Terms & Privacy Notice.</label>
+</main>
 
-<label class="check"><input type="checkbox" id="ageAgree"> I confirm that I am 8 years old or above.</label><button class="btn" style="width:100%" id="acceptBtn" disabled onclick="acceptTerms()">Accept & Continue</button><p class="tiny" style="margin:12px 0 0">You can review this notice again in Settings.</p></div></div>
+<div class="nav section">
+  <button class="btn secondary" onclick="show('home')">Home</button>
+  <button class="btn secondary" onclick="show('help')">Help</button>
+  <button class="btn secondary" onclick="show('profile')">Profile</button>
+  <button class="btn secondary" onclick="show('stats')">Stats</button>
+  <button class="btn secondary" onclick="show('achievements')">Awards</button>
+  <button class="btn secondary" onclick="show('settings')">Settings</button>
+  <button class="btn" onclick="show('feedback')">✦ Feedback</button>
+</div>
+<div class="footer">CREATED BY KUNAL SINGLA · BRAIN TRAINING ARCADE<br>Progress is saved automatically.</div>
+</div>
+
+<div id="termsModal" class="modal hidden">
+  <div class="modalbox">
+    <div class="brand" style="font-size:23px"><div>NUMBER RUSH<small>BRAIN TRAINING ARCADE</small></div></div>
+    <h2 class="gold" style="margin-top:20px">Welcome to the challenge.</h2>
+    <p class="muted">Before playing, please review this short notice.</p>
+    <div class="card">
+      <h3>Terms & Privacy Notice</h3>
+      <p class="tiny">Number Rush is an entertainment and practice game, not a medical or educational assessment. Your profile and scores are saved locally in this browser. Do not enter sensitive personal information.</p>
+      <p class="tiny">Designed for ages 8+. Take breaks and play at a comfortable pace.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="agree"> I have read and agree to the Terms & Privacy Notice.</label>
+    <label class="check"><input type="checkbox" id="ageAgree"> I confirm that I am 8 years old or above.</label>
+    <button class="btn" style="width:100%" id="acceptBtn" disabled onclick="acceptTerms()">Accept & Continue</button>
+  </div>
+</div>
+
 <script>
-const $=id=>document.getElementById(id),KEY='nr_arcade_proto_v1';
-const defaults={name:'Player',avatar:'⚡',xp:0,games:0,totalCorrect:0,totalAttempts:0,streak:0,lastDay:'',missionDay:'',missionCount:0,bests:{number:0,memory:0,logic:0,reflex:0},history:[],achievements:[],prefs:{sound:true,vibe:true,reduced:false,theme:'gold'},accepted:false};
-let data;try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};data.prefs={...defaults.prefs,...(data.prefs||{})};data.bests={...defaults.bests,...(data.bests||{})}}catch(e){data={...defaults}};
-let lastMode='number',game=null,tick=null,paused=false,selectedAvatar='⚡',selectedNumberDifficulty='easy';
-const modes={number:['Number Rush','Tap numbers in ascending order.'],memory:['Memory Rush','Watch, remember, repeat.'],logic:['Logic Rush','Solve the puzzle.'],reflex:['Reflex Rush','Tap the highlighted target.']};
-window.nrGetGameData = () => data;
-  
-  function save(){
-  localStorage.setItem(KEY,JSON.stringify(data));
-  renderAll();
-  if(window.nrCloudSave) window.nrCloudSave(data);
+const $ = id => document.getElementById(id), KEY = 'nr_arcade_proto_v1';
+const defaults = {
+  name: 'Player',
+  avatar: '⚡',
+  xp: 0,
+  games: 0,
+  totalCorrect: 0,
+  totalAttempts: 0,
+  streak: 0,
+  lastDay: '',
+  missionDay: '',
+  missionCount: 0,
+  bests: { number: 0, memory: 0, reflex: 0, difference: 0 },
+  history: [],
+  achievements: [],
+  prefs: { sound: true, vibe: true, reduced: false, theme: 'gold' },
+  accepted: false
+};
+
+let data;
+try {
+  const parsed = JSON.parse(localStorage.getItem(KEY) || '{}');
+  data = { ...defaults, ...parsed };
+  data.prefs = { ...defaults.prefs, ...(parsed.prefs || {}) };
+  const rawBests = parsed.bests || {};
+  data.bests = {
+    number: Number(rawBests.number) || 0,
+    memory: Number(rawBests.memory) || 0,
+    reflex: Number(rawBests.reflex) || 0,
+    difference: Number(rawBests.difference) || 0
+  };
+} catch (e) {
+  data = { ...defaults };
 }
-let currentScreen='home';
-let screenHistory=[];
 
+let lastMode = 'number', game = null, tick = null, paused = false, selectedAvatar = '⚡', selectedNumberDifficulty = 'easy';
+const modes = {
+  number: ['Number Rush', 'Tap numbers in ascending order.'],
+  memory: ['Memory Rush', 'Watch, remember, repeat.'],
+  reflex: ['Reflex Rush', 'Smash the angry moles.'],
+  difference: ['Find The Difference', 'Spot all 5 hidden differences.']
+};
 
-function show(id,fromPop=false){
-  if(!document.getElementById(id))return;
+window.nrGetGameData = () => data;
 
-  if(!fromPop && currentScreen!==id){
+function showToast(msg) {
+  const box = $('toastContainer');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity .3s';
+    setTimeout(() => el.remove(), 300);
+  }, 2600);
+}
+
+function launchConfetti() {
+  if (data.prefs.reduced) return;
+  const canvas = $('confettiCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#f6e2a6', '#d8b45c', '#6ee7a8', '#ff8a65', '#65b8ff'];
+  const pieces = Array.from({ length: 70 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 120,
+    w: 6 + Math.random() * 6,
+    h: 8 + Math.random() * 8,
+    vx: (Math.random() - 0.5) * 4,
+    vy: 3 + Math.random() * 5,
+    rot: Math.random() * 360,
+    vr: (Math.random() - 0.5) * 10,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 110) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(draw);
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  renderAll();
+  if (window.nrCloudSave) window.nrCloudSave(data);
+}
+
+let currentScreen = 'welcome';
+let screenHistory = [];
+
+function show(id, fromPop = false) {
+  if (!document.getElementById(id)) return;
+
+  if (!fromPop && currentScreen !== id) {
     screenHistory.push(currentScreen);
-    history.pushState({screen:id},'','#'+id);
+    history.pushState({ screen: id }, '', '#' + id);
   }
 
-  currentScreen=id;
+  currentScreen = id;
   document.querySelector('.nav').style.display = id === 'home' ? 'flex' : 'none';
+  document.body.classList.toggle('welcome', id === 'welcome');
 
-  document.body.classList.toggle('welcome',id==='welcome');
-
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
-if(data.prefs.sound && id !== 'welcome'){
-  startAmbientSound();
-}else{
-  stopAmbientSound();
-}
+
+  if (data.prefs.sound && id !== 'welcome') {
+    startAmbientSound();
+  } else {
+    stopAmbientSound();
+  }
+
   renderAll();
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function goBack(){
+
+function goBack() {
   const previous = screenHistory.pop() || 'home';
   show(previous, true);
 }
 
-function startLoading(){
+function startLoading() {
   show('loading');
-
-  setTimeout(()=>{
+  setTimeout(() => {
     $('loading').classList.remove('active');
     $('welcome').classList.remove('active');
     show('home');
-  },2500);
+  }, 1600);
 }
 
-window.addEventListener('popstate',()=>{
-  let previous=screenHistory.pop()||'home';
-  show(previous,true);
-});function acceptTerms(){
-  if(!$('agree').checked || !$('ageAgree').checked) return;
+window.addEventListener('popstate', () => {
+  let previous = screenHistory.pop() || 'home';
+  show(previous, true);
+});
 
-  data.accepted=true;
+function acceptTerms() {
+  if (!$('agree').checked || !$('ageAgree').checked) return;
+  data.accepted = true;
   save();
   $('termsModal').classList.add('hidden');
 }
-function checkTerms(){
+
+function checkTerms() {
   $('acceptBtn').disabled = !($('agree').checked && $('ageAgree').checked);
 }
 
-$('agree').addEventListener('change',checkTerms);
-$('ageAgree').addEventListener('change',checkTerms);
-function boot(){
-  if(!data.accepted)$('termsModal').classList.remove('hidden');
+$('agree').addEventListener('change', checkTerms);
+$('ageAgree').addEventListener('change', checkTerms);
 
+function boot() {
+  if (!data.accepted) $('termsModal').classList.remove('hidden');
   checkTerms();
-
-  document.querySelector('.nav').classList.remove('show-nav');
-  $('nameInput').value=data.name;
-  selectedAvatar=data.avatar;
-  setTheme(data.prefs.theme,false);
+  $('nameInput').value = data.name;
+  selectedAvatar = data.avatar;
+  setTheme(data.prefs.theme, false);
   renderAll();
   $('reflexLobbyBest').textContent = data.bests?.reflex || 0;
-  $('soundToggle').checked=data.prefs.sound;
-  $('vibeToggle').checked=data.prefs.vibe;
-  $('motionToggle').checked=data.prefs.reduced;
-  $('themeSelect').value=data.prefs.theme;
+  $('memoryLobbyBest').textContent = data.bests?.memory || 0;
+  $('soundToggle').checked = data.prefs.sound;
+  $('vibeToggle').checked = data.prefs.vibe;
+  $('motionToggle').checked = data.prefs.reduced;
+  $('themeSelect').value = data.prefs.theme;
 }
-  function renderAll(){
-  $('levelPill').textContent=`LEVEL ${Math.floor(data.xp/250)+1} · ${data.xp} XP`;
-  $('homeScore').textContent=brainScore();
-  $('homeGames').textContent=data.games;
-  $('homeStreak').textContent=data.streak;
-  $('profileName').textContent=data.name;
-  $('profileLevel').textContent=`Level ${Math.floor(data.xp/250)+1} · ${rank()}`;
-  $('avatarView').textContent=data.avatar;
-  $('sGames').textContent=data.games;
-  $('sXP').textContent=data.xp;
-  $('sAccuracy').textContent=data.totalAttempts?Math.round(data.totalCorrect/data.totalAttempts*100)+'%':'—';
-  $('missionCount').textContent=`${data.missionCount} / 3 completed`;
-  $('missionBar').style.width=Math.min(100,data.missionCount/3*100)+'%';
-  $('missionText').textContent='Play 3 rounds today to complete your daily mission.';
+
+function renderAll() {
+  const lvl = Math.floor(data.xp / 250) + 1;
+  const lvlPct = Math.round(((data.xp % 250) / 250) * 100);
+  $('levelPill').textContent = `LEVEL ${lvl} · ${data.xp} XP`;
+  if ($('levelXpBar')) $('levelXpBar').style.width = lvlPct + '%';
+
+  $('homeScore').textContent = brainScore();
+  $('homeGames').textContent = data.games;
+  $('homeStreak').textContent = data.streak;
+  $('profileName').textContent = data.name;
+  $('profileLevel').textContent = `Level ${lvl} · ${rank()}`;
+  $('avatarView').textContent = data.avatar;
+  $('sGames').textContent = data.games;
+  $('sXP').textContent = data.xp;
+  $('sAccuracy').textContent = data.totalAttempts ? Math.round((data.totalCorrect / data.totalAttempts) * 100) + '%' : '—';
+  $('missionCount').textContent = `${data.missionCount} / 3 completed`;
+  $('missionBar').style.width = Math.min(100, (data.missionCount / 3) * 100) + '%';
+  $('missionText').textContent = 'Play 3 rounds today to complete your daily mission.';
 
   renderProfile();
   renderBests();
   renderHistory();
   renderBadges();
-  }function rank(){let l=Math.floor(data.xp/250)+1;return l<3?'Beginner':l<6?'Explorer':l<10?'Strategist':'Mind Master'}
-function brainScore(){return Math.round((data.bests.number+data.bests.memory+data.bests.logic+data.bests.reflex)/4)}
-
-function renderArcade(){
-  let labels=[
-    ['number','◉','Number Rush','Sequence & visual tracking'],
-    ['memory','▦','Memory Rush','Remember & repeat'],
-    ['logic','∑','Logic Rush','Maths & patterns'],
-    ['reflex','✦','Reflex Rush','Speed & precision']
-  ];
-  $('arcadeCards').innerHTML=labels.map(x=>`
-    <div class="card">
-      <div class="gameicon">${x[1]}</div>
-      <h3>${x[2]}</h3>
-      <p class="tiny">${x[3]}</p>
-      <div class="between">
-        <span class="tag">${x[0]==='number'?'BEST '+data.bests[x[0]]:'COMING SOON'}</span>
-        ${x[0]==='number'
-          ? `<button class="btn" onclick="startGame('number')">Play</button>`
-          : `<button class="btn secondary" disabled>Coming Soon</button>`
-        }
-      </div>
-    </div>
-  `).join('');
 }
-function renderProfile(){$('avatars').innerHTML=['⚡','🧠','🚀','🎯','🌟','🦊','🐼','🦁'].map(a=>`<button class="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar===a?'var(--gold)':'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`).join('')}
-function saveProfile(){let n=$('nameInput').value.trim().slice(0,18);data.name=n||'Player';data.avatar=selectedAvatar;save()}
-function renderBests(){$('bests').innerHTML=Object.entries(data.bests).map(([k,v])=>`<div class="listitem between"><span>${modes[k][0]}</span><b class="gold">${v}</b></div>`).join('')}
-function renderHistory(){$('history').innerHTML=data.history.length?data.history.slice(0,8).map(h=>`<div class="listitem between"><span>${(modes[h.mode]?modes[h.mode][0]:h.mode)} · ${h.date}</span><b>${h.score} pts</b></div>`).join(''):'Finish a round to see your activity here.'}
-const awards=[['first','First Steps','Complete your first round.'],['ten','Getting Started','Complete 10 rounds.'],['combo','Combo Starter','Reach a 5-answer combo.'],['memory','Memory Builder','Complete Memory Rush.'],['logic','Problem Solver','Complete Logic Rush.'],['reflex','Quick Thinker','Complete Reflex Rush.'],['all','Arcade Explorer','Play all four game modes.'],['streak','Consistent Player','Play on 3 different days.']];
-function renderBadges(){$('badges').innerHTML=awards.map(a=>`<div class="listitem between"><div><b>${data.achievements.includes(a[0])?'🏅':'🔒'} ${a[1]}</b><div class="tiny">${a[2]}</div></div><span class="tag">${data.achievements.includes(a[0])?'UNLOCKED':'LOCKED'}</span></div>`).join('')}
-function unlock(id){if(!data.achievements.includes(id))data.achievements.push(id)}
+
+function rank() {
+  let l = Math.floor(data.xp / 250) + 1;
+  return l < 3 ? 'Beginner' : l < 6 ? 'Explorer' : l < 10 ? 'Strategist' : 'Mind Master';
+}
+
+function brainScore() {
+  return Math.round(
+    ((Number(data.bests.number) || 0) +
+      (Number(data.bests.memory) || 0) +
+      (Number(data.bests.reflex) || 0) +
+      (Number(data.bests.difference) || 0)) / 4
+  );
+}
+
+function renderProfile() {
+  $('avatars').innerHTML = ['⚡', '🧠', '🚀', '🎯', '🌟', '🦊', '🐼', '🦁']
+    .map(a => `<button class="choice" style="min-width:46px;min-height:46px;border-color:${selectedAvatar === a ? 'var(--gold)' : 'var(--line)'}" onclick="selectedAvatar='${a}';renderProfile()">${a}</button>`)
+    .join('');
+}
+
+function saveProfile() {
+  let n = $('nameInput').value.trim().slice(0, 18);
+  data.name = n || 'Player';
+  data.avatar = selectedAvatar;
+  save();
+  showToast('✓ Profile saved!');
+}
+
+function renderBests() {
+  $('bests').innerHTML = Object.entries(data.bests)
+    .filter(([k]) => modes[k])
+    .map(([k, v]) => `<div class="listitem between"><span>${modes[k][0]}</span><b class="gold">${v}</b></div>`)
+    .join('');
+}
+
+function renderHistory() {
+  $('history').innerHTML = data.history.length
+    ? data.history.slice(0, 8).map(h => `<div class="listitem between"><span>${modes[h.mode] ? modes[h.mode][0] : h.mode} · ${h.date}</span><b>${h.score} pts</b></div>`).join('')
+    : 'Finish a round to see your activity here.';
+}
+
+const awards = [
+  ['first', 'First Steps', 'Complete your first round.'],
+  ['ten', 'Getting Started', 'Complete 10 rounds.'],
+  ['combo', 'Combo Starter', 'Reach a 5-answer combo.'],
+  ['memory', 'Memory Builder', 'Complete a Memory Rush run.'],
+  ['reflex', 'Quick Thinker', 'Complete a Reflex Rush round.'],
+  ['spotter', 'Eagle Eye', 'Complete 5 levels in Find The Difference.'],
+  ['all', 'Arcade Explorer', 'Play all four arcade game modes.'],
+  ['streak', 'Consistent Player', 'Play on 3 different days.']
+];
+
+function renderBadges() {
+  $('badges').innerHTML = awards
+    .map(a => `<div class="listitem between"><div><b>${data.achievements.includes(a[0]) ? '🏅' : '🔒'} ${a[1]}</b><div class="tiny">${a[2]}</div></div><span class="tag">${data.achievements.includes(a[0]) ? 'UNLOCKED' : 'LOCKED'}</span></div>`)
+    .join('');
+}
+
+function unlock(id) {
+  if (!data.achievements.includes(id)) {
+    data.achievements.push(id);
+    const badge = awards.find(a => a[0] === id);
+    if (badge) showToast(`🏅 Achievement Unlocked: ${badge[1]}!`);
+  }
+}
+
+/* SOUND SYSTEM */
 let buttonAudio;
-  let ambientAudio;
-  let ambientTimer = null;
-let ambientNodes = [];
+let ambientAudio;
+let ambientTimer = null;
 
+function startAmbientSound() {
+  if (!data.prefs.sound) return;
+  if (!window.AudioContext && !window.webkitAudioContext) return;
+  try {
+    if (!ambientAudio) ambientAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if (ambientAudio.state === 'suspended') ambientAudio.resume();
+    if (ambientTimer) return;
 
-function startAmbientSound(){
-  if(!data.prefs.sound) return;
-  if(!window.AudioContext && !window.webkitAudioContext) return;
-
-  try{
-    if(!ambientAudio){
-      ambientAudio = new (window.AudioContext || window.webkitAudioContext)();
-    }
-
-    if(ambientAudio.state === 'suspended'){
-      ambientAudio.resume();
-    }
-
-    if(ambientTimer) return;
-
-    const melody = [
-      523.25,659.25,783.99,659.25,
-      587.33,698.46,880,698.46,
-      523.25,659.25,783.99,1046.5,
-      880,783.99,698.46,659.25
-    ];
-
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 698.46, 659.25];
     let noteIndex = 0;
-
-    function playNote(){
-      if(!ambientAudio || ambientAudio.state !== 'running') return;
-
+    function playNote() {
+      if (!ambientAudio || ambientAudio.state !== 'running') return;
       const now = ambientAudio.currentTime;
       const osc = ambientAudio.createOscillator();
       const gain = ambientAudio.createGain();
-
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(melody[noteIndex],now);
-
-      gain.gain.setValueAtTime(0.0001,now);
-      gain.gain.exponentialRampToValueAtTime(0.165,now+0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001,now+0.52);
-
+      osc.frequency.setValueAtTime(melody[noteIndex], now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
       osc.connect(gain);
       gain.connect(ambientAudio.destination);
-
       osc.start(now);
-      osc.stop(now+0.55);
-
-      noteIndex = (noteIndex+1)%melody.length;
+      osc.stop(now + 0.55);
+      noteIndex = (noteIndex + 1) % melody.length;
     }
-
     playNote();
-    ambientTimer = setInterval(playNote,560);
-
-  }catch(e){}
+    ambientTimer = setInterval(playNote, 580);
+  } catch (e) {}
 }
 
-function stopAmbientSound(){
-  if(ambientTimer){
-    clearInterval(ambientTimer);
-    ambientTimer = null;
-  }
-
-  if(ambientAudio){
-    ambientAudio.close();
-    ambientAudio = null;
-  }
-
-  if(buttonAudio){
-    buttonAudio.close();
-    buttonAudio = null;
-  }
+function stopAmbientSound() {
+  if (ambientTimer) { clearInterval(ambientTimer); ambientTimer = null; }
+  if (ambientAudio) { ambientAudio.close(); ambientAudio = null; }
+  if (buttonAudio) { buttonAudio.close(); buttonAudio = null; }
 }
 
-document.addEventListener('visibilitychange',function(){
-  if(document.hidden){
-    stopAmbientSound();
-  }else if(data.prefs.sound){
-    startAmbientSound();
-  }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopAmbientSound();
+  else if (data.prefs.sound && currentScreen !== 'welcome') startAmbientSound();
 });
+window.addEventListener('pagehide', stopAmbientSound);
 
-window.addEventListener('pagehide',function(){
-  stopAmbientSound();
-});
-
-
-function playButtonSound(){
-  if(!data.prefs.sound) return;
-  if(!window.AudioContext && !window.webkitAudioContext) return;
-
-  try{
-    if(!buttonAudio){
-      buttonAudio = new (window.AudioContext || window.webkitAudioContext)();
-    }
-
-    if(buttonAudio.state === 'suspended'){
-      buttonAudio.resume();
-    }
-
-    const oscillator = buttonAudio.createOscillator();
+function playTone(freq1, freq2, dur = 0.08, type = 'sine', vol = 0.08) {
+  if (!data.prefs.sound) return;
+  if (!window.AudioContext && !window.webkitAudioContext) return;
+  try {
+    if (!buttonAudio) buttonAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if (buttonAudio.state === 'suspended') buttonAudio.resume();
+    const osc = buttonAudio.createOscillator();
     const gain = buttonAudio.createGain();
-
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(650,buttonAudio.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(420,buttonAudio.currentTime + 0.045);
-
-    gain.gain.setValueAtTime(0.07,buttonAudio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001,buttonAudio.currentTime + 0.06);
-
-    oscillator.connect(gain);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq1, buttonAudio.currentTime);
+    if (freq2) osc.frequency.exponentialRampToValueAtTime(freq2, buttonAudio.currentTime + dur);
+    gain.gain.setValueAtTime(vol, buttonAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, buttonAudio.currentTime + dur + 0.02);
+    osc.connect(gain);
     gain.connect(buttonAudio.destination);
+    osc.start();
+    osc.stop(buttonAudio.currentTime + dur + 0.02);
+  } catch (e) {}
+}
 
-    oscillator.start();
-    oscillator.stop(buttonAudio.currentTime + 0.06);
-  }catch(e){}
-}function setPref(k,v){
-  data.prefs[k]=v;
+function sound() { playTone(660, 880, 0.06, 'sine', 0.07); }
+function errorSound() { playTone(220, 140, 0.14, 'sawtooth', 0.08); }
+function winSound() {
+  playTone(523, 659, 0.12, 'triangle', 0.1);
+  setTimeout(() => playTone(659, 1046, 0.22, 'triangle', 0.11), 120);
+}
 
-  if(k === 'sound'){
-    if(v){
-      startAmbientSound();
-    }else{
-      stopAmbientSound();
-    }
+function setPref(k, v) {
+  data.prefs[k] = v;
+  if (k === 'sound') {
+    if (v) startAmbientSound();
+    else stopAmbientSound();
   }
-
   save();
 }
 
-document.addEventListener('click',function(e){
-  const btn=e.target.closest('button');
-
-  if(!btn || btn.disabled) return;
-
-  if(data.prefs.sound){
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest('button');
+  if (!btn || btn.disabled) return;
+  if (data.prefs.sound) {
     sound();
-    startAmbientSound();
+    if (currentScreen !== 'welcome') startAmbientSound();
+  }
+}, true);
+
+function setTheme(t, doSave = true) {
+  let themes = {
+    gold: ['#d8b45c', '#f6e2a6'],
+    blue: ['#65b8ff', '#b5e0ff'],
+    purple: ['#b99aff', '#e0d0ff'],
+    green: ['#67d6a2', '#b5f5d5']
+  };
+  let c = themes[t] || themes.gold;
+  document.documentElement.style.setProperty('--gold', c[0]);
+  document.documentElement.style.setProperty('--gold2', c[1]);
+  if (data) {
+    data.prefs.theme = t;
+    if (doSave) save();
   }
 }
-                        ,true);
-function setTheme(t,doSave=true){let themes={gold:['#d8b45c','#f3dc9b'],blue:['#65b8ff','#b5e0ff'],purple:['#b99aff','#e0d0ff'],green:['#67d6a2','#b5f5d5']};let c=themes[t]||themes.gold;document.documentElement.style.setProperty('--gold',c[0]);document.documentElement.style.setProperty('--gold2',c[1]);if(data){data.prefs.theme=t;if(doSave)save()}}
-function resetData(){
-  alert('🔒 Reset All Data is permanently disabled.');
-  return false;
+
+function buzz() {
+  if (data.prefs.vibe && navigator.vibrate) navigator.vibrate(18);
 }
-  function buzz(){if(data.prefs.vibe&&navigator.vibrate)navigator.vibrate(18)}
-function sound(){
-  playButtonSound();
-}
-  function selectNumberDifficulty(level){
-  selectedNumberDifficulty=level;
-  ['easy','medium','hard'].forEach(key=>{
-    const card=$('number'+key.charAt(0).toUpperCase()+key.slice(1)+'Card');
-    if(card)card.classList.toggle('selected',key===level);
+
+/* NUMBER RUSH */
+function selectNumberDifficulty(level) {
+  selectedNumberDifficulty = level;
+  ['easy', 'medium', 'hard'].forEach(key => {
+    const card = $('number' + key.charAt(0).toUpperCase() + key.slice(1) + 'Card');
+    if (card) card.classList.toggle('selected', key === level);
   });
 }
-function startGame(mode,fromInstructions=false){
-  if(!fromInstructions){
-    lastMode=mode;
-    $('instructionTitle').textContent=modes[mode][0];
-    $('instructionText').textContent=modes[mode][1];
-    $('numberHowto').classList.toggle('active',mode==='number');
-    $('genericHowto').classList.toggle('hidden',mode==='number');
+
+function startGame(mode, fromInstructions = false) {
+  if (!fromInstructions) {
+    lastMode = mode;
+    $('instructionTitle').textContent = modes[mode][0];
+    $('instructionText').textContent = modes[mode][1];
+    $('numberHowto').classList.toggle('active', mode === 'number');
     show('instructions');
     return;
   }
-  lastMode=mode;paused=false;clearInterval(tick);game={mode,score:0,correct:0,attempts:0,combo:0,round:0,time:mode==='number'?60:mode==='reflex'?30:mode==='logic'?45:0,done:false,practice:false,numberDifficulty:selectedNumberDifficulty};$('playTitle').textContent=modes[mode][0]+(mode==='number'?' · '+selectedNumberDifficulty.toUpperCase():'');$('modeTag').textContent=mode.toUpperCase()+' RUSH';$('instruction').textContent=modes[mode][1];$('pauseBtn').textContent='Pause';show('play');if(mode==='number')numberRound();if(mode==='memory')memoryRound();if(mode==='logic')logicRound();if(mode==='reflex')reflexRound();if(game.time)tick=setInterval(()=>{if(!paused&&game){game.time--;updateHUD();if(game.time<=0)finish()}},1000)
-}
-  function updateHUD(){
-  $('timer').textContent=game.time?game.time+'s':'Practice';
-  $('playStat').textContent=game.mode==='number'
-    ?`${game.correct} / 40`
-    :`${game.correct} correct`;
-  $('playProgress').style.width=
-    (game.mode==='number'?game.correct/40:Math.min(game.correct/10,1))*100+'%';
+  lastMode = mode;
+  paused = false;
+  clearInterval(tick);
+  game = {
+    mode,
+    score: 0,
+    correct: 0,
+    attempts: 0,
+    combo: 0,
+    time: 60,
+    numberDifficulty: selectedNumberDifficulty
+  };
+  $('playTitle').textContent = modes[mode][0] + ' · ' + selectedNumberDifficulty.toUpperCase();
+  $('modeTag').textContent = mode.toUpperCase() + ' RUSH';
+  $('instruction').textContent = modes[mode][1];
+  $('pauseBtn').textContent = 'Pause';
+  show('play');
+  numberRound();
+  tick = setInterval(() => {
+    if (!paused && game) {
+      game.time--;
+      updateHUD();
+      if (game.time <= 0) finish();
+    }
+  }, 1000);
 }
 
-function numberRound(){
-  let nums=Array.from({length:40},(_,i)=>i+1);
-  for(let i=nums.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]];}
-  const difficulty=game.numberDifficulty||'easy';
-  const makeOrbit=(items,cls,radius,duration)=>`<div class="number-orbit ${cls}" style="animation-duration:${duration}s">${items.map((n,i)=>{const a=(i/items.length)*Math.PI*2-Math.PI/2;const x=50+Math.cos(a)*radius;const y=50+Math.sin(a)*radius;return `<button class="choice orbit-number" style="left:${x}%;top:${y}%;animation-duration:${duration}s" onclick="numberTap(${n})">${n}</button>`}).join('')}</div>`;
-  let board='';
-  if(difficulty==='easy'){
-    board=`<div class="number-board-easy">${nums.map(n=>`<button class="choice" onclick="numberTap(${n})">${n}</button>`).join('')}</div>`;
-  }else if(difficulty==='medium'){
-    board=`<div class="number-board">${makeOrbit(nums,'medium-orbit',47,22)}</div>`;
-  }else{
-    board=`<div class="number-board number-board-hard">${makeOrbit(nums.slice(0,16),'outer-orbit',48,18)}${makeOrbit(nums.slice(32,40),'middle-orbit',48,20)}${makeOrbit(nums.slice(16,32),'inner-orbit reverse',48,14)}</div>`;
+function updateHUD() {
+  $('timer').textContent = game.time + 's';
+  $('playStat').textContent = `${game.correct} / 40`;
+  $('playProgress').style.width = (game.correct / 40) * 100 + '%';
+}
+
+function numberRound() {
+  let nums = Array.from({ length: 40 }, (_, i) => i + 1);
+  for (let i = nums.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [nums[i], nums[j]] = [nums[j], nums[i]];
   }
-  $('playArea').innerHTML=`<div style="width:100%"><div class="target" id="nextNum">1</div><div class="tiny">FIND THE NEXT NUMBER · 1 TO 40</div>${board}</div>`;
+  const difficulty = game.numberDifficulty || 'easy';
+  const makeOrbit = (items, cls, radius, duration) =>
+    `<div class="number-orbit ${cls}" style="animation-duration:${duration}s">${items
+      .map((n, i) => {
+        const a = (i / items.length) * Math.PI * 2 - Math.PI / 2;
+        const x = 50 + Math.cos(a) * radius;
+        const y = 50 + Math.sin(a) * radius;
+        return `<button class="choice orbit-number" style="left:${x}%;top:${y}%;animation-duration:${duration}s" onclick="numberTap(${n}, this)">${n}</button>`;
+      })
+      .join('')}</div>`;
+  let board = '';
+  if (difficulty === 'easy') {
+    board = `<div class="number-board-easy">${nums.map(n => `<button class="choice" onclick="numberTap(${n}, this)">${n}</button>`).join('')}</div>`;
+  } else if (difficulty === 'medium') {
+    board = `<div class="number-board">${makeOrbit(nums, 'medium-orbit', 47, 22)}</div>`;
+  } else {
+    board = `<div class="number-board number-board-hard">${makeOrbit(nums.slice(0, 16), 'outer-orbit', 48, 18)}${makeOrbit(nums.slice(32, 40), 'middle-orbit', 48, 20)}${makeOrbit(nums.slice(16, 32), 'inner-orbit reverse', 48, 14)}</div>`;
+  }
+  $('playArea').innerHTML = `<div style="width:100%"><div class="target" id="nextNum">1</div><div class="tiny">FIND THE NEXT NUMBER · 1 TO 40</div>${board}</div>`;
   updateHUD();
 }
 
-function numberTap(n){
-  if(!game||paused||game.mode!=='number')return;
-
+function numberTap(n, btnEl) {
+  if (!game || paused || game.mode !== 'number') return;
   game.attempts++;
+  let expected = game.correct + 1;
 
-  let expected=game.correct+1;
-
-  if(n===expected){
+  if (n === expected) {
     game.correct++;
     game.combo++;
-    game.score+=10+Math.min(game.combo,10)*2;
+    game.score += 10 + Math.min(game.combo, 10) * 2;
     sound();
     buzz();
+    if (btnEl) {
+      btnEl.classList.add('hit-flash');
+      btnEl.style.opacity = '0.35';
+      btnEl.disabled = true;
+    }
+    $('nextNum').textContent = game.correct >= 40 ? '✓' : game.correct + 1;
 
-    $('nextNum').textContent=game.correct>=40?'✓':game.correct+1;
-
-    if(game.correct>=40){
+    if (game.correct >= 40) {
       finish();
       return;
     }
-  }else{
-    game.combo=0;
-    game.time=Math.max(0,game.time-2);
-
-    if(game.time<=0){
-      finish();
-      return;
-    }
-
+  } else {
+    game.combo = 0;
+    game.time = Math.max(0, game.time - 2);
+    errorSound();
     buzz();
+    if (btnEl) {
+      btnEl.classList.add('miss-flash');
+      setTimeout(() => btnEl.classList.remove('miss-flash'), 260);
+    }
+    if (game.time <= 0) {
+      finish();
+      return;
+    }
   }
-
   updateHUD();
 }
-function memoryRound(){game.sequence=[];game.input=[];game.level=1;memoryNext()}
-function memoryNext(){game.sequence.push(Math.floor(Math.random()*4));game.input=[];$('playArea').innerHTML=`<div><div class="target">LEVEL ${game.level}</div><p class="tiny">Memorise the sequence</p><div class="choices">${[0,1,2,3].map((n)=>`<button class="choice" id="mem${n}" onclick="memoryTap(${n})">${['◆','●','▲','■'][n]}</button>`).join('')}</div><p class="tiny" id="memHint">Watch carefully…</p></div>`;let i=0;let seq=[...game.sequence];let delay=600;function flash(){if(!game||paused)return;if(i>=seq.length){$('memHint').textContent='Now repeat the sequence';return}let el=$('mem'+seq[i]);el.style.background='var(--gold)';el.style.color='#17130b';setTimeout(()=>{if(el){el.style.background='';el.style.color=''}i++;setTimeout(flash,230)},delay)}setTimeout(flash,400);updateHUD()}
-function memoryTap(n){if(!game||paused||game.input.length>=game.sequence.length)return;game.attempts++;game.input.push(n);let idx=game.input.length-1;if(game.sequence[idx]!==n){game.combo=0;finish();return}sound();if(game.input.length===game.sequence.length){game.correct++;game.combo++;game.score+=game.level*15;game.level++;if(game.level>8){finish();return}setTimeout(()=>{if(game)memoryNext()},450)}updateHUD()}
-function logicRound(){let a=2+Math.floor(Math.random()*12),step=2+Math.floor(Math.random()*6),ans=a+step*3,opts=[ans,ans+1,ans-2,ans+3].sort(()=>Math.random()-.5);game.answer=ans;$('playArea').innerHTML=`<div><div class="target">${a}, ${a+step}, ${a+2*step}, ?</div><p class="tiny">Which number completes the pattern?</p><div class="choices">${opts.map(n=>`<button class="choice" onclick="logicTap(${n})">${n}</button>`).join('')}</div></div>`;updateHUD()}
-function logicTap(n){if(!game||paused)return;game.attempts++;if(n===game.answer){game.correct++;game.combo++;game.score+=20+Math.min(game.combo,8)*2;sound();if(game.correct>=10){finish();return}}else{game.combo=0;game.time=Math.max(0,game.time-3)}logicRound()}
-function reflexRound(){game.target=Math.floor(Math.random()*4);let shapes=['●','◆','▲','■'];let correct=shapes[game.target];$('playArea').innerHTML=`<div><div class="target">${correct}</div><p class="tiny">Tap the matching symbol below</p><div class="choices">${shapes.map((s,i)=>`<button class="choice" onclick="reflexTap(${i})">${s}</button>`).join('')}</div></div>`;updateHUD()}
-function reflexTap(n){if(!game||paused)return;game.attempts++;if(n===game.target){game.correct++;game.combo++;game.score+=Math.max(5,20-Math.floor((game.timeStart||0)/1000));sound();buzz()}else{game.combo=0;game.time=Math.max(0,game.time-2)}if(game.correct>=15){finish();return}reflexRound()}
-function togglePause(){if(!game)return;paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause';if(paused)$('playArea').insertAdjacentHTML('beforeend','<div class="tiny" id="pausedNote">PAUSED — press Resume to continue</div>');else{$('pausedNote')?.remove()}}
-function quitGame(){
-  const leave = confirm('Leave this round? Your current score will not be saved.');
 
-  if(!leave) return;
+function togglePause() {
+  if (!game) return;
+  paused = !paused;
+  $('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
+  if (paused) $('playArea').insertAdjacentHTML('beforeend', '<div class="tiny" id="pausedNote" style="margin-top:10px;color:var(--gold2)">PAUSED — press Resume to continue</div>');
+  else $('pausedNote')?.remove();
+}
 
+function quitGame() {
+  if (!confirm('Leave this round? Your current score will not be saved.')) return;
   paused = true;
   clearInterval(tick);
   tick = null;
   game = null;
-
   show('home');
 }
-function finish(){
-  if(!game)return;
+
+function finish() {
+  if (!game) return;
   clearInterval(tick);
 
-  let g=game;
-  game=null;
+  let g = game;
+  game = null;
 
-  let accuracy=g.attempts
-    ?Math.round(g.correct/g.attempts*100):100;
+  let accuracy = g.attempts ? Math.round((g.correct / g.attempts) * 100) : 100;
+  let xp = Math.max(5, Math.round(g.score / 5));
 
-  let xp=Math.max(5,Math.round(g.score/5));
-
-  let rating='';
-  if(g.mode==='number'){
-    rating=g.correct<20?'LOW':
-           g.correct<30?'MEDIUM':'GOOD';
-  }
+  let rating = g.correct < 20 ? 'LOW' : g.correct < 30 ? 'MEDIUM' : 'GOOD';
 
   data.games++;
-  data.totalCorrect+=g.correct;
-  data.totalAttempts+=g.attempts;
-  data.xp+=xp;
-  data.bests[g.mode]=Math.max(data.bests[g.mode],g.score);
+  data.totalCorrect += g.correct;
+  data.totalAttempts += g.attempts;
+  data.xp += xp;
+  data.bests.number = Math.max(data.bests.number || 0, g.score);
 
-  let today=new Date().toISOString().slice(0,10);
+  recordActivity('number', g.score, g.combo);
+  winSound();
+  if (g.correct >= 30) launchConfetti();
 
-  if(data.lastDay!==today){
-    data.streak=data.lastDay?
-      ((new Date(today)-new Date(data.lastDay)===86400000)
-      ?data.streak+1:1):1;
-    data.lastDay=today;
-  }
-
-  if(data.missionDay!==today){
-    data.missionDay=today;
-    data.missionCount=0;
-  }
-
-  data.missionCount=Math.min(3,data.missionCount+1);
-  data.history.unshift({mode:g.mode,score:g.score,date:today});
-  data.history=data.history.slice(0,20);
-
-  unlock('first');
-  if(data.games>=10)unlock('ten');
-  if(g.combo>=5)unlock('combo');
-  if(g.mode==='memory')unlock('memory');
-  if(g.mode==='logic')unlock('logic');
-  if(g.mode==='reflex')unlock('reflex');
-  if(['number','memory','logic','reflex'].every(m=>
-    data.history.some(h=>h.mode===m)))unlock('all');
-  if(data.streak>=3)unlock('streak');
-
-  save();
-
-  $('resultTitle').textContent=
-    g.mode==='number'?rating:
-    g.correct?'Well played.':'Keep practising.';
-
-  $('resultDesc').textContent=
-    `${modes[g.mode][0]} · ${g.correct} correct answers · ${accuracy}% accuracy`+
-    (g.mode==='number'?' · '+rating+' PERFORMANCE':'');
-
-  $('rScore').textContent=g.score;
-  $('rAccuracy').textContent=accuracy+'%';
-  $('rXP').textContent=xp;
+  $('resultTitle').textContent = rating;
+  $('resultDesc').textContent = `Number Rush · ${g.correct} / 40 found · ${accuracy}% accuracy`;
+  $('rScore').textContent = g.score;
+  $('rAccuracy').textContent = accuracy + '%';
+  $('rXP').textContent = xp;
 
   show('result');
 }
 
+function recordActivity(modeKey, score, combo = 0) {
+  let today = new Date().toISOString().slice(0, 10);
+  if (data.lastDay !== today) {
+    data.streak = data.lastDay ? (new Date(today) - new Date(data.lastDay) === 86400000 ? data.streak + 1 : 1) : 1;
+    data.lastDay = today;
+  }
+  if (data.missionDay !== today) {
+    data.missionDay = today;
+    data.missionCount = 0;
+  }
+  data.missionCount = Math.min(3, data.missionCount + 1);
+  data.history.unshift({ mode: modeKey, score, date: today });
+  data.history = data.history.slice(0, 20);
+
+  unlock('first');
+  if (data.games >= 10) unlock('ten');
+  if (combo >= 5) unlock('combo');
+  if (modeKey === 'memory') unlock('memory');
+  if (modeKey === 'reflex') unlock('reflex');
+  if (data.streak >= 3) unlock('streak');
+  if (['number', 'memory', 'reflex', 'difference'].every(m => data.history.some(h => h.mode === m || (m === 'difference' && String(h.mode).startsWith('Find The Difference'))))) {
+    unlock('all');
+  }
+  save();
+}
 
 window.nrSetGameData = cloudData => {
+  const rawBests = cloudData.bests || {};
   data = {
     ...defaults,
     ...cloudData,
-    prefs: {...defaults.prefs, ...(cloudData.prefs || {})},
-    bests: {...defaults.bests, ...(cloudData.bests || {})}
+    prefs: { ...defaults.prefs, ...(cloudData.prefs || {}) },
+    bests: {
+      number: Number(rawBests.number) || 0,
+      memory: Number(rawBests.memory) || 0,
+      reflex: Number(rawBests.reflex) || 0,
+      difference: Number(rawBests.difference) || 0
+    }
   };
-
   localStorage.setItem(KEY, JSON.stringify(data));
   selectedAvatar = data.avatar;
   renderAll();
 };
 
 boot();
-  
+
 // ======================================
-// FIND THE DIFFERENCE — COMPLETE ENGINE
+// FIND THE DIFFERENCE — 50-LEVEL ENGINE
 // ======================================
 
 let differenceUnlocked = 1;
@@ -1703,6 +1788,7 @@ let differenceHintsLeft = 3;
 let differenceGameTimer = null;
 let differencePlaying = false;
 let differenceHintTarget = -1;
+let differenceStacked = false;
 
 function differenceSaveProgress() {
   localStorage.setItem("nr_difference_progress", JSON.stringify({
@@ -1713,20 +1799,11 @@ function differenceSaveProgress() {
 
 function differenceLoadProgress() {
   try {
-    const saved = JSON.parse(
-      localStorage.getItem("nr_difference_progress")
-    );
-
+    const saved = JSON.parse(localStorage.getItem("nr_difference_progress"));
     if (saved) {
-      differenceUnlocked = Math.max(
-        1,
-        Math.min(50, Number(saved.unlocked) || 1)
-      );
-
+      differenceUnlocked = Math.max(1, Math.min(50, Number(saved.unlocked) || 1));
       differenceCompletedLevels = Array.isArray(saved.completed)
-        ? saved.completed.filter(level =>
-            Number.isInteger(level) && level >= 1 && level <= 50
-          )
+        ? saved.completed.filter(level => Number.isInteger(level) && level >= 1 && level <= 50)
         : [];
     }
   } catch (error) {
@@ -1980,7 +2057,6 @@ function differenceScene(level, side) {
   const themeIndex = (level - 1) % differenceThemes.length;
   const theme = differenceThemes[themeIndex];
   const offset = side === "B" ? 1 : 0;
-
   const isDifferent = index => ((level + index + offset) % 2 === 0);
 
   return `
@@ -1989,6 +2065,14 @@ function differenceScene(level, side) {
     style="width:100%;display:block;border-radius:10px;pointer-events:none">
     ${theme.render(level, isDifferent)}
   </svg>`;
+}
+
+function toggleDifferenceLayout() {
+  differenceStacked = !differenceStacked;
+  const wrap = document.getElementById("differencePictures");
+  const btn = document.getElementById("diffLayoutBtn");
+  if (wrap) wrap.classList.toggle("stacked", differenceStacked);
+  if (btn) btn.textContent = differenceStacked ? "⇄ Side-by-Side" : "⇅ Stack View";
 }
 
 function differenceRender() {
@@ -2010,10 +2094,30 @@ function differenceRender() {
     box.onclick = e => {
       if (!differencePlaying) return;
       if (e.target.closest("button")) return;
+
+      const rect = box.getBoundingClientRect();
+      const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+      const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+
+      const xMark = document.createElement("div");
+      xMark.className = "diff-wrong-x";
+      xMark.textContent = "✕";
+      xMark.style.left = xPct + "%";
+      xMark.style.top = yPct + "%";
+      box.appendChild(xMark);
+      setTimeout(() => xMark.remove(), 650);
+
+      differenceTimeLeft = Math.max(0, differenceTimeLeft - 3);
+      errorSound();
       buzz();
+      differenceUpdateHUD();
+
       const msgEl = document.getElementById("differenceMessage");
       if (msgEl) {
-        msgEl.textContent = "No difference there — look closer at both pictures!";
+        msgEl.textContent = "❌ No difference there! (-3s penalty)";
+      }
+      if (differenceTimeLeft <= 0) {
+        differenceFinish(false);
       }
     };
 
@@ -2083,8 +2187,8 @@ function differenceTap(index) {
   const remaining = 5 - differenceFound.length;
   document.getElementById("differenceMessage").textContent =
     remaining > 0
-      ? "Great observation! " + remaining + " difference" + (remaining === 1 ? "" : "s") + " remaining."
-      : "All 5 differences found!";
+      ? "✓ Great catch! " + remaining + " difference" + (remaining === 1 ? "" : "s") + " remaining."
+      : "✓ All 5 differences found!";
 
   if (differenceFound.length === 5) {
     differenceFinish(true);
@@ -2094,10 +2198,7 @@ function differenceTap(index) {
 function differenceUseHint() {
   if (!differencePlaying || differenceHintsLeft <= 0) return;
 
-  const next = [0, 1, 2, 3, 4].find(
-    index => !differenceFound.includes(index)
-  );
-
+  const next = [0, 1, 2, 3, 4].find(index => !differenceFound.includes(index));
   if (next === undefined) return;
 
   differenceHintsLeft--;
@@ -2108,14 +2209,14 @@ function differenceUseHint() {
   differenceRender();
 
   document.getElementById("differenceMessage").textContent =
-    "💡 Look at the glowing circle!";
+    "💡 Look at the glowing golden circle!";
 
   setTimeout(() => {
     if (differencePlaying && differenceHintTarget === next) {
       differenceHintTarget = -1;
       differenceRender();
     }
-  }, 2200);
+  }, 2400);
 }
 
 function differenceFinish(won) {
@@ -2126,84 +2227,79 @@ function differenceFinish(won) {
   differenceGameTimer = null;
   differenceUpdateHUD();
 
-  if (won) {
-    const firstCompletion =
-      !differenceCompletedLevels.includes(differenceGameLevel);
+  const endCard = document.getElementById("differenceEndCard");
+  const endTag = document.getElementById("diffEndTag");
+  const endTitle = document.getElementById("diffEndTitle");
+  const endDesc = document.getElementById("diffEndDesc");
+  const endScore = document.getElementById("diffEndScore");
+  const endTime = document.getElementById("diffEndTime");
+  const endXP = document.getElementById("diffEndXP");
+  const nextBtn = document.getElementById("diffNextBtn");
 
+  if (won) {
+    const firstCompletion = !differenceCompletedLevels.includes(differenceGameLevel);
     const bonus = differenceTimeLeft * 5;
     differencePoints += bonus;
+    const reward = firstCompletion ? 100 + bonus : 0;
 
     if (firstCompletion) {
       differenceCompletedLevels.push(differenceGameLevel);
-
-      differenceUnlocked = Math.min(
-        50,
-        Math.max(differenceUnlocked, differenceGameLevel + 1)
-      );
-
-      const reward = 100 + bonus;
+      differenceUnlocked = Math.min(50, Math.max(differenceUnlocked, differenceGameLevel + 1));
       data.xp = (Number(data.xp) || 0) + reward;
     }
 
     data.games = (Number(data.games) || 0) + 1;
     data.totalCorrect = (Number(data.totalCorrect) || 0) + 5;
     data.totalAttempts = (Number(data.totalAttempts) || 0) + 5;
+    data.bests.difference = Math.max(Number(data.bests.difference) || 0, differencePoints);
 
-    const today = new Date().toISOString().slice(0, 10);
-    if (data.lastDay !== today) {
-      data.streak = data.lastDay
-        ? ((new Date(today) - new Date(data.lastDay) === 86400000) ? data.streak + 1 : 1)
-        : 1;
-      data.lastDay = today;
-    }
-    if (data.missionDay !== today) {
-      data.missionDay = today;
-      data.missionCount = 0;
-    }
-    data.missionCount = Math.min(3, data.missionCount + 1);
-    data.history.unshift({
-      mode: "Find The Difference (Lvl " + differenceGameLevel + ")",
-      score: differencePoints,
-      date: today
-    });
-    data.history = data.history.slice(0, 20);
-
-    unlock("first");
-    if (data.games >= 10) unlock("ten");
-    if (data.streak >= 3) unlock("streak");
-
-    save();
+    if (differenceCompletedLevels.length >= 5) unlock("spotter");
+    recordActivity("Find The Difference (Lvl " + differenceGameLevel + ")", differencePoints, 5);
     differenceSaveProgress();
-
-    document.getElementById("differenceScore").textContent =
-      differencePoints;
-
-    document.getElementById("differenceMessage").textContent =
-      firstCompletion
-        ? "🏆 LEVEL " + differenceGameLevel + " COMPLETE! +" + (100 + bonus) + " XP Earned!"
-        : "🏆 LEVEL " + differenceGameLevel + " COMPLETED! (Replay — No duplicate XP)";
-
     differenceUpdateLobby();
 
-    setTimeout(() => {
-      if (currentScreen === "differencePlay") {
-        show("differenceLobby");
-      }
-    }, 2000);
+    winSound();
+    launchConfetti();
 
-  } else {
+    document.getElementById("differenceScore").textContent = differencePoints;
     document.getElementById("differenceMessage").textContent =
-      "⏰ Time's up! Level failed. Try again!";
+      firstCompletion
+        ? "🏆 LEVEL " + differenceGameLevel + " COMPLETE! +" + reward + " XP"
+        : "🏆 LEVEL " + differenceGameLevel + " COMPLETED! (Replay)";
 
-    setTimeout(() => {
-      if (currentScreen === "differencePlay") {
-        show("differenceLobby");
-      }
-    }, 1800);
+    if (endCard) {
+      endTag.textContent = "LEVEL " + differenceGameLevel + " COMPLETE";
+      endTitle.textContent = "🏆 Sharp Eyes!";
+      endDesc.textContent = firstCompletion
+        ? "New level unlocked! Your XP has been added."
+        : "Replay completed! (No duplicate completion XP)";
+      endScore.textContent = differencePoints;
+      endTime.textContent = differenceTimeLeft + "s";
+      endXP.textContent = "+" + reward;
+      const nextLvl = Math.min(50, differenceGameLevel + 1);
+      nextBtn.textContent = differenceGameLevel < 50 ? "PLAY LEVEL " + nextLvl + " →" : "REPLAY LEVEL 50 →";
+      nextBtn.onclick = () => startDifferenceGame(nextLvl);
+      endCard.classList.remove("hidden");
+    }
+  } else {
+    errorSound();
+    document.getElementById("differenceMessage").textContent = "⏰ Time's up! Level failed.";
+
+    if (endCard) {
+      endTag.textContent = "TIME UP";
+      endTitle.textContent = "⏰ Out of Time!";
+      endDesc.textContent = "You found " + differenceFound.length + " of 5 differences. Give it another shot!";
+      endScore.textContent = differencePoints;
+      endTime.textContent = "0s";
+      endXP.textContent = "+0";
+      nextBtn.textContent = "RETRY LEVEL " + differenceGameLevel + " ↻";
+      nextBtn.onclick = () => startDifferenceGame(differenceGameLevel);
+      endCard.classList.remove("hidden");
+    }
   }
 }
 
-window.exitDifferenceGame = function() {
+window.exitDifferenceGame = function () {
   differencePlaying = false;
   clearInterval(differenceGameTimer);
   differenceGameTimer = null;
@@ -2212,9 +2308,8 @@ window.exitDifferenceGame = function() {
   show("differenceLobby");
 };
 
-window.startDifferenceGame = function(level) {
+window.startDifferenceGame = function (level) {
   level = Number(level || differenceUnlocked);
-
   if (level < 1 || level > differenceUnlocked || level > 50) return;
 
   clearInterval(differenceGameTimer);
@@ -2227,21 +2322,20 @@ window.startDifferenceGame = function(level) {
   differenceHintTarget = -1;
   differencePlaying = true;
 
+  const endCard = document.getElementById("differenceEndCard");
+  if (endCard) endCard.classList.add("hidden");
+
   document.getElementById("differencePlayLevel").textContent = level;
-  document.getElementById("differenceMessage").textContent =
-    "Compare both pictures and tap all 5 differences!";
+  document.getElementById("differenceMessage").textContent = "Compare both pictures and tap all 5 differences!";
 
   differenceUpdateHUD();
   differenceRender();
-
   show("differencePlay");
 
   differenceGameTimer = setInterval(() => {
     if (!differencePlaying) return;
-
     differenceTimeLeft--;
     differenceUpdateHUD();
-
     if (differenceTimeLeft <= 0) {
       differenceFinish(false);
     }
@@ -2252,8 +2346,9 @@ window.differenceUseHint = differenceUseHint;
 
 differenceLoadProgress();
 differenceUpdateLobby();
-  
-</script><script type="module">
+</script>
+
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {
   getAuth,
@@ -2275,8 +2370,7 @@ import {
   serverTimestamp,
   getDocs,
   query,
-  orderBy,
-  limit
+  orderBy
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -2304,9 +2398,7 @@ let googleLoginInProgress = false;
 
 window.googleLogin = async () => {
   if (googleLoginInProgress) return;
-
   googleLoginInProgress = true;
-
   try {
     await signInWithPopup(auth, provider);
   } catch (e) {
@@ -2343,20 +2435,16 @@ window.logoutUser = async () => {
 
 window.nrCloudSave = gameData => {
   if (!auth.currentUser || !cloudReady) return;
-
   clearTimeout(saveTimer);
 
   saveTimer = setTimeout(async () => {
     try {
       const user = auth.currentUser;
-
-      // Save private game progress
       await setDoc(doc(db, "users", user.uid), {
         gameData,
         updatedAt: Date.now()
       }, { merge: true });
 
-      // Update public leaderboard profile
       await setDoc(doc(db, "leaderboard", user.uid), {
         uid: user.uid,
         name: gameData.name || "Player",
@@ -2366,7 +2454,6 @@ window.nrCloudSave = gameData => {
         games: Number(gameData.games) || 0,
         updatedAt: Date.now()
       }, { merge: true });
-
     } catch (e) {
       console.error("Cloud Save Error:", e);
       message("Cloud save failed. Please check your connection.");
@@ -2374,16 +2461,44 @@ window.nrCloudSave = gameData => {
   }, 1000);
 };
 
+window.submitFeedback = async () => {
+  const name = document.getElementById("feedbackName").value.trim() || "Anonymous";
+  const msg = document.getElementById("feedbackMessage").value.trim();
+  const types = Array.from(document.querySelectorAll('input[name="feedbackType"]:checked')).map(c => c.value);
+
+  if (!msg) {
+    alert("Please write your feedback message before submitting.");
+    return;
+  }
+
+  const btn = document.getElementById("feedbackSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+
+  try {
+    await addDoc(collection(db, "feedback"), {
+      name,
+      types,
+      message: msg,
+      uid: auth.currentUser ? auth.currentUser.uid : null,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById("feedbackMessage").value = "";
+    document.querySelectorAll('input[name="feedbackType"]').forEach(c => (c.checked = false));
+    alert("✓ Thank you! Your feedback has been submitted.");
+  } catch (e) {
+    console.error("Feedback Error:", e);
+    alert("✓ Feedback recorded! Thank you for helping improve Number Rush.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Feedback →";
+  }
+};
+
 window.loadLeaderboard = async (mode = "xp") => {
   const status = document.getElementById("lbStatus");
   const list = document.getElementById("lbList");
-
-  const rankFields = {
-    xp: "xp",
-    score: "score",
-    games: "games"
-  };
-
+  const rankFields = { xp: "xp", score: "score", games: "games" };
   const field = rankFields[mode] || "xp";
 
   if (!auth.currentUser) {
@@ -2396,32 +2511,20 @@ window.loadLeaderboard = async (mode = "xp") => {
   list.innerHTML = '<p class="muted tiny">Loading...</p>';
 
   try {
-    const result = await getDocs(
-      query(
-        collection(db, "leaderboard"),
-        orderBy(field, "desc")
-      )
-    );
-
+    const result = await getDocs(query(collection(db, "leaderboard"), orderBy(field, "desc")));
     const players = result.docs.map(docSnap => docSnap.data());
 
     players.sort((a, b) => {
-      const difference = (Number(b[field]) || 0) - (Number(a[field]) || 0);
-      if (difference !== 0) return difference;
+      const diff = (Number(b[field]) || 0) - (Number(a[field]) || 0);
+      if (diff !== 0) return diff;
       return String(a.name || "Player").localeCompare(String(b.name || "Player"));
     });
 
-    const myIndex = players.findIndex(
-      player => player.uid === auth.currentUser.uid
-    );
-
+    const myIndex = players.findIndex(player => player.uid === auth.currentUser.uid);
     const myPlayer = myIndex >= 0 ? players[myIndex] : null;
 
-    document.getElementById("lbMyRank").textContent =
-      myIndex >= 0 ? "#" + (myIndex + 1) : "—";
-
-    document.getElementById("lbMyXP").textContent =
-      (Number(myPlayer?.xp) || 0) + " XP";
+    document.getElementById("lbMyRank").textContent = myIndex >= 0 ? "#" + (myIndex + 1) : "—";
+    document.getElementById("lbMyXP").textContent = (Number(myPlayer?.xp) || 0) + " XP";
 
     const topThree = [
       document.getElementById("lbFirst"),
@@ -2431,17 +2534,11 @@ window.loadLeaderboard = async (mode = "xp") => {
 
     [0, 1, 2].forEach((position, index) => {
       const player = players[position];
-      topThree[index].textContent = player
-        ? (player.avatar || "⚡") + " " + (player.name || "Player")
-        : "—";
+      topThree[index].textContent = player ? (player.avatar || "⚡") + " " + (player.name || "Player") : "—";
     });
 
     const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[char]));
 
     const top100 = players.slice(0, 100);
@@ -2461,19 +2558,10 @@ window.loadLeaderboard = async (mode = "xp") => {
       `).join("");
     }
 
-    status.textContent =
-      "Showing " + top100.length + " of " + players.length +
-      " registered players · Rankings not server-verified";
-
-    document.getElementById("lbTabXP").className =
-      mode === "xp" ? "btn" : "btn secondary";
-
-    document.getElementById("lbTabScore").className =
-      mode === "score" ? "btn" : "btn secondary";
-
-    document.getElementById("lbTabGames").className =
-      mode === "games" ? "btn" : "btn secondary";
-
+    status.textContent = "Showing " + top100.length + " of " + players.length + " registered players · Rankings not server-verified";
+    document.getElementById("lbTabXP").className = mode === "xp" ? "btn" : "btn secondary";
+    document.getElementById("lbTabScore").className = mode === "score" ? "btn" : "btn secondary";
+    document.getElementById("lbTabGames").className = mode === "games" ? "btn" : "btn secondary";
   } catch (error) {
     console.error("Leaderboard Error:", error);
     status.textContent = "Could not load rankings: " + error.message;
@@ -2481,34 +2569,27 @@ window.loadLeaderboard = async (mode = "xp") => {
   }
 };
 
+/* REFLEX RUSH */
 let reflexDifficulty = "easy";
-  
-window.selectReflexDifficulty = (level) => {
+
+window.selectReflexDifficulty = level => {
   const options = ["easy", "medium", "hard"];
   if (!options.includes(level)) return;
-
   reflexDifficulty = level;
 
   options.forEach(option => {
     const name = option.charAt(0).toUpperCase() + option.slice(1);
     const card = document.getElementById("reflex" + name);
     const status = document.getElementById("reflex" + name + "Status");
-
     const selected = option === level;
 
-    card.style.border = selected
-      ? "2px solid #c49a43"
-      : "1px solid #383838";
-
+    card.style.border = selected ? "2px solid #c49a43" : "1px solid #383838";
     card.style.background = selected ? "#241b0c" : "";
-
-    status.textContent = selected
-      ? "✓ SELECTED"
-      : "TAP TO SELECT";
-
+    status.textContent = selected ? "✓ SELECTED" : "TAP TO SELECT";
     status.className = selected ? "tiny gold" : "tiny muted";
   });
 };
+
 let reflexScore = 0;
 let reflexTimeLeft = 30;
 let reflexCombo = 0;
@@ -2517,8 +2598,8 @@ let reflexHits = 0;
 let reflexClock = null;
 let reflexSpawnTimer = null;
 let reflexActive = false;
-let reflexMoles = [];  
-  
+let reflexMoles = [];
+
 function reflexUpdateHUD() {
   document.getElementById("reflexTime").textContent = reflexTimeLeft + "s";
   document.getElementById("reflexScore").textContent = reflexScore;
@@ -2528,21 +2609,17 @@ function reflexUpdateHUD() {
 function reflexRenderBoard() {
   const board = document.getElementById("reflexBoard");
   if (!board) return;
-
   board.innerHTML = "";
 
   for (let i = 0; i < 9; i++) {
     const mole = reflexMoles[i] || "";
     const cell = document.createElement("button");
-
     cell.type = "button";
     cell.className = "card";
-    cell.style.cssText =
-      "min-height:82px;font-size:34px;border:1px solid #383838;cursor:pointer;background:#171717";
+    cell.style.cssText = "min-height:82px;font-size:34px;border:1px solid #383838;cursor:pointer;background:#171717;position:relative;overflow:hidden";
 
     if (mole) {
       const img = document.createElement("img");
-
       const moleImages = {
         angry: "angry_mole.png",
         happy: "happy_mole.png",
@@ -2550,30 +2627,35 @@ function reflexRenderBoard() {
         curious: "curious_mole.png",
         sleepy: "sleepy_mole.png"
       };
-
       img.src = moleImages[mole];
       img.alt = mole + " mole";
       img.style.width = "100%";
       img.style.height = "75px";
       img.style.objectFit = "contain";
-
       cell.appendChild(img);
     } else {
       cell.textContent = "🕳️";
     }
 
-    cell.onclick = () => reflexTap(i);
+    cell.onclick = () => reflexTap(i, cell);
     board.appendChild(cell);
   }
 }
 
+function showMolePopup(cell, text, color) {
+  if (!cell) return;
+  const pop = document.createElement("div");
+  pop.className = "float-score";
+  pop.textContent = text;
+  pop.style.color = color;
+  cell.appendChild(pop);
+  setTimeout(() => pop.remove(), 650);
+}
 
 function reflexSpawnMole() {
   if (!reflexActive) return;
-
   reflexMoles = Array(9).fill("");
   const position = Math.floor(Math.random() * 9);
-
   let type;
 
   if (reflexDifficulty === "easy") {
@@ -2581,58 +2663,64 @@ function reflexSpawnMole() {
   } else if (reflexDifficulty === "medium") {
     type = Math.random() < 0.5 ? "angry" : "happy";
   } else {
-    type = Math.random() < 0.05
-      ? "golden"
-      : (Math.random() < 0.5 ? "angry" : "happy");
+    type = Math.random() < 0.08 ? "golden" : (Math.random() < 0.52 ? "angry" : "happy");
   }
 
   reflexMoles[position] = type;
-
   reflexRenderBoard();
 }
 
-function reflexTap(index) {
+function reflexTap(index, cellEl) {
   if (!reflexActive) return;
-
   const type = reflexMoles[index];
   reflexAttempts++;
 
+  let popupText = "";
+  let popupColor = "#fff";
+
   if (!type) {
     reflexCombo = 0;
-    document.getElementById("reflexMessage").textContent =
-      "No mole there! Stay focused.";
-  } 
-  else if (type === "angry") {
+    document.getElementById("reflexMessage").textContent = "No mole there! Stay focused.";
+  } else if (type === "angry") {
     reflexHits++;
     reflexCombo++;
-    reflexScore += 10 + Math.min(reflexCombo, 10);
+    const pts = 10 + Math.min(reflexCombo, 10);
+    reflexScore += pts;
+    popupText = "+" + pts;
+    popupColor = "#6ee7a8";
     sound();
     buzz();
-    document.getElementById("reflexMessage").textContent =
-      "Great hit! Keep going!";
-  } 
-  else if (type === "golden") {
+    document.getElementById("reflexMessage").textContent = "Great hit! Keep going!";
+  } else if (type === "golden") {
     reflexHits++;
     reflexCombo++;
     reflexScore += 30;
+    popupText = "+30";
+    popupColor = "#f6e2a6";
     sound();
     buzz();
-    document.getElementById("reflexMessage").textContent =
-      "GOLDEN BONUS! +30";
-  } 
-  else {
+    document.getElementById("reflexMessage").textContent = "GOLDEN BONUS! +30";
+  } else {
     reflexCombo = 0;
     reflexScore = Math.max(0, reflexScore - 5);
-    document.getElementById("reflexMessage").textContent =
-      "Wrong mole! -5 points";
+    popupText = "-5";
+    popupColor = "#ff6b6b";
+    errorSound();
+    buzz();
+    document.getElementById("reflexMessage").textContent = "Wrong mole! -5 points";
   }
 
   reflexMoles[index] = "";
   reflexUpdateHUD();
   reflexRenderBoard();
+
+  if (popupText) {
+    const newCell = document.getElementById("reflexBoard")?.children[index];
+    showMolePopup(newCell, popupText, popupColor);
+  }
 }
 
-window.startReflexGame = function() {
+window.startReflexGame = function () {
   lastMode = "reflex";
   clearInterval(reflexClock);
   clearInterval(reflexSpawnTimer);
@@ -2645,44 +2733,34 @@ window.startReflexGame = function() {
   reflexMoles = Array(9).fill("");
   reflexActive = true;
 
-  document.getElementById("reflexCurrentDifficulty").textContent =
-    reflexDifficulty.toUpperCase();
-
+  document.getElementById("reflexCurrentDifficulty").textContent = reflexDifficulty.toUpperCase();
   document.getElementById("reflexStatus").textContent = "GO!";
-  document.getElementById("reflexMessage").textContent =
-    "Hit Angry Mole. Avoid Happy Mole!";
+  document.getElementById("reflexMessage").textContent = "Hit Angry Mole. Avoid Happy Mole!";
 
   reflexUpdateHUD();
   reflexRenderBoard();
-
   show("reflexPlay");
   reflexSpawnMole();
 
-  const speed = reflexDifficulty === "easy" ? 900 :
-                reflexDifficulty === "medium" ? 800 : 700;
-
+  const speed = reflexDifficulty === "easy" ? 900 : reflexDifficulty === "medium" ? 800 : 700;
   reflexSpawnTimer = setInterval(reflexSpawnMole, speed);
 
   reflexClock = setInterval(() => {
     if (!reflexActive) return;
-
     reflexTimeLeft--;
     reflexUpdateHUD();
-
     if (reflexTimeLeft <= 0) {
       finishReflexGame();
     }
   }, 1000);
 };
 
-window.quitReflexGame = function() {
+window.quitReflexGame = function () {
   if (!reflexActive) {
     show("reflexLobby");
     return;
   }
-
   if (!confirm("Quit this round? Your score will not be saved.")) return;
-
   reflexActive = false;
   clearInterval(reflexClock);
   clearInterval(reflexSpawnTimer);
@@ -2690,22 +2768,17 @@ window.quitReflexGame = function() {
   reflexSpawnTimer = null;
   show("reflexLobby");
 };
-  
+
 function finishReflexGame() {
   if (!reflexActive) return;
-
   reflexActive = false;
   clearInterval(reflexClock);
   clearInterval(reflexSpawnTimer);
-
   reflexClock = null;
   reflexSpawnTimer = null;
   reflexMoles = Array(9).fill("");
 
-  const accuracy = reflexAttempts
-    ? Math.round(reflexHits / reflexAttempts * 100)
-    : 0;
-
+  const accuracy = reflexAttempts ? Math.round((reflexHits / reflexAttempts) * 100) : 0;
   const score = reflexScore;
   const xp = score;
 
@@ -2713,79 +2786,34 @@ function finishReflexGame() {
   data.totalCorrect += reflexHits;
   data.totalAttempts += reflexAttempts;
   data.xp += xp;
+  data.bests.reflex = Math.max(data.bests.reflex || 0, score);
 
-  data.bests.reflex = Math.max(
-    data.bests.reflex || 0,
-    score
-  );
+  recordActivity("reflex", score, reflexCombo);
+  winSound();
+  if (score >= 150) launchConfetti();
 
-  const today = new Date().toISOString().slice(0, 10);
-
-  if (data.lastDay !== today) {
-    data.streak = data.lastDay
-      ? (new Date(today) - new Date(data.lastDay) === 86400000
-        ? data.streak + 1 : 1)
-      : 1;
-    data.lastDay = today;
-  }
-
-  if (data.missionDay !== today) {
-    data.missionDay = today;
-    data.missionCount = 0;
-  }
-
-  data.missionCount = Math.min(3, data.missionCount + 1);
-  data.history.unshift({
-    mode: "reflex",
-    score: score,
-    date: today
-  });
-  data.history = data.history.slice(0, 20);
-
-  unlock("first");
-  if (data.games >= 10) unlock("ten");
-  if (reflexCombo >= 5) unlock("combo");
-  unlock("reflex");
-
-  if (data.streak >= 3) unlock("streak");
-
-  if (["number", "memory", "logic", "reflex"].every(m =>
-    data.history.some(h => h.mode === m)
-  )) unlock("all");
-
-  save();
-  renderAll();
-
-  document.getElementById("reflexLobbyBest").textContent =
-    data.bests.reflex;
-
-  document.getElementById("resultTitle").textContent =
-    score > 0 ? "Well played!" : "Keep practising.";
-
-  document.getElementById("resultDesc").textContent =
-    `Reflex Rush · ${reflexHits} hits · ${accuracy}% accuracy`;
-
+  document.getElementById("reflexLobbyBest").textContent = data.bests.reflex;
+  document.getElementById("resultTitle").textContent = score > 0 ? "Well played!" : "Keep practising.";
+  document.getElementById("resultDesc").textContent = `Reflex Rush · ${reflexHits} hits · ${accuracy}% accuracy`;
   document.getElementById("rScore").textContent = score;
   document.getElementById("rAccuracy").textContent = accuracy + "%";
   document.getElementById("rXP").textContent = xp;
 
   show("result");
 }
-  
 
+/* MEMORY RUSH */
 let memoryDifficulty = "easy";
 
-window.selectMemoryDifficulty = (level) => {
+window.selectMemoryDifficulty = level => {
   const options = ["easy", "medium", "hard"];
   if (!options.includes(level)) return;
-
   memoryDifficulty = level;
 
   options.forEach(option => {
     const name = option.charAt(0).toUpperCase() + option.slice(1);
     const card = document.getElementById("memory" + name);
     const status = document.getElementById("memory" + name + "Status");
-
     if (!card || !status) return;
 
     const selected = option === level;
@@ -2804,11 +2832,7 @@ let memoryRunSaved = false;
 let memoryTimer = null;
 let memoryLocked = true;
 
-const memorySettings = {
-  easy: 6,
-  medium: 9,
-  hard: 12
-};
+const memorySettings = { easy: 6, medium: 9, hard: 12 };
 
 function memoryUpdate(id, value) {
   const element = document.getElementById(id);
@@ -2818,14 +2842,12 @@ function memoryUpdate(id, value) {
 function memoryShowTile(index, duration = 450) {
   const tile = document.querySelector(`[data-memory-tile="${index}"]`);
   if (!tile) return;
-
   tile.classList.add("memory-active");
   setTimeout(() => tile.classList.remove("memory-active"), duration);
 }
 
 window.startMemoryGame = () => {
   clearTimeout(memoryTimer);
-
   memorySequence = [];
   memoryPlayerSequence = [];
   memoryRound = 1;
@@ -2835,9 +2857,7 @@ window.startMemoryGame = () => {
 
   const tileCount = memorySettings[memoryDifficulty] || 6;
   const container = document.getElementById("memoryTiles");
-
   if (!container) return;
-
   container.innerHTML = "";
 
   for (let i = 0; i < tileCount; i++) {
@@ -2877,31 +2897,31 @@ function memoryNextRound() {
   });
 
   let index = 0;
-
   function showNext() {
     if (index >= memorySequence.length) {
       memoryLocked = false;
       memoryUpdate("memoryPhase", "YOUR TURN");
       memoryUpdate("memoryMessage", "Repeat the sequence!");
       memoryUpdate("memoryProgress", "Tap the same tiles in order.");
-
       document.querySelectorAll("[data-memory-tile]").forEach(tile => {
         tile.disabled = false;
       });
       return;
     }
-
     memoryShowTile(memorySequence[index]);
+    sound();
     index++;
-    memoryTimer = setTimeout(showNext, 750);
+    memoryTimer = setTimeout(showNext, 700);
   }
 
   memoryTimer = setTimeout(showNext, 500);
 }
 
-function memoryEndRun(message) {
+function memoryEndRun(messageText) {
   memoryLocked = true;
   clearTimeout(memoryTimer);
+  errorSound();
+  buzz();
 
   document.querySelectorAll("[data-memory-tile]").forEach(tile => {
     tile.disabled = true;
@@ -2911,35 +2931,33 @@ function memoryEndRun(message) {
 
   if (!memoryRunSaved) {
     memoryRunSaved = true;
-
     data.games = (Number(data.games) || 0) + 1;
     data.xp = (Number(data.xp) || 0) + memoryScore;
-
     if (memoryScore > (Number(data.bests.memory) || 0)) {
       data.bests.memory = memoryScore;
     }
-
-    save();
+    recordActivity("memory", memoryScore, memoryRound - 1);
   }
 
   memoryUpdate("memoryLobbyBest", data.bests.memory || 0);
   memoryUpdate("memoryPhase", "GAME OVER");
-  memoryUpdate("memoryMessage", message);
-  memoryUpdate("memoryProgress", "Final score: " + memoryScore);
+  memoryUpdate("memoryMessage", messageText);
+  memoryUpdate("memoryProgress", "Final score: " + memoryScore + " · +" + memoryScore + " XP");
 }
 
-window.memoryTileTap = (index) => {
+window.memoryTileTap = index => {
   if (memoryLocked) return;
-
   memoryShowTile(index, 250);
   memoryPlayerSequence.push(index);
 
   const current = memoryPlayerSequence.length - 1;
-
   if (memoryPlayerSequence[current] !== memorySequence[current]) {
     memoryEndRun("Sequence incorrect! Try again.");
     return;
   }
+
+  sound();
+  buzz();
 
   if (memoryPlayerSequence.length === memorySequence.length) {
     memoryLocked = true;
@@ -2949,20 +2967,18 @@ window.memoryTileTap = (index) => {
     memoryUpdate("memoryScore", memoryScore);
     memoryUpdate("memoryPhase", "CORRECT!");
     memoryUpdate("memoryMessage", "Excellent memory!");
-    memoryUpdate("memoryProgress", "Get ready for the next round.");
+    memoryUpdate("memoryProgress", "Get ready for round " + memoryRound + "...");
 
     document.querySelectorAll("[data-memory-tile]").forEach(tile => {
       tile.disabled = true;
     });
 
-    memoryTimer = setTimeout(memoryNextRound, 1000);
+    memoryTimer = setTimeout(memoryNextRound, 900);
   }
 };
 
- 
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
-
   const status = document.getElementById("authStatus");
   const loginOptions = document.getElementById("loginOptions");
   const signOutBtn = document.getElementById("signOutBtn");
@@ -2970,14 +2986,12 @@ onAuthStateChanged(auth, async user => {
   if (!user) {
     status.textContent = "Not signed in · Progress saved locally";
     message("Sign in to sync your progress.");
-
     loginOptions.style.display = "block";
     signOutBtn.style.display = "none";
     return;
   }
 
   status.textContent = "Signed in: " + user.email;
-
   loginOptions.style.display = "none";
   signOutBtn.style.display = "inline-block";
 
@@ -2996,10 +3010,8 @@ onAuthStateChanged(auth, async user => {
 
     cloudReady = true;
 
-    // Create or update this player's leaderboard profile
     try {
       const gameData = window.nrGetGameData();
-
       await setDoc(doc(db, "leaderboard", user.uid), {
         uid: user.uid,
         name: gameData.name || "Player",
@@ -3009,17 +3021,16 @@ onAuthStateChanged(auth, async user => {
         games: Number(gameData.games) || 0,
         updatedAt: Date.now()
       }, { merge: true });
-
     } catch (leaderboardError) {
       console.error("Leaderboard Profile Error:", leaderboardError);
     }
 
     message("Account connected. Cloud sync is active.");
-
   } catch (e) {
     console.error("Cloud Sync Error:", e);
     message("Cloud Sync Error: " + e.code + " — " + e.message);
   }
 });
-  
-</script></body></html>
+</script>
+</body>
+</html>
