@@ -77,7 +77,12 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,6vw,44px);line-height:1.05;margi
 .ring .choice:nth-child(n){
   --x:0px;
   --y:0px;
-}#welcome{
+}
+/* NUMBER RUSH DIFFICULTY BOARDS */
+.number-howto{display:none}.number-howto.active{display:block}.number-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}.number-level{background:#17181d;border:1px solid #45434a;border-radius:14px;padding:12px;text-align:left;color:var(--text);min-width:0}.number-level.selected{border:2px solid var(--gold);background:#282113}.number-level b{display:block;color:var(--gold2);font-size:13px}.number-level small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.number-board{width:min(92vw,370px);height:min(92vw,370px);position:relative;margin:12px auto 4px;display:grid;place-items:center}.number-orbit{position:absolute;inset:0;border:1px solid #80672f55;border-radius:50%;animation:numberSpin 20s linear infinite}.number-orbit.reverse{animation-direction:reverse;animation-duration:16s}.number-orbit .orbit-number{position:absolute;left:50%;top:50%;width:29px;height:29px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:12px;line-height:1;transform:translate(-50%,-50%);animation:numberCounter 20s linear infinite}.number-orbit.reverse .orbit-number{animation-direction:reverse;animation-duration:16s}.number-orbit.medium-orbit .orbit-number{width:27px;height:27px;font-size:11px}.number-orbit.inner-orbit{inset:22%;border-color:#d8b45c66}.number-orbit.outer-orbit{inset:0}.number-still-row{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,34px);gap:5px;z-index:3}.number-still-row .choice{min-width:0;width:34px;height:34px;min-height:34px;padding:0;font-size:12px;border-radius:9px}.number-board-hard{height:min(92vw,370px);padding-bottom:48px}.number-board-hard .number-orbit{bottom:48px}.number-board-hard .number-orbit.inner-orbit{bottom:48px}.number-board-easy{width:100%;height:auto;position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px auto;padding:4px}.number-board-easy .choice{width:100%;min-width:0;min-height:42px;padding:6px;font-size:17px}.number-diagram{height:112px;display:grid;place-items:center;background:#101115;border:1px solid var(--line);border-radius:13px;margin:10px 0;padding:8px}.number-diagram svg{width:100%;height:100%;max-width:230px}.number-levels .number-level{cursor:pointer}
+@keyframes numberSpin{to{transform:rotate(360deg)}}@keyframes numberCounter{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@media(max-width:430px){.number-levels{grid-template-columns:1fr}.number-level{padding:10px}.number-board{width:min(90vw,340px);height:min(90vw,340px)}.number-orbit .orbit-number{width:26px;height:26px;font-size:11px}.number-orbit.medium-orbit .orbit-number{width:23px;height:23px;font-size:10px}}
+#welcome{
   min-height:80vh;
   position:relative;
   overflow:hidden;
@@ -816,17 +821,32 @@ body.welcome .nav{
     <div class="tag">HOW TO PLAY</div>
     <h1 id="instructionTitle">Number Rush</h1>
     <p id="instructionText">Tap numbers in ascending order.</p>
-
-    <div class="card section">
-      <h3>Game Rules</h3>
-      <p id="instructionRules" class="tiny">Follow the instructions and score as many points as you can.</p>
+    <div id="numberHowto" class="number-howto">
+      <h2 class="gold">Choose Your Challenge</h2>
+      <p class="tiny">All difficulties use the same 1–40 number challenge. Only the movement pattern changes.</p>
+      <div class="number-levels">
+        <button type="button" class="number-level selected" id="numberEasyCard" onclick="selectNumberDifficulty('easy')"><b>🌱 EASY</b><small>Original static number grid. No rotation.</small></button>
+        <button type="button" class="number-level" id="numberMediumCard" onclick="selectNumberDifficulty('medium')"><b>⚡ MEDIUM</b><small>One circular ring rotates clockwise.</small></button>
+        <button type="button" class="number-level" id="numberHardCard" onclick="selectNumberDifficulty('hard')"><b>🔥 HARD</b><small>Outer clockwise, inner anticlockwise, bottom row still.</small></button>
+      </div>
+      <div class="card section">
+        <h3>THE MISSION</h3>
+        <p class="tiny">Find and tap numbers in ascending order, starting at 1 and finishing at 40. The numbers are shuffled every round.</p>
+        <div class="number-diagram">
+          <svg viewBox="0 0 240 110" role="img" aria-label="Number sequence illustration"><circle cx="120" cy="55" r="43" fill="none" stroke="#80672f" stroke-width="2" stroke-dasharray="5 4"/><path d="M120 12 A43 43 0 0 1 161 42" fill="none" stroke="#f3dc9b" stroke-width="3"/><path d="M155 34 L162 43 L150 44" fill="none" stroke="#f3dc9b" stroke-width="3"/><g fill="#25262c" stroke="#d8b45c"><circle cx="120" cy="12" r="11"/><circle cx="163" cy="55" r="11"/><circle cx="120" cy="98" r="11"/><circle cx="77" cy="55" r="11"/></g><g fill="#fff" font-size="10" text-anchor="middle" dominant-baseline="middle"><text x="120" y="12">1</text><text x="163" y="55">2</text><text x="120" y="98">3</text><text x="77" y="55">4</text></g></svg>
+        </div>
+        <h3>RULES & TIMER</h3>
+        <ul class="tiny"><li>Each round starts with 60 seconds.</li><li>Tap the next number in order: 1, 2, 3 … up to 40.</li><li>Correct taps increase your score and combo.</li><li>A wrong tap resets your combo and deducts 2 seconds.</li><li>The round ends when all 40 numbers are found or the timer reaches zero.</li></ul>
+        <h3>SCORING & XP</h3>
+        <p class="tiny">Each correct tap awards 10 base points plus a combo bonus (up to +20). Your XP is calculated from your final score using the existing game formula. Your result, accuracy and personal best are saved with your game progress.</p>
+        <h3>QUICK TIPS</h3>
+        <p class="tiny">Look for the next number before tapping. Keep your eyes ahead, stay calm when the board moves, and avoid random taps—every mistake costs valuable time.</p>
+      </div>
     </div>
-
-    <div class="card section">
-      <h3>Scoring</h3>
-      <p id="instructionScoring" class="tiny">Correct answers and combos increase your score.</p>
+    <div id="genericHowto">
+      <div class="card section"><h3>Game Rules</h3><p id="instructionRules" class="tiny">Follow the instructions and score as many points as you can.</p></div>
+      <div class="card section"><h3>Scoring</h3><p id="instructionScoring" class="tiny">Correct answers and combos increase your score.</p></div>
     </div>
-
     <button class="btn" onclick="startGame(lastMode,true)">START GAME →</button>
     <button class="btn secondary" onclick="show('home')">Back to Home</button>
   </div>
@@ -877,7 +897,7 @@ body.welcome .nav{
 const $=id=>document.getElementById(id),KEY='nr_arcade_proto_v1';
 const defaults={name:'Player',avatar:'⚡',xp:0,games:0,totalCorrect:0,totalAttempts:0,streak:0,lastDay:'',missionDay:'',missionCount:0,bests:{number:0,memory:0,logic:0,reflex:0},history:[],achievements:[],prefs:{sound:true,vibe:true,reduced:false,theme:'gold'},accepted:false};
 let data;try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};data.prefs={...defaults.prefs,...(data.prefs||{})};data.bests={...defaults.bests,...(data.bests||{})}}catch(e){data={...defaults}};
-let lastMode='number',game=null,tick=null,paused=false,selectedAvatar='⚡';
+let lastMode='number',game=null,tick=null,paused=false,selectedAvatar='⚡',selectedNumberDifficulty='easy';
 const modes={number:['Number Rush','Tap numbers in ascending order.'],memory:['Memory Rush','Watch, remember, repeat.'],logic:['Logic Rush','Solve the puzzle.'],reflex:['Reflex Rush','Tap the highlighted target.']};
 window.nrGetGameData = () => data;
   
@@ -1163,15 +1183,24 @@ function resetData(){
 function sound(){
   playButtonSound();
 }
-  function startGame(mode,fromInstructions=false){
+  function selectNumberDifficulty(level){
+  selectedNumberDifficulty=level;
+  ['easy','medium','hard'].forEach(key=>{
+    const card=$('number'+key.charAt(0).toUpperCase()+key.slice(1)+'Card');
+    if(card)card.classList.toggle('selected',key===level);
+  });
+}
+function startGame(mode,fromInstructions=false){
   if(!fromInstructions){
     lastMode=mode;
     $('instructionTitle').textContent=modes[mode][0];
     $('instructionText').textContent=modes[mode][1];
+    $('numberHowto').classList.toggle('active',mode==='number');
+    $('genericHowto').classList.toggle('hidden',mode==='number');
     show('instructions');
     return;
   }
-  lastMode=mode;paused=false;clearInterval(tick);game={mode,score:0,correct:0,attempts:0,combo:0,round:0,time:mode==='number'?60:mode==='reflex'?30:mode==='logic'?45:0,done:false,practice:false};$('playTitle').textContent=modes[mode][0];$('modeTag').textContent=mode.toUpperCase()+' RUSH';$('instruction').textContent=modes[mode][1];$('pauseBtn').textContent='Pause';show('play');if(mode==='number')numberRound();if(mode==='memory')memoryRound();if(mode==='logic')logicRound();if(mode==='reflex')reflexRound();if(game.time)tick=setInterval(()=>{if(!paused&&game){game.time--;updateHUD();if(game.time<=0)finish()}},1000)
+  lastMode=mode;paused=false;clearInterval(tick);game={mode,score:0,correct:0,attempts:0,combo:0,round:0,time:mode==='number'?60:mode==='reflex'?30:mode==='logic'?45:0,done:false,practice:false,numberDifficulty:selectedNumberDifficulty};$('playTitle').textContent=modes[mode][0]+(mode==='number'?' · '+selectedNumberDifficulty.toUpperCase():'');$('modeTag').textContent=mode.toUpperCase()+' RUSH';$('instruction').textContent=modes[mode][1];$('pauseBtn').textContent='Pause';show('play');if(mode==='number')numberRound();if(mode==='memory')memoryRound();if(mode==='logic')logicRound();if(mode==='reflex')reflexRound();if(game.time)tick=setInterval(()=>{if(!paused&&game){game.time--;updateHUD();if(game.time<=0)finish()}},1000)
 }
   function updateHUD(){
   $('timer').textContent=game.time?game.time+'s':'Practice';
@@ -1184,30 +1213,18 @@ function sound(){
 
 function numberRound(){
   let nums=Array.from({length:40},(_,i)=>i+1);
-
-  for(let i=nums.length-1;i>0;i--){
-    let j=Math.floor(Math.random()*(i+1));
-    [nums[i],nums[j]]=[nums[j],nums[i]];
+  for(let i=nums.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]];}
+  const difficulty=game.numberDifficulty||'easy';
+  const makeOrbit=(items,cls,radius,duration)=>`<div class="number-orbit ${cls}" style="animation-duration:${duration}s">${items.map((n,i)=>{const a=(i/items.length)*Math.PI*2-Math.PI/2;const x=50+Math.cos(a)*radius;const y=50+Math.sin(a)*radius;return `<button class="choice orbit-number" style="left:${x}%;top:${y}%;animation-duration:${duration}s" onclick="numberTap(${n})">${n}</button>`}).join('')}</div>`;
+  let board='';
+  if(difficulty==='easy'){
+    board=`<div class="number-board-easy">${nums.map(n=>`<button class="choice" onclick="numberTap(${n})">${n}</button>`).join('')}</div>`;
+  }else if(difficulty==='medium'){
+    board=`<div class="number-board">${makeOrbit(nums,'medium-orbit',47,22)}</div>`;
+  }else{
+    board=`<div class="number-board number-board-hard">${makeOrbit(nums.slice(0,16),'outer-orbit',48,18)}${makeOrbit(nums.slice(16,32),'inner-orbit reverse',48,14)}<div class="number-still-row">${nums.slice(32).map(n=>`<button class="choice" onclick="numberTap(${n})">${n}</button>`).join('')}</div></div>`;
   }
-
-  $('playArea').innerHTML=`
-    <div>
-      <div class="target" id="nextNum">1</div>
-      <div class="tiny">FIND THE NEXT NUMBER · 1 TO 40</div>
-      <div class="ring" id="ring" style="
-        display:grid;
-        grid-template-columns:repeat(5,minmax(0,1fr));
-        gap:8px;
-        max-width:420px;
-        max-height:55vh;
-        overflow-y:auto;
-        margin:16px auto;
-        padding:5px;
-      ">
-        ${nums.map(n=>`<button class="choice" style="width:100%;min-height:42px" onclick="numberTap(${n})">${n}</button>`).join('')}
-      </div>
-    </div>`;
-
+  $('playArea').innerHTML=`<div style="width:100%"><div class="target" id="nextNum">1</div><div class="tiny">FIND THE NEXT NUMBER · 1 TO 40</div>${board}</div>`;
   updateHUD();
 }
 
