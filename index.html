@@ -1949,8 +1949,8 @@ function finishReflexGame() {
   show("result");
 }
   
+
 let memoryDifficulty = "easy";
-let memoryMode = "classic";
 
 window.selectMemoryDifficulty = (level) => {
   const options = ["easy", "medium", "hard"];
@@ -1959,8 +1959,11 @@ window.selectMemoryDifficulty = (level) => {
   memoryDifficulty = level;
 
   options.forEach(option => {
-    const card = document.getElementById("memory" + option.charAt(0).toUpperCase() + option.slice(1));
-    const status = document.getElementById("memory" + option.charAt(0).toUpperCase() + option.slice(1) + "Status");
+    const name = option.charAt(0).toUpperCase() + option.slice(1);
+    const card = document.getElementById("memory" + name);
+    const status = document.getElementById("memory" + name + "Status");
+
+    if (!card || !status) return;
 
     const selected = option === level;
     card.style.border = selected ? "2px solid #c49a43" : "1px solid #383838";
@@ -1970,35 +1973,14 @@ window.selectMemoryDifficulty = (level) => {
   });
 };
 
-window.selectMemoryMode = (mode) => {
-  const options = ["classic", "timed", "endless"];
-  if (!options.includes(mode)) return;
-
-  memoryMode = mode;
-
-  options.forEach(option => {
-    const card = document.getElementById("memory" + option.charAt(0).toUpperCase() + option.slice(1));
-    const status = document.getElementById("memory" + option.charAt(0).toUpperCase() + option.slice(1) + "Status");
-
-    const selected = option === mode;
-    card.style.border = selected ? "2px solid #c49a43" : "1px solid #383838";
-    card.style.background = selected ? "#241b0c" : "";
-    status.textContent = selected ? "✓ SELECTED" : "TAP TO SELECT";
-    status.className = selected ? "tiny gold" : "tiny muted";
-  });
-};
- 
 let memorySequence = [];
 let memoryPlayerSequence = [];
 let memoryRound = 1;
 let memoryScore = 0;
 let memoryRunSaved = false;
-let memoryLives = 3;
 let memoryTimer = null;
-let memoryClock = null;
-let memoryTimeLeft = 60;
 let memoryLocked = true;
-  
+
 const memorySettings = {
   easy: 6,
   medium: 9,
@@ -2018,21 +2000,17 @@ function memoryShowTile(index, duration = 450) {
   setTimeout(() => tile.classList.remove("memory-active"), duration);
 }
 
-
 window.startMemoryGame = () => {
   clearTimeout(memoryTimer);
-  clearInterval(memoryClock);
 
   memorySequence = [];
   memoryPlayerSequence = [];
   memoryRound = 1;
   memoryScore = 0;
   memoryRunSaved = false;
-  memoryLives = 3;
   memoryLocked = true;
-  memoryTimeLeft = 60;
 
-  const tileCount = memorySettings[memoryDifficulty] || 5;
+  const tileCount = memorySettings[memoryDifficulty] || 6;
   const container = document.getElementById("memoryTiles");
 
   if (!container) return;
@@ -2052,35 +2030,18 @@ window.startMemoryGame = () => {
 
   memoryUpdate("memoryRound", memoryRound);
   memoryUpdate("memoryScore", memoryScore);
-  memoryUpdate("memoryCurrentMode", memoryMode.toUpperCase());
   memoryUpdate("memoryCurrentDifficulty", memoryDifficulty.toUpperCase());
-  memoryUpdate("memoryTime", memoryMode === "timed" ? "60s" : "—");
-  memoryUpdate("memoryLives", memoryMode === "endless" ? "❤️❤️❤️" : "—");
   memoryUpdate("memoryLobbyBest", data.bests?.memory || 0);
 
   show("memoryPlay");
-
-  if (memoryMode === "timed") {
-    memoryClock = setInterval(() => {
-      memoryTimeLeft--;
-      memoryUpdate("memoryTime", memoryTimeLeft + "s");
-
-      if (memoryTimeLeft <= 0) {
-        memoryEndRun("Time is over!");
-      }
-    }, 1000);
-  }
-
   memoryNextRound();
 };
-
-
 
 function memoryNextRound() {
   memoryLocked = true;
   memoryPlayerSequence = [];
 
-  const tileCount = memorySettings[memoryDifficulty] || 5;
+  const tileCount = memorySettings[memoryDifficulty] || 6;
   memorySequence.push(Math.floor(Math.random() * tileCount));
 
   memoryUpdate("memoryRound", memoryRound);
@@ -2115,33 +2076,30 @@ function memoryNextRound() {
   memoryTimer = setTimeout(showNext, 500);
 }
 
-
 function memoryEndRun(message) {
   memoryLocked = true;
   clearTimeout(memoryTimer);
-  clearInterval(memoryClock);
 
   document.querySelectorAll("[data-memory-tile]").forEach(tile => {
     tile.disabled = true;
   });
 
-if (!data.bests) data.bests = {};
+  if (!data.bests) data.bests = {};
 
-if (!memoryRunSaved) {
-  memoryRunSaved = true;
+  if (!memoryRunSaved) {
+    memoryRunSaved = true;
 
-  data.games = (Number(data.games) || 0) + 1;
-  data.xp = (Number(data.xp) || 0) + memoryScore;
+    data.games = (Number(data.games) || 0) + 1;
+    data.xp = (Number(data.xp) || 0) + memoryScore;
 
-  if (memoryScore > (Number(data.bests.memory) || 0)) {
-    data.bests.memory = memoryScore;
+    if (memoryScore > (Number(data.bests.memory) || 0)) {
+      data.bests.memory = memoryScore;
+    }
+
+    save();
   }
 
-  save();
-}
-
-memoryUpdate("memoryLobbyBest", data.bests.memory || 0);
-  
+  memoryUpdate("memoryLobbyBest", data.bests.memory || 0);
   memoryUpdate("memoryPhase", "GAME OVER");
   memoryUpdate("memoryMessage", message);
   memoryUpdate("memoryProgress", "Final score: " + memoryScore);
@@ -2156,29 +2114,6 @@ window.memoryTileTap = (index) => {
   const current = memoryPlayerSequence.length - 1;
 
   if (memoryPlayerSequence[current] !== memorySequence[current]) {
-    if (memoryMode === "endless") {
-      memoryLives--;
-      memoryUpdate("memoryLives", "❤️".repeat(memoryLives) + "🖤".repeat(3 - memoryLives));
-
-      if (memoryLives <= 0) {
-        memoryEndRun("All lives used! Try again.");
-        return;
-      }
-
-      memoryLocked = true;
-      memoryUpdate("memoryPhase", "LIFE LOST");
-      memoryUpdate("memoryMessage", "Don't give up!");
-      memoryUpdate("memoryProgress", memoryLives + " lives remaining.");
-
-      document.querySelectorAll("[data-memory-tile]").forEach(tile => {
-        tile.disabled = true;
-      });
-
-      memoryPlayerSequence = [];
-      memoryTimer = setTimeout(memoryNextRound, 1000);
-      return;
-    }
-
     memoryEndRun("Sequence incorrect! Try again.");
     return;
   }
