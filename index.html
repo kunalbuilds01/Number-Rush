@@ -1932,7 +1932,7 @@ function differenceFinish(won) {
 }
 
 window.startDifferenceGame = function(level) {
-  level = level || differenceUnlocked;
+  level = Number(level || differenceUnlocked);
 
   if (level < 1 || level > differenceUnlocked || level > 50) return;
 
