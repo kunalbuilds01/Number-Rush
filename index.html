@@ -337,12 +337,124 @@ body.welcome .nav{
 
   <p class="tiny muted section">Rankings are based on account-submitted game data and are not yet server-verified.</p>
 </section>
-<section id="help" class="screen"><button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:15px">
-  ← Back
-</button><h2>Help & How to Play</h2><p class="muted">Learn the objective, controls and scoring for every mode.</p>
-<div class="card section"><h3>01 · Number Rush</h3><p>Tap the numbers in ascending order, starting from 1. The ring rotates continuously, but every number stays readable. Wrong taps cost 2 seconds in timed mode.</p><p class="tiny">Tip: Look ahead for the next number instead of chasing the ring.</p></div>
+<section id="help" class="screen">
+  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back</button>
 
-<div class="card section"><h3>Scoring & modes</h3><p>Timed mode awards points for correct answers and combos. Practice mode has no countdown and is designed for learning. Your personal bests are stored separately for each game.</p></div>
+  <div class="hero" style="padding-bottom:12px">
+    <div class="tag gold">PLAYER GUIDE</div>
+    <h1>HOW TO <span class="gold">PLAY</span></h1>
+    <p>Everything you need to know before starting. Learn the objective, controls, difficulty levels and scoring for all three playable games.</p>
+  </div>
+
+  <div class="card section" style="border:1px solid #c49a43">
+    <div class="tag gold">01 · NUMBER RUSH</div>
+    <h2 style="margin:10px 0">Find all 40 numbers</h2>
+    <p class="muted">A speed and focus challenge. Numbers from 1 to 40 appear in a shuffled layout. Your job is to find them in the correct ascending order before the timer runs out.</p>
+
+    <div class="card section">
+      <h3>THE 3 DIFFICULTY LEVELS</h3>
+      <div class="listitem">
+        <b class="gold">🌱 EASY · Static Grid</b>
+        <p class="tiny muted">All 40 numbers stay in a fixed 5-column grid. Nothing rotates, so you can focus on learning the sequence and building speed.</p>
+      </div>
+      <div class="listitem">
+        <b class="gold">⚡ MEDIUM · One Rotating Ring</b>
+        <p class="tiny muted">All 40 numbers are placed around one circular ring that rotates clockwise. Keep tracking the next number as the ring moves.</p>
+      </div>
+      <div class="listitem">
+        <b class="gold">🔥 HARD · Three Concentric Rings</b>
+        <p class="tiny muted">The outer ring rotates clockwise, the middle ring also rotates clockwise, and the inner ring rotates anticlockwise. All three rings move at the same time, so stay focused and identify the exact next number.</p>
+      </div>
+    </div>
+
+    <div class="card section">
+      <h3>HOW A ROUND WORKS</h3>
+      <ol class="tiny">
+        <li>Every round begins with 60 seconds on the clock.</li>
+        <li>Find and tap <b>1</b>, then <b>2</b>, then <b>3</b> — continue in order until <b>40</b>.</li>
+        <li>The number layout is shuffled for every new round.</li>
+        <li>Correct taps add 10 base points plus a combo bonus. Longer correct streaks build your combo.</li>
+        <li>A wrong tap resets your combo and removes 2 seconds from the timer.</li>
+        <li>Find all 40 numbers to complete the round. If the timer reaches zero first, the round ends.</li>
+      </ol>
+    </div>
+
+    <div class="card section">
+      <h3>SCORING, XP & TIPS</h3>
+      <p class="tiny">Your final score is converted into XP using the game's existing formula. Your score, accuracy, XP and Number Rush personal best are shown on the results screen.</p>
+      <ul class="tiny">
+        <li>Look for the next number before tapping.</li>
+        <li>On Medium and Hard, follow the number itself — don't try to chase the ring.</li>
+        <li>Avoid random taps. Every wrong answer costs 2 valuable seconds.</li>
+        <li>Use Easy to practise, then challenge yourself with the moving rings.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card section">
+    <div class="tag gold">02 · MEMORY RUSH</div>
+    <h2 style="margin:10px 0">Watch. Remember. Repeat.</h2>
+    <p class="muted">Memory Rush tests how carefully you can observe and remember a sequence of symbols.</p>
+    <div class="listitem">
+      <b>01 · WATCH THE SEQUENCE</b>
+      <p class="tiny muted">A set of four symbols lights up one after another. Watch closely and remember the exact order.</p>
+    </div>
+    <div class="listitem">
+      <b>02 · REPEAT IT</b>
+      <p class="tiny muted">When the sequence finishes, tap the same symbols in precisely the same order.</p>
+    </div>
+    <div class="listitem">
+      <b>03 · BUILD YOUR STREAK</b>
+      <p class="tiny muted">A correct sequence earns points based on the current level and advances you to a longer sequence.</p>
+    </div>
+    <div class="listitem">
+      <b>04 · AVOID MISTAKES</b>
+      <p class="tiny muted">One incorrect symbol ends the run. Stay attentive from the first flash to the last.</p>
+    </div>
+    <div class="card section">
+      <h3>DIFFICULTY & MODES</h3>
+      <p class="tiny"><b>Difficulty:</b> Easy (6 steps), Medium (9 steps), and Hard (12 steps) are the choices shown in the Memory Rush lobby.</p>
+      <p class="tiny"><b>Classic:</b> Focus on remembering the sequence.</p>
+      <p class="tiny"><b>Timed:</b> A speed-focused challenge.</p>
+      <p class="tiny"><b>Endless:</b> Designed for a longer memory run.</p>
+      <p class="tiny muted">Follow the selected options shown in the Memory Rush lobby before starting.</p>
+    </div>
+    <p class="tiny"><b>Scoring tip:</b> Give each flash your full attention. Remember the order, not just which symbols appeared.</p>
+  </div>
+
+  <div class="card section">
+    <div class="tag gold">03 · REFLEX RUSH</div>
+    <h2 style="margin:10px 0">React fast. Choose wisely.</h2>
+    <p class="muted">A 30-second reaction challenge played on a 3×3 board. Moles appear in different holes — tap the right target and avoid the wrong one.</p>
+    <div class="listitem">
+      <b>😠 ANGRY MOLE · HIT IT</b>
+      <p class="tiny muted">Tap the Angry Mole to earn 10 points, with a small combo bonus for consecutive hits.</p>
+    </div>
+    <div class="listitem">
+      <b>😊 HAPPY MOLE · AVOID IT</b>
+      <p class="tiny muted">Do not tap the Happy Mole. Hitting it deducts 5 points and breaks your combo.</p>
+    </div>
+    <div class="listitem">
+      <b>✨ GOLDEN MOLE · BONUS</b>
+      <p class="tiny muted">In Hard difficulty, the Golden Mole can appear. Hit it to earn 30 bonus points.</p>
+    </div>
+    <div class="card section">
+      <h3>THE 3 DIFFICULTY LEVELS</h3>
+      <p class="tiny"><b>🌱 Easy:</b> Angry Mole only.</p>
+      <p class="tiny"><b>⚡ Medium:</b> Angry Mole and Happy Mole.</p>
+      <p class="tiny"><b>🔥 Hard:</b> Angry, Happy and Golden Mole.</p>
+      <p class="tiny">The board refreshes quickly, so watch each new appearance. The round lasts 30 seconds; your score and accuracy are shown when time is up.</p>
+    </div>
+    <p class="tiny"><b>Scoring tip:</b> Aim carefully. Fast taps are useful only when they are accurate — hitting the Happy Mole costs points.</p>
+  </div>
+
+  <div class="card section">
+    <div class="tag">COMING SOON</div>
+    <h3 style="margin:10px 0">∑ Logic Rush</h3>
+    <p class="tiny muted">Logic Rush will bring number patterns and missing-number puzzles. This mode is not playable yet.</p>
+  </div>
+
+  <button class="btn" onclick="show('home')" style="width:100%;margin:8px 0">GOT IT · BACK TO HOME</button>
 </section>
 <section id="memoryLobby" class="screen">
 
