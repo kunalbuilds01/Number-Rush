@@ -1318,7 +1318,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <h3>Audio & Feedback</h3>
     <div class="listitem between"><span>Sound effects & ambient music</span><input type="checkbox" id="soundToggle" checked onchange="setPref('sound',this.checked)"></div>
     <div class="listitem between"><span>Haptic vibration (mobile)</span><input type="checkbox" id="vibeToggle" checked onchange="setPref('vibe',this.checked)"></div>
-    <div class="listitem between"><span>Reduced motion effects</span><input type="checkbox" id="motionToggle" onchange="setPref('reduced',this.checked)"></div>
+    <div class="listitem between"><span>Reduced motion effects</span><input type="checkbox" id="motionToggle" checked onchange="setPref('reduced',this.checked)"></div>
     <div class="listitem">
       <label class="tiny">ARCADE ACCENT THEME</label>
       <select class="field" id="themeSelect" onchange="setTheme(this.value)" style="margin-top:6px">
@@ -1536,6 +1536,14 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <h2 class="gold" style="margin:6px 0">Save Your Progress</h2>
     <p class="tiny muted">Sign in to sync your XP, 50-level progress, and compete on the Global Top 100 Leaderboard.</p>
 
+    <div id="popupIgBanner" class="card hidden" style="padding:12px;margin:10px 0;border:1px solid var(--gold);background:#241b0c">
+      <div class="tiny gold" style="font-weight:800;margin-bottom:4px">📱 OPENED IN INSTAGRAM BROWSER</div>
+      <p class="tiny" style="margin:0 0 8px;color:#e6e1d3">For instant 1-tap Google login without re-entering your password, open in Chrome:</p>
+      <button type="button" class="btn" style="width:100%;padding:10px;font-size:13px" onclick="openInExternalBrowser()">
+        🌐 Open in Chrome →
+      </button>
+    </div>
+
     <button class="btn" style="width:100%;padding:13px;font-size:15px;margin:8px 0" onclick="googleLogin()">
       🚀 Continue with Google
     </button>
@@ -1554,6 +1562,41 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <button type="button" class="btn ghost" style="width:100%;margin-top:14px" onclick="closeAuthPopup()">
       Play as Guest (Skip for now) →
     </button>
+  </div>
+</div>
+
+<!-- INSTAGRAM IN-APP BROWSER ESCAPE MODAL -->
+<div id="igBrowserModal" class="modal hidden" style="z-index:95">
+  <div class="modalbox">
+    <div class="between" style="margin-bottom:8px">
+      <span class="tag gold">1-TAP GOOGLE LOGIN</span>
+      <button type="button" class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="closeIgBrowserModal()">✕</button>
+    </div>
+    <h2 class="gold" style="margin:6px 0">Open in Chrome to Sign In</h2>
+    <p class="tiny muted">Instagram's built-in browser blocks saved Google accounts and asks for your password again. Open Number Rush in your main browser for instant 1-tap sign-in.</p>
+
+    <button type="button" class="btn" id="igOpenChromeBtn" style="width:100%;padding:14px;font-size:15px;margin:10px 0" onclick="openInExternalBrowser()">
+      🌐 Open in Chrome / Browser →
+    </button>
+
+    <button type="button" class="btn secondary" id="igCopyLinkBtn" style="width:100%;padding:12px" onclick="copyArcadeLink()">
+      📋 Copy Game Link
+    </button>
+
+    <div id="igManualFallback" class="card" style="margin-top:14px;border:1px solid rgba(216,180,92,.4);background:#171820">
+      <div class="tiny gold" style="font-weight:800;margin-bottom:6px">IF IT DOESN'T OPEN AUTOMATICALLY:</div>
+      <ol class="tiny" style="margin:0;padding-left:18px;color:#e2dfd5">
+        <li>Tap the <b>•••</b> (three dots) at the top-right corner of Instagram.</li>
+        <li>Select <b>"Open in Chrome"</b> or <b>"Open in External Browser"</b>.</li>
+        <li>Tap <b>Continue with Google</b> — your account will log in instantly!</li>
+      </ol>
+    </div>
+
+    <div style="text-align:center;margin-top:12px">
+      <button type="button" class="btn ghost" style="font-size:11px;padding:6px 12px" onclick="closeIgBrowserModal(); googleLogin(true)">
+        Continue inside Instagram anyway
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1711,10 +1754,81 @@ function goBack() {
   show(previous, true);
 }
 
+const ARCADE_URL = 'https://kunalbuilds01.github.io/Number-Rush/';
+
+function isInstagramBrowser() {
+  return /Instagram/i.test(navigator.userAgent || '');
+}
+
+function openIgBrowserModal() {
+  const modal = $('igBrowserModal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeIgBrowserModal() {
+  const modal = $('igBrowserModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function copyArcadeLink() {
+  const targetUrl = window.location.href.startsWith('http') ? window.location.href : ARCADE_URL;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(targetUrl)
+      .then(() => showToast('✓ Link copied! Paste it in Chrome.'))
+      .catch(() => fallbackCopyText(targetUrl));
+  } else {
+    fallbackCopyText(targetUrl);
+  }
+}
+
+function fallbackCopyText(text) {
+  const input = document.createElement('input');
+  input.value = text;
+  document.body.appendChild(input);
+  input.select();
+  document.execCommand('copy');
+  input.remove();
+  showToast('✓ Link copied! Paste it in Chrome.');
+}
+
+function openInExternalBrowser() {
+  const rawUrl = window.location.href.startsWith('http') ? window.location.href : ARCADE_URL;
+  const cleanUrl = rawUrl.split('#')[0];
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+  openIgBrowserModal();
+
+  if (isAndroid) {
+    const noScheme = cleanUrl.replace(/^https?:\/\//i, '');
+    const fallback = encodeURIComponent(cleanUrl);
+    const intentUrl = `intent://${noScheme}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallback};end`;
+    window.location.href = intentUrl;
+
+    setTimeout(() => {
+      if (!document.hidden) {
+        showToast('Tap ••• at top-right → Open in Chrome');
+      }
+    }, 1400);
+  } else if (isIOS) {
+    window.location.href = cleanUrl.replace(/^https:\/\//i, 'x-safari-https://');
+    setTimeout(() => {
+      if (!document.hidden) {
+        showToast('Tap ••• at top-right → Open in External Browser');
+      }
+    }, 1200);
+  } else {
+    window.open(cleanUrl, '_blank', 'noopener,noreferrer');
+  }
+}
+
 function openAuthPopup() {
   const modal = $('authPopupModal');
   if (modal) {
     $('popupAuthMsg').textContent = '';
+    const igBanner = $('popupIgBanner');
+    if (igBanner) igBanner.classList.toggle('hidden', !isInstagramBrowser());
     modal.classList.remove('hidden');
   }
 }
@@ -3120,12 +3234,17 @@ function message(text) {
 
 let googleLoginInProgress = false;
 
-window.googleLogin = async () => {
+window.googleLogin = async (bypassIgCheck = false) => {
+  if (!bypassIgCheck && isInstagramBrowser()) {
+    openIgBrowserModal();
+    return;
+  }
   if (googleLoginInProgress) return;
   googleLoginInProgress = true;
   try {
     await signInWithPopup(auth, provider);
     closeAuthPopup();
+    closeIgBrowserModal();
   } catch (e) {
     console.error("Google Login Error:", e);
     const errText = "Login Error: " + e.code;
