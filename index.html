@@ -843,18 +843,22 @@ body.welcome .nav{
       <h3>LEVEL SELECT</h3>
       <span class="tag gold">50 LEVELS</span>
     </div>
+
     <p class="tiny muted">Complete levels in order. Locked levels will unlock automatically.</p>
+
     <div id="differenceLevelGrid" class="grid"
       style="grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px">
     </div>
   </div>
 
-  <button class="btn" onclick="alert('BUTTON WORKING'); startDifferenceGame()"style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
+  <button type="button" class="btn"
+    onclick="alert('BUTTON WORKING'); startDifferenceGame();"
+    style="width:100%;padding:17px;font-size:17px;margin:10px 0 20px">
     PLAY NEXT LEVEL →
   </button>
 
 </section>
- 
+
 <section id="differencePlay" class="screen">
 
   <button class="btn secondary" onclick="show('differenceLobby')" style="width:auto;margin-bottom:15px">
