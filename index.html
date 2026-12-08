@@ -878,9 +878,11 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   <div class="card section">
     <div class="tag gold">03 · REFLEX RUSH</div>
     <h2 style="margin:10px 0">React fast. Choose wisely.</h2>
-    <div class="listitem"><b><img src="angry_mole.png" alt="Angry Mole" class="mole-inline"> ANGRY MOLE · HIT IT (+11 to +20 PTS)</b></div>
-    <div class="listitem"><b><img src="happy_mole.png" alt="Happy Mole" class="mole-inline"> HAPPY MOLE · AVOID IT (−5 PTS)</b></div>
-    <div class="listitem"><b><img src="golden_mole.png" alt="Golden Mole" class="mole-inline"> GOLDEN MOLE · BONUS (+30 PTS)</b></div>
+    <div class="listitem"><b><img src="angry_mole.png" alt="Angry Mole" class="mole-inline"> ANGRY MOLE · HIT IT (+11 to +20 PTS)</b> <span class="tiny muted">(All Modes)</span></div>
+    <div class="listitem"><b><img src="happy_mole.png" alt="Happy Mole" class="mole-inline"> HAPPY MOLE · AVOID IT (−5 PTS)</b> <span class="tiny muted">(Medium & Hard)</span></div>
+    <div class="listitem"><b><img src="golden_mole.png" alt="Golden Mole" class="mole-inline"> GOLDEN MOLE · BONUS (+30 PTS)</b> <span class="tiny muted">(Medium & Hard)</span></div>
+    <div class="listitem"><b><img src="curious_mole.png" alt="Curious Mole" class="mole-inline"> CURIOUS MOLE · DOUBLE HIT (+25 PTS)</b> <span class="tiny muted">(Hard Only)</span></div>
+    <div class="listitem"><b><img src="Sleepy_mole.png" alt="Sleepy Mole" class="mole-inline"> SLEEPY MOLE · TIME BONUS (+2s TIME)</b> <span class="tiny muted">(Hard Only)</span></div>
   </div>
 
   <div class="card section">
@@ -936,18 +938,18 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   <div class="section">
     <div class="grid" style="grid-template-columns:1fr;gap:10px">
       <div class="card" id="reflexEasy" onclick="selectReflexDifficulty('easy')" style="border:2px solid #c49a43;background:#241b0c;cursor:pointer">
-        <div class="between"><h3>🌱 EASY</h3><span class="tag gold">BEGINNER</span></div>
-        <p class="tiny muted">Slow moles. Angry Mole only.</p>
+        <div class="between"><h3>🌱 EASY</h3><span class="tag gold">1 MOLE · BEGINNER</span></div>
+        <p class="tiny muted">Slow speed. Angry Mole only.</p>
         <div class="tiny gold" id="reflexEasyStatus">✓ SELECTED</div>
       </div>
       <div class="card" id="reflexMedium" onclick="selectReflexDifficulty('medium')" style="border:1px solid #383838;cursor:pointer">
-        <div class="between"><h3>⚡ MEDIUM</h3><span class="tag">NORMAL</span></div>
-        <p class="tiny muted">Faster moles. Angry and Happy Mole.</p>
+        <div class="between"><h3>⚡ MEDIUM</h3><span class="tag">3 MOLES · NORMAL</span></div>
+        <p class="tiny muted">Faster speed. Angry, Happy & Golden Mole.</p>
         <div class="tiny muted" id="reflexMediumStatus">TAP TO SELECT</div>
       </div>
       <div class="card" id="reflexHard" onclick="selectReflexDifficulty('hard')" style="border:1px solid #383838;cursor:pointer">
-        <div class="between"><h3>🔥 HARD</h3><span class="tag">ADVANCED</span></div>
-        <p class="tiny muted">Fast moles. Angry, Happy and Golden Mole.</p>
+        <div class="between"><h3>🔥 HARD</h3><span class="tag">ALL 5 MOLES · EXTREME</span></div>
+        <p class="tiny muted">Fast speed. Angry, Happy, Golden, Curious & Sleepy Mole.</p>
         <div class="tiny muted" id="reflexHardStatus">TAP TO SELECT</div>
       </div>
     </div>
@@ -958,19 +960,31 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
         <img src="angry_mole.png" alt="Angry Mole" style="width:68px;height:68px;object-fit:contain">
-        <div><b>ANGRY MOLE — HIT!</b><p class="tiny muted">+11 to +20 points + combo.</p></div>
+        <div><b>ANGRY MOLE — HIT! (All Modes)</b><p class="tiny muted">+11 to +20 points + combo.</p></div>
       </div>
     </div>
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
         <img src="happy_mole.png" alt="Happy Mole" style="width:68px;height:68px;object-fit:contain">
-        <div><b>HAPPY MOLE — AVOID!</b><p class="tiny muted">−5 points & resets combo.</p></div>
+        <div><b>HAPPY MOLE — AVOID! (Medium & Hard)</b><p class="tiny muted">−5 points & resets combo.</p></div>
       </div>
     </div>
     <div class="listitem">
       <div style="display:flex;align-items:center;gap:12px">
         <img src="golden_mole.png" alt="Golden Mole" style="width:68px;height:68px;object-fit:contain">
-        <div><b>GOLDEN MOLE — BONUS!</b><p class="tiny muted">+30 bonus points in Hard mode.</p></div>
+        <div><b>GOLDEN MOLE — BONUS! (Medium & Hard)</b><p class="tiny muted">+30 bonus points.</p></div>
+      </div>
+    </div>
+    <div class="listitem">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="curious_mole.png" alt="Curious Mole" style="width:68px;height:68px;object-fit:contain">
+        <div><b>CURIOUS MOLE — 2X HIT! (Hard Only)</b><p class="tiny muted">+25 double points on hit.</p></div>
+      </div>
+    </div>
+    <div class="listitem">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="Sleepy_mole.png" alt="Sleepy Mole" style="width:68px;height:68px;object-fit:contain">
+        <div><b>SLEEPY MOLE — TIME BONUS! (Hard Only)</b><p class="tiny muted">+2 seconds added to your timer on hit.</p></div>
       </div>
     </div>
   </div>
@@ -1092,10 +1106,8 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   <div class="card section" style="text-align:center">
     <p class="tiny muted">DIFFICULTY</p>
     <b id="reflexCurrentDifficulty">EASY</b>
-    <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center;margin-top:12px">
+    <div id="reflexLegendBox" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;text-align:center;margin-top:12px">
       <div><img src="angry_mole.png" alt="Angry Mole" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Angry = Points</p></div>
-      <div><img src="happy_mole.png" alt="Happy Mole" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Happy = Avoid</p></div>
-      <div><img src="golden_mole.png" alt="Golden Mole" style="width:48px;height:48px;object-fit:contain"><p class="tiny">Golden = Bonus</p></div>
     </div>
   </div>
 </section>
@@ -2240,11 +2252,23 @@ function stopAmbientSound() {
   if (buttonAudio) { buttonAudio.close(); buttonAudio = null; }
 }
 
+function handleAppBackground() {
+  stopAmbientSound();
+}
+
+function handleAppForeground() {
+  if (!document.hidden && data && data.prefs && data.prefs.sound && currentScreen !== 'welcome' && currentScreen !== 'loading') {
+    startAmbientSound();
+  }
+}
+
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopAmbientSound();
-  else if (data.prefs.sound && currentScreen !== 'welcome') startAmbientSound();
+  if (document.hidden) handleAppBackground();
+  else handleAppForeground();
 });
-window.addEventListener('pagehide', stopAmbientSound);
+window.addEventListener('pagehide', handleAppBackground);
+window.addEventListener('blur', handleAppBackground);
+window.addEventListener('focus', handleAppForeground);
 
 function playTone(freq1, freq2, dur = 0.08, type = 'sine', vol = 0.08) {
   if (!data.prefs.sound) return;
@@ -3853,7 +3877,9 @@ function reflexRenderBoard() {
       const moleImages = {
         angry: "angry_mole.png",
         happy: "happy_mole.png",
-        golden: "golden_mole.png"
+        golden: "golden_mole.png",
+        curious: "curious_mole.png",
+        sleepy: "Sleepy_mole.png"
       };
       img.src = moleImages[mole];
       img.alt = mole + " mole";
@@ -3880,6 +3906,37 @@ function showMolePopup(cell, text, color) {
   setTimeout(() => pop.remove(), 650);
 }
 
+function reflexUpdateModeGuide() {
+  const msgEl = document.getElementById("reflexMessage");
+  const legendBox = document.getElementById("reflexLegendBox");
+
+  const legendItems = {
+    angry: `<div><img src="angry_mole.png" alt="Angry Mole" style="width:46px;height:46px;object-fit:contain"><p class="tiny">Angry = Points</p></div>`,
+    happy: `<div><img src="happy_mole.png" alt="Happy Mole" style="width:46px;height:46px;object-fit:contain"><p class="tiny">Happy = Avoid</p></div>`,
+    golden: `<div><img src="golden_mole.png" alt="Golden Mole" style="width:46px;height:46px;object-fit:contain"><p class="tiny">Golden = +30</p></div>`,
+    curious: `<div><img src="curious_mole.png" alt="Curious Mole" style="width:46px;height:46px;object-fit:contain"><p class="tiny">Curious = +25</p></div>`,
+    sleepy: `<div><img src="Sleepy_mole.png" alt="Sleepy Mole" style="width:46px;height:46px;object-fit:contain"><p class="tiny">Sleepy = +2s</p></div>`
+  };
+
+  if (reflexDifficulty === "easy") {
+    if (msgEl) msgEl.textContent = "Hit the Angry Mole as fast as you can!";
+    if (legendBox) legendBox.innerHTML = legendItems.angry;
+  } else if (reflexDifficulty === "medium") {
+    if (msgEl) msgEl.textContent = "Hit Angry & Golden Moles. Avoid Happy Mole!";
+    if (legendBox) legendBox.innerHTML = legendItems.angry + legendItems.happy + legendItems.golden;
+  } else {
+    if (msgEl) msgEl.textContent = "Hit Angry, Golden, Curious & Sleepy. Avoid Happy!";
+    if (legendBox) {
+      legendBox.innerHTML =
+        legendItems.angry +
+        legendItems.happy +
+        legendItems.golden +
+        legendItems.curious +
+        legendItems.sleepy;
+    }
+  }
+}
+
 function reflexSpawnMole() {
   if (!reflexActive) return;
   reflexMoles = Array(9).fill("");
@@ -3889,9 +3946,15 @@ function reflexSpawnMole() {
   if (reflexDifficulty === "easy") {
     type = "angry";
   } else if (reflexDifficulty === "medium") {
-    type = Math.random() < 0.5 ? "angry" : "happy";
+    const r = Math.random();
+    type = r < 0.14 ? "golden" : (r < 0.62 ? "angry" : "happy");
   } else {
-    type = Math.random() < 0.08 ? "golden" : (Math.random() < 0.52 ? "angry" : "happy");
+    const r = Math.random();
+    if (r < 0.10) type = "golden";
+    else if (r < 0.25) type = "curious";
+    else if (r < 0.38) type = "sleepy";
+    else if (r < 0.72) type = "angry";
+    else type = "happy";
   }
 
   reflexMoles[position] = type;
@@ -3930,6 +3993,25 @@ function reflexTap(index, cellEl) {
     buzz();
     triggerScreenShake();
     document.getElementById("reflexMessage").textContent = "GOLDEN BONUS! +30";
+  } else if (type === "curious") {
+    reflexHits++;
+    reflexCombo++;
+    reflexScore += 25;
+    popupText = "+25 (2x)";
+    popupColor = "#65b8ff";
+    sound(10);
+    buzz();
+    document.getElementById("reflexMessage").textContent = "CURIOUS MOLE! Double Hit +25!";
+  } else if (type === "sleepy") {
+    reflexHits++;
+    reflexCombo++;
+    reflexScore += 15;
+    reflexTimeLeft += 2;
+    popupText = "+2s & +15";
+    popupColor = "#ce93d8";
+    sound(8);
+    buzz();
+    document.getElementById("reflexMessage").textContent = "SLEEPY MOLE! +2 Seconds Extra Time!";
   } else {
     reflexCombo = 0;
     reflexScore = Math.max(0, reflexScore - 5);
@@ -3966,7 +4048,7 @@ window.startReflexGame = function () {
 
   document.getElementById("reflexCurrentDifficulty").textContent = reflexDifficulty.toUpperCase();
   document.getElementById("reflexStatus").textContent = "GO!";
-  document.getElementById("reflexMessage").textContent = "Hit Angry Mole. Avoid Happy Mole!";
+  reflexUpdateModeGuide();
 
   reflexUpdateHUD();
   reflexRenderBoard();
