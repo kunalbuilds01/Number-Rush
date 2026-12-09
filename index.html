@@ -672,7 +672,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
         <p class="tiny muted" style="margin:0">Compete globally. Climb the rankings. Become a champion.</p>
       </div>
     </div>
-    <button class="btn" style="width:100%;margin-top:12px" onclick="show('leaderboard'); loadLeaderboard('xp')">VIEW GLOBAL TOP 100 →</button>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="if(!nrRequireLogin('🔒 Sign in to view the Global Leaderboard!')) return; show('leaderboard'); loadLeaderboard('xp')">VIEW GLOBAL TOP 100 →</button>
   </div>
 
   <div class="section between">
@@ -1399,7 +1399,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
   <div class="row">
     <button class="btn" id="againBtn" onclick="replayLastMode()">Play Again ↻</button>
-    <button class="btn secondary" onclick="shareScoreChallenge()">⚔️ Challenge Friend</button>
+    <button class="btn secondary" onclick="if(!nrRequireLogin('🔒 Sign in first to send a Friend Challenge!')) return; shareScoreChallenge()">⚔️ Challenge Friend</button>
     <button class="btn ghost" onclick="show('home')">Home</button>
   </div>
 </section>
@@ -2384,6 +2384,7 @@ function renderProfile() {
 }
 
 function saveProfile() {
+  if (!nrRequireLogin("🔒 Sign in first to save your profile!")) return;
   const lvl = Math.floor(data.xp / 250) + 1;
   let n = $('nameInput').value.trim().slice(0, 18);
   data.name = n || 'Player';
@@ -4035,6 +4036,11 @@ window.nrCloudSave = gameData => {
 };
 
 window.submitFeedback = async () => {
+  if (!window.nrIsSignedIn) {
+    alert("Please sign in first to submit feedback.");
+    if (typeof openAuthPopup === "function") openAuthPopup();
+    return;
+  }
   const name = document.getElementById("feedbackName").value.trim() || "Anonymous";
   const msg = document.getElementById("feedbackMessage").value.trim();
   const types = Array.from(document.querySelectorAll('input[name="feedbackType"]:checked')).map(c => c.value);
@@ -4069,6 +4075,14 @@ window.submitFeedback = async () => {
 };
 
 window.loadLeaderboard = async (mode = "xp") => {
+  if (!window.nrIsSignedIn) {
+    const statusEl = document.getElementById("lbStatus");
+    const listEl = document.getElementById("lbList");
+    if (statusEl) statusEl.textContent = "Please sign in to view global rankings.";
+    if (listEl) listEl.innerHTML = '<p class="muted tiny">Sign in to continue.</p>';
+    if (typeof openAuthPopup === "function") openAuthPopup();
+    return;
+  }
   const status = document.getElementById("lbStatus");
   const list = document.getElementById("lbList");
   const rankFields = { xp: "xp", score: "score", games: "games" };
@@ -4661,9 +4675,8 @@ async function pwfHashPassword(plain) {
 }
 
 async function pwfEnsureFirebaseAuth() {
-  if (auth.currentUser) return auth.currentUser;
-  const cred = await signInAnonymously(auth);
-  return cred.user;
+  if (auth.currentUser && !auth.currentUser.isAnonymous) return auth.currentUser;
+  throw new Error("Please sign in with your account to play with friends.");
 }
 
 window.pwfIsMatchActive = () => {
@@ -4674,9 +4687,26 @@ window.pwfGetRoomSeed = () => {
   return (pwfRoomData && pwfRoomData.match) ? Number(pwfRoomData.match.seed) || 0 : 0;
 };
 
+
+function nrRequireLogin(toastMsg = "🔒 Sign in first to use this feature!") {
+  if (window.nrIsSignedIn) return true;
+  if (typeof showToast === "function") showToast(toastMsg);
+  if (typeof openAuthPopup === "function") openAuthPopup();
+  return false;
+}
+
+function pwfIsLoggedInUser() {
+  return Boolean(window.nrIsSignedIn);
+}
+
 window.openPlayWithFriendsModal = () => {
   if (isInstagramBrowser()) {
     enforceInstagramGate();
+    return;
+  }
+  if (!pwfIsLoggedInUser()) {
+    showToast("🔒 Sign in first to use Play With Friends!");
+    openAuthPopup();
     return;
   }
   const modal = document.getElementById("pwfChoiceModal");
@@ -4705,6 +4735,11 @@ window.pwfCheckInviteUrl = () => {
     const params = new URLSearchParams(window.location.search);
     const invRoom = params.get("room");
     if (invRoom) {
+      if (!pwfIsLoggedInUser()) {
+        showToast("🔒 Sign in first to join your friend's room!");
+        openAuthPopup();
+        return;
+      }
       openPlayWithFriendsModal();
       switchPwfModalTab("join");
       document.getElementById("pwfJoinIdInput").value = pwfSanitize(invRoom, 6).toUpperCase();
@@ -4940,6 +4975,12 @@ window.pwfToggleSpeaker = () => {
 
 // --- CREATE & JOIN ROOMS ---
 window.pwfCreateRoom = async () => {
+  if (!pwfIsLoggedInUser()) {
+    closePlayWithFriendsModal();
+    showToast("🔒 Please sign in to create a room!");
+    openAuthPopup();
+    return;
+  }
   const pass = pwfSanitize(document.getElementById("pwfCreatePassInput").value, 12);
   if (pass.length < 4) {
     showToast("Password must be 4–12 characters.");
@@ -5001,6 +5042,12 @@ window.pwfCreateRoom = async () => {
 };
 
 window.pwfJoinRoom = async () => {
+  if (!pwfIsLoggedInUser()) {
+    closePlayWithFriendsModal();
+    showToast("🔒 Please sign in to join a room!");
+    openAuthPopup();
+    return;
+  }
   const roomId = pwfSanitize(document.getElementById("pwfJoinIdInput").value, 6).toUpperCase();
   const pass = pwfSanitize(document.getElementById("pwfJoinPassInput").value, 12);
   const errEl = document.getElementById("pwfJoinErrorMsg");
@@ -5606,6 +5653,10 @@ onAuthStateChanged(auth, async user => {
   const lbSignBtn = document.getElementById("lbSignInPromptBtn");
 
   if (!isFullAccount) {
+    if (typeof pwfRoomId !== "undefined" && pwfRoomId) {
+      pwfResetClientRoomState();
+      show("home");
+    }
     status.textContent = "Not signed in · Progress saved locally";
     message("Sign in to sync your progress.");
     loginOptions.style.display = "block";
