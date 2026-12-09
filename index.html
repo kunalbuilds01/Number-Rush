@@ -3838,7 +3838,6 @@ import {
   getFirestore,
   doc,
   getDoc,
-  setDoc,
   onSnapshot,
   collection,
   addDoc,
@@ -3955,25 +3954,13 @@ window.nrCloudSave = gameData => {
 
   saveTimer = setTimeout(async () => {
     try {
-      const user = auth.currentUser;
-      await setDoc(doc(db, "users", user.uid), {
-        gameData,
-        updatedAt: Date.now()
-      }, { merge: true });
-
-      await setDoc(doc(db, "leaderboard", user.uid), {
-        uid: user.uid,
-        name: gameData.name || "Player",
-        avatar: gameData.avatar || "⚡",
-        title: gameData.title || "Beginner",
-        xp: Number(gameData.xp) || 0,
-        score: Number(gameData.bests?.number) || 0,
-        games: Number(gameData.games) || 0,
-        updatedAt: Date.now()
-      }, { merge: true });
+      const res = await fnSyncProgress({ gameData });
+      if (res?.data?.gameData && JSON.stringify(res.data.gameData) !== JSON.stringify(gameData)) {
+        window.nrSetGameData(res.data.gameData);
+      }
     } catch (e) {
       console.error("Cloud Save Error:", e);
-      message("Cloud save failed. Please check your connection.");
+      message("Cloud save failed: " + (e.message || "Please check your connection."));
     }
   }, 1000);
 };
@@ -4598,6 +4585,7 @@ const fnPostChat = httpsCallable(functions, "pwfPostChat");
 const fnKickPlayer = httpsCallable(functions, "pwfKickPlayer");
 const fnLeaveOrCloseRoom = httpsCallable(functions, "pwfLeaveOrCloseRoom");
 const fnReturnToLobby = httpsCallable(functions, "pwfReturnToLobby");
+const fnSyncProgress = httpsCallable(functions, "nrSyncProgress");
 
 // PeerJS Voice Chat State
 let pwfPeer = null;
@@ -5385,31 +5373,14 @@ onAuthStateChanged(auth, async user => {
 
     if (snapshot.exists() && snapshot.data().gameData) {
       window.nrSetGameData(snapshot.data().gameData);
-    } else {
-      await setDoc(ref, {
-        gameData: window.nrGetGameData(),
-        updatedAt: Date.now()
-      });
+    }
+
+    const syncRes = await fnSyncProgress({ gameData: window.nrGetGameData() });
+    if (syncRes?.data?.gameData) {
+      window.nrSetGameData(syncRes.data.gameData);
     }
 
     cloudReady = true;
-
-    try {
-      const gameData = window.nrGetGameData();
-      await setDoc(doc(db, "leaderboard", user.uid), {
-        uid: user.uid,
-        name: gameData.name || "Player",
-        avatar: gameData.avatar || "⚡",
-        title: gameData.title || "Beginner",
-        xp: Number(gameData.xp) || 0,
-        score: Number(gameData.bests?.number) || 0,
-        games: Number(gameData.games) || 0,
-        updatedAt: Date.now()
-      }, { merge: true });
-    } catch (leaderboardError) {
-      console.error("Leaderboard Profile Error:", leaderboardError);
-    }
-
     message("Account connected. Cloud sync is active.");
   } catch (e) {
     console.error("Cloud Sync Error:", e);
