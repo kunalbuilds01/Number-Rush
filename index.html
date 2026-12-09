@@ -4971,7 +4971,8 @@ window.pwfCreateRoom = async () => {
           online: true,
           score: 0,
           progress: 0,
-          finished: false
+          finished: false,
+          lastSeen: Date.now()
         }
       },
       chat: [
@@ -4988,6 +4989,7 @@ window.pwfCreateRoom = async () => {
     closePlayWithFriendsModal();
     pwfInitPeer(user.uid);
     pwfSubscribeRoom(roomId);
+    pwfStartHeartbeat();
     show("friendsLobby");
   } catch (e) {
     console.error("Create Room Error:", e);
@@ -5041,7 +5043,8 @@ window.pwfJoinRoom = async () => {
       online: true,
       score: 0,
       progress: 0,
-      finished: false
+      finished: false,
+      lastSeen: Date.now()
     };
 
     const nextChat = Array.isArray(r.chat) ? r.chat.slice(-29) : [];
@@ -5057,6 +5060,7 @@ window.pwfJoinRoom = async () => {
     closePlayWithFriendsModal();
     pwfInitPeer(user.uid);
     pwfSubscribeRoom(roomId);
+    pwfStartHeartbeat();
     show("friendsLobby");
   } catch (e) {
     console.error("Join Room Error:", e);
@@ -5109,6 +5113,7 @@ function pwfSubscribeRoom(roomId) {
 }
 
 function pwfResetClientRoomState() {
+  pwfStopHeartbeat();
   if (pwfRoomUnsub) { pwfRoomUnsub(); pwfRoomUnsub = null; }
   pwfCleanupVoice();
   pwfRoomId = null;
@@ -5299,9 +5304,10 @@ function pwfRenderLobby() {
     nameEl.style.display = "block";
     nameEl.textContent = (p.uid === pwfRoomData.hostId ? "👑 " : "") + pwfSanitize(p.name, 18);
 
+    const isStale = (Date.now() - Number(p.lastSeen || pwfRoomData.createdAt || Date.now())) > 20000;
     const subEl = document.createElement("span");
     subEl.className = "tiny muted";
-    subEl.textContent = (p.muted !== false ? "🔇 Muted" : "🎙️ Mic Live") + (p.uid === pwfRoomData.hostId ? " · Host" : (p.ready ? " · Ready" : " · Waiting"));
+    subEl.textContent = (isStale ? "⚠️ Connection lost" : (p.muted !== false ? "🔇 Muted" : "🎙️ Mic Live")) + (p.uid === pwfRoomData.hostId ? " · Host" : (p.ready ? " · Ready" : " · Waiting"));
 
     info.append(nameEl, subEl);
     left.append(av, info);
@@ -5528,6 +5534,65 @@ window.pwfReturnToLobby = async () => {
   pwfActiveMatchId = null;
   show("friendsLobby");
 };
+
+
+// --- OFFLINE / DISCONNECT HEARTBEAT & AUTO-CLEANUP ---
+let pwfHeartbeatTimer = null;
+let pwfReapTimer = null;
+
+function pwfStartHeartbeat() {
+  pwfStopHeartbeat();
+  const pushBeat = () => {
+    const myUid = auth.currentUser?.uid;
+    if (!pwfRoomId || !myUid) return;
+    updateDoc(doc(db, "rooms", pwfRoomId), {
+      [`players.${myUid}.lastSeen`]: Date.now(),
+      [`players.${myUid}.online`]: true
+    }).catch(() => {});
+  };
+  pushBeat();
+  pwfHeartbeatTimer = setInterval(pushBeat, 10000);
+
+  pwfReapTimer = setInterval(async () => {
+    const myUid = auth.currentUser?.uid;
+    if (!pwfRoomId || !pwfRoomData || !myUid) return;
+    const players = pwfRoomData.players || {};
+    const now = Date.now();
+    const staleUids = Object.keys(players).filter(pid => {
+      if (pid === myUid) return false;
+      const p = players[pid];
+      const beat = Number(p?.lastSeen || pwfRoomData.createdAt || now);
+      return (now - beat) > 35000;
+    });
+    if (!staleUids.length) return;
+
+    if (pwfRoomData.hostId === myUid) {
+      const updates = {};
+      const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
+      staleUids.forEach(pid => {
+        const pname = pwfSanitize(players[pid]?.name || "Player", 18);
+        updates[`players.${pid}`] = deleteField();
+        nextChat.push({ sys: true, text: `${pname} disconnected (timed out).`, ts: Date.now() });
+      });
+      updates.chat = nextChat;
+      await updateDoc(doc(db, "rooms", pwfRoomId), updates).catch(() => {});
+    }
+  }, 12000);
+}
+
+function pwfStopHeartbeat() {
+  if (pwfHeartbeatTimer) { clearInterval(pwfHeartbeatTimer); pwfHeartbeatTimer = null; }
+  if (pwfReapTimer) { clearInterval(pwfReapTimer); pwfReapTimer = null; }
+}
+
+document.addEventListener("visibilitychange", () => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !myUid) return;
+  updateDoc(doc(db, "rooms", pwfRoomId), {
+    [`players.${myUid}.lastSeen`]: Date.now(),
+    [`players.${myUid}.online`]: !document.hidden
+  }).catch(() => {});
+});
 
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
