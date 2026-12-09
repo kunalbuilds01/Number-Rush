@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="number-rush-logo.jpg">
 <title>Number Rush — Brain Training Arcade</title>
 <link rel="icon" type="image/jpeg" href="number-rush-logo.jpg">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
   --bg:#08090c;
@@ -440,6 +441,47 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 }
 .clash-choice:active{transform:scale(.93)}
 
+/* PLAY WITH FRIENDS ONLINE MULTIPLAYER ROOM SYSTEM */
+.pwf-slot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 12px;border-radius:14px;background:#101116;border:1px solid var(--line);
+  margin-bottom:8px;transition:border-color .2s,box-shadow .2s;
+}
+.pwf-slot.speaking{
+  border-color:var(--gold2);
+  box-shadow:0 0 18px rgba(216,180,92,.45);
+}
+.pwf-avatar{
+  width:42px;height:42px;border-radius:13px;background:#1e2028;
+  border:1.5px solid rgba(216,180,92,.45);display:grid;place-items:center;font-size:21px;flex-shrink:0;
+}
+.pwf-secret{
+  padding:13px 14px;border-radius:15px;
+  background:linear-gradient(135deg,#241b0c,#13141a);
+  border:1px dashed var(--gold);margin-bottom:13px;
+}
+.pwf-voice-bar{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:10px 12px;border-radius:14px;background:#101116;border:1px solid var(--line);margin:12px 0;
+}
+.pwf-chat-box{
+  height:165px;overflow-y:auto;padding:10px;border-radius:13px;
+  background:#0d0e12;border:1px solid var(--line);margin-bottom:8px;
+  display:flex;flex-direction:column;gap:6px;font-size:12.5px;
+}
+.pwf-live-strip{
+  position:sticky;top:8px;z-index:45;margin-bottom:12px;
+  padding:10px 12px;border-radius:16px;
+  background:rgba(19,20,26,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(216,180,92,.45);box-shadow:0 10px 28px rgba(0,0,0,.65);
+}
+.pwf-live-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;
+}
+.pwf-live-card{
+  background:#101116;border:1px solid var(--line);border-radius:10px;padding:7px 9px;
+}
+
 @media(max-width:560px){
   .grid{grid-template-columns:1fr}
   .hero{padding:21px 17px}
@@ -478,6 +520,20 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 </header>
 
 <main>
+<div id="pwfLiveMatchHud" class="pwf-live-strip hidden">
+  <div class="between">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="tag gold" id="pwfHudRoomTag">ROOM ----</span>
+      <span class="tiny" id="pwfHudGameLabel" style="font-weight:800">LIVE MATCH</span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="btn secondary" id="pwfHudMicBtn" onclick="pwfToggleMic()" style="padding:5px 9px;font-size:11px">🎙️ OFF</button>
+      <button type="button" class="btn secondary" id="pwfHudSpkBtn" onclick="pwfToggleSpeaker()" style="padding:5px 9px;font-size:11px">🔊 ON</button>
+    </div>
+  </div>
+  <div class="pwf-live-grid" id="pwfLivePlayersGrid"></div>
+</div>
+
 <section id="loading" class="screen">
   <div class="loading-content">
     <div class="loading-logo">⚡</div>
@@ -555,14 +611,14 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <div id="dailyMissionsList"></div>
   </div>
 
-  <!-- SPECIAL MODES: DAILY GLOBAL CHALLENGE + 1V1 PASS & PLAY -->
+  <!-- SPECIAL MODES: PLAY WITH FRIENDS + 1V1 PASS & PLAY -->
   <div class="grid section">
-    <div class="card" style="border:1px solid rgba(101,184,255,.45);background:linear-gradient(145deg,#131c29,#121318)">
-      <div class="tag" style="border-color:#65b8ff;color:#b5e0ff">SAME SEED FOR ALL</div>
-      <h3 style="margin:8px 0 4px">🌍 Daily Seed Rush</h3>
-      <p class="tiny muted" style="margin-bottom:10px">Today's fixed Number Rush pattern. Same layout for every player!</p>
-      <div class="tiny gold" id="dailySeedBestText" style="margin-bottom:8px">TODAY'S BEST: 0</div>
-      <button class="btn" style="width:100%" onclick="startDailySeedGame()">Play Today's Seed →</button>
+    <div class="card" style="border:1px solid rgba(216,180,92,.55);background:linear-gradient(145deg,#241b0c,#121318)">
+      <div class="tag gold">ONLINE MULTIPLAYER · MAX 4</div>
+      <h3 style="margin:8px 0 4px">👥 Play With Friends</h3>
+      <p class="tiny muted" style="margin-bottom:10px">Private room with password, live mic & speaker voice chat, and host-controlled games!</p>
+      <div class="tiny gold" style="margin-bottom:8px">PRIVATE ROOMS · LIVE VOICE</div>
+      <button class="btn" style="width:100%" onclick="openPlayWithFriendsModal()">Play With Friends →</button>
     </div>
 
     <div class="card" style="border:1px solid rgba(255,138,101,.45);background:linear-gradient(145deg,#261614,#121318)">
@@ -1398,6 +1454,145 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 
   <button class="btn secondary" onclick="show('home')" style="width:100%;margin-top:8px">← Back to Arcade</button>
 </section>
+
+<!-- PLAY WITH FRIENDS: ONLINE MULTIPLAYER ROOM LOBBY -->
+<section id="friendsLobby" class="screen">
+  <div class="between" style="margin-bottom:14px">
+    <button type="button" class="btn secondary" onclick="pwfLeaveOrCloseRoom()" style="width:auto" id="pwfLeaveBtn">← Leave Room</button>
+    <span class="tag gold" id="pwfLobbyCountTag">1 / 4 PLAYERS</span>
+  </div>
+
+  <div class="hero" style="padding:20px 18px;margin-bottom:14px">
+    <div class="between">
+      <div>
+        <div class="tag gold">PRIVATE MULTIPLAYER ROOM</div>
+        <h1 style="font-size:26px;margin:8px 0 4px">Play With <span class="gold">Friends</span></h1>
+        <p class="tiny muted" style="margin:0" id="pwfLobbySubtitle">Waiting for Host to choose a game and start the match.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOST-ONLY CREDENTIALS BOX (NEVER SHOWN TO NON-HOST PLAYERS) -->
+  <div id="pwfHostSecretBox" class="pwf-secret hidden">
+    <div class="between">
+      <div>
+        <div class="tiny gold" style="font-weight:800">🔒 HOST-ONLY ROOM CREDENTIALS</div>
+        <div style="font-size:17px;font-weight:900;letter-spacing:.06em;margin-top:3px">
+          ID: <span class="gold" id="pwfHostRoomIdDisp">----</span> &nbsp;·&nbsp; PASS: <span class="gold" id="pwfHostPassDisp">----</span>
+        </div>
+      </div>
+      <button type="button" class="btn" style="padding:8px 12px;font-size:12px" onclick="pwfCopyInvite()">📋 Copy Invite</button>
+    </div>
+    <div class="tiny muted" style="margin-top:6px">Share this Room ID & Password privately with up to 3 friends.</div>
+  </div>
+
+  <!-- GUEST READ-ONLY ROOM INFO -->
+  <div id="pwfGuestInfoBox" class="card section hidden" style="border:1px solid rgba(216,180,92,.35)">
+    <div class="between">
+      <div>
+        <div class="tiny muted">ROOM ID</div>
+        <b class="gold" style="font-size:17px;letter-spacing:.08em" id="pwfGuestRoomIdDisp">----</b>
+      </div>
+      <div style="text-align:right">
+        <div class="tiny muted">SELECTED BY HOST</div>
+        <b id="pwfGuestSelectedGameDisp" style="font-size:14px">Number Rush (Easy)</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOICE CHAT CONTROLS (MICROPHONE & SPEAKER) -->
+  <div class="card section">
+    <div class="between">
+      <h3 style="margin:0">🎙️ Room Voice Chat</h3>
+      <span class="tag" id="pwfVoiceStatusTag">MIC MUTED</span>
+    </div>
+    <div class="pwf-voice-bar">
+      <button type="button" class="btn secondary" id="pwfMicBtn" onclick="pwfToggleMic()" style="flex:1">🎙️ Mic: OFF (Muted)</button>
+      <button type="button" class="btn" id="pwfSpkBtn" onclick="pwfToggleSpeaker()" style="flex:1">🔊 Speaker: ON</button>
+    </div>
+    <p class="tiny muted" id="pwfVoiceHint" style="margin:0">Only players inside this private room can hear each other.</p>
+  </div>
+
+  <!-- JOINED PLAYERS LIST (MAX 4) -->
+  <div class="card section">
+    <div class="between" style="margin-bottom:10px">
+      <h3 style="margin:0">👥 Room Players (<span id="pwfPlayerCountText">1/4</span>)</h3>
+      <span class="tiny muted">👑 = Host</span>
+    </div>
+    <div id="pwfPlayersList"></div>
+  </div>
+
+  <!-- HOST-ONLY GAME & SETTINGS CONTROLS -->
+  <div id="pwfHostControlsBox" class="card section hidden" style="border:1px solid rgba(216,180,92,.5);background:linear-gradient(145deg,#211a0f,#121319)">
+    <div class="between" style="margin-bottom:10px">
+      <h3 style="margin:0" class="gold">⚙️ Host Match Settings</h3>
+      <span class="tag gold">HOST ONLY</span>
+    </div>
+
+    <div class="section" style="margin-top:8px">
+      <label class="tiny">SELECT GAME MODE FOR ALL PLAYERS</label>
+      <select class="field" id="pwfHostGameSelect" onchange="pwfHostUpdateSettings()" style="margin-top:5px">
+        <option value="number">◉ Number Rush (1–40)</option>
+        <option value="memory">▦ Memory Rush</option>
+        <option value="reflex">🔨 Reflex Rush</option>
+        <option value="difference">🔍 Find The Difference</option>
+        <option value="clash">🎨 Color Clash</option>
+      </select>
+    </div>
+
+    <div class="section" id="pwfHostDiffWrap">
+      <label class="tiny" id="pwfHostDiffLabel">DIFFICULTY</label>
+      <select class="field" id="pwfHostDiffSelect" onchange="pwfHostUpdateSettings()" style="margin-top:5px">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn" id="pwfStartMatchBtn" onclick="pwfHostStartGame()" style="flex:2;padding:15px;font-size:15px">🚀 START GAME FOR ALL →</button>
+      <button type="button" class="btn danger" onclick="pwfHostCloseRoom()" style="flex:1;padding:15px;font-size:13px">Close Room</button>
+    </div>
+  </div>
+
+  <!-- GUEST READY BUTTON -->
+  <div id="pwfGuestReadyBox" class="section hidden">
+    <button type="button" class="btn" id="pwfGuestReadyBtn" onclick="pwfToggleReady()" style="width:100%;padding:15px;font-size:15px">✅ TAP TO READY UP</button>
+  </div>
+
+  <!-- ROOM TEXT CHAT & QUICK REACTIONS -->
+  <div class="card section">
+    <div class="between" style="margin-bottom:8px">
+      <h3 style="margin:0">💬 Room Chat</h3>
+      <span class="tiny muted">For muted / quick chat</span>
+    </div>
+    <div class="pwf-chat-box" id="pwfChatBox"></div>
+    <div class="row" style="margin-bottom:8px">
+      <button type="button" class="btn secondary" style="flex:1;padding:7px" onclick="pwfSendReaction('🔥')">🔥</button>
+      <button type="button" class="btn secondary" style="flex:1;padding:7px" onclick="pwfSendReaction('😂')">😂</button>
+      <button type="button" class="btn secondary" style="flex:1;padding:7px" onclick="pwfSendReaction('😱')">😱</button>
+      <button type="button" class="btn secondary" style="flex:1;padding:7px" onclick="pwfSendReaction('👏')">👏</button>
+    </div>
+    <div class="row">
+      <input class="field" id="pwfChatInput" maxlength="100" placeholder="Type a message to room..." style="flex:1" onkeydown="if(event.key==='Enter') pwfSendChat()">
+      <button type="button" class="btn" onclick="pwfSendChat()" style="width:auto">Send</button>
+    </div>
+  </div>
+</section>
+
+<!-- PLAY WITH FRIENDS: MULTIPLAYER MATCH RESULTS & PODIUM -->
+<section id="friendsResult" class="screen">
+  <div class="hero" style="text-align:center">
+    <div class="tag gold">MULTIPLAYER MATCH COMPLETE</div>
+    <h1 id="pwfResultHeadline" style="margin:10px 0 6px">🏆 Room Rankings</h1>
+    <p class="tiny muted" id="pwfResultSub">Live scores synced across all players in your room.</p>
+    <div id="pwfPodiumList" style="text-align:left;margin-top:16px"></div>
+  </div>
+  <div class="row">
+    <button type="button" class="btn" id="pwfBackLobbyBtn" onclick="pwfReturnToLobby()" style="flex:1">← Back to Room Lobby</button>
+    <button type="button" class="btn secondary" onclick="pwfLeaveOrCloseRoom()" style="width:auto">Leave Room</button>
+  </div>
+</section>
 </main>
 
 <!-- MODERN FLOATING DOCK NAVIGATION -->
@@ -1508,6 +1703,47 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
 </div>
 
+<!-- PLAY WITH FRIENDS: CREATE OR JOIN ROOM MODAL -->
+<div id="pwfChoiceModal" class="modal hidden">
+  <div class="modalbox">
+    <div class="between" style="margin-bottom:8px">
+      <span class="tag gold">ONLINE MULTIPLAYER · MAX 4</span>
+      <button type="button" class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="closePlayWithFriendsModal()">✕</button>
+    </div>
+    <h2 class="gold" style="margin:6px 0">Play With Friends</h2>
+    <p class="tiny muted">Create a private password-protected room or join your friend's room.</p>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+      <button type="button" class="btn" id="pwfTabCreateBtn" onclick="switchPwfModalTab('create')">👑 Create Room</button>
+      <button type="button" class="btn secondary" id="pwfTabJoinBtn" onclick="switchPwfModalTab('join')">🔑 Join Room</button>
+    </div>
+
+    <!-- CREATE ROOM PANEL -->
+    <div id="pwfCreatePanel">
+      <div class="section" style="margin-bottom:10px">
+        <label class="tiny">SET ROOM PASSWORD (4–12 CHARS)</label>
+        <input class="field" id="pwfCreatePassInput" maxlength="12" placeholder="e.g. 4829" style="margin-top:5px">
+      </div>
+      <p class="tiny muted" style="margin-bottom:12px">You will be the Host. Only you can choose games, change settings, remove players, or close the room.</p>
+      <button type="button" class="btn" id="pwfCreateSubmitBtn" onclick="pwfCreateRoom()" style="width:100%;padding:14px">CREATE PRIVATE ROOM →</button>
+    </div>
+
+    <!-- JOIN ROOM PANEL -->
+    <div id="pwfJoinPanel" class="hidden">
+      <div class="section" style="margin-bottom:10px">
+        <label class="tiny">ROOM ID</label>
+        <input class="field" id="pwfJoinIdInput" maxlength="6" placeholder="e.g. A7K9" style="margin-top:5px;text-transform:uppercase">
+      </div>
+      <div class="section" style="margin-bottom:10px">
+        <label class="tiny">ROOM PASSWORD</label>
+        <input class="field" id="pwfJoinPassInput" type="password" maxlength="12" placeholder="Enter room password" style="margin-top:5px">
+      </div>
+      <p class="tiny" id="pwfJoinErrorMsg" style="color:var(--bad);min-height:18px;margin-bottom:8px"></p>
+      <button type="button" class="btn" id="pwfJoinSubmitBtn" onclick="pwfJoinRoom()" style="width:100%;padding:14px">JOIN ROOM →</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id), KEY = 'nr_arcade_proto_v1';
 const defaults = {
@@ -1523,8 +1759,6 @@ const defaults = {
   shields: 0,
   lastDay: '',
   chestDay: '',
-  dailySeedDay: '',
-  dailySeedBest: 0,
   missions: { day: '', p1: 0, c1: false, p2: 0, c2: false, p3: 0, c3: false, allClaimed: false },
   bests: { number: 0, memory: 0, reflex: 0, difference: 0, clash: 0 },
   counters: { fastNumber: 0, perfectRounds: 0, feverTriggers: 0, goldenHits: 0, maxMemRound: 0, nightGames: 0, clutchWins: 0 },
@@ -1557,7 +1791,6 @@ let lastMode = 'number', game = null, tick = null, paused = false, selectedAvata
 let differenceUnlocked = 1;
 let differenceCompletedLevels = [];
 let lastRoundSummary = { mode: 'number', score: 0 };
-let isDailySeedRun = false;
 
 const modes = {
   number: ['Number Rush', 'Tap numbers in ascending order.'],
@@ -1656,7 +1889,7 @@ function show(id, fromPop = false) {
   }
 
   currentScreen = id;
-  const hideDockScreens = ['welcome', 'loading', 'play', 'memoryPlay', 'reflexPlay', 'differencePlay', 'clashPlay', 'duelScreen'];
+  const hideDockScreens = ['welcome', 'loading', 'play', 'memoryPlay', 'reflexPlay', 'differencePlay', 'clashPlay', 'duelScreen', 'friendsLobby', 'friendsResult'];
   const dock = $('dockNav');
   if (dock) {
     dock.style.display = hideDockScreens.includes(id) ? 'none' : 'flex';
@@ -1847,10 +2080,6 @@ function ensureTodayResets() {
   const today = new Date().toISOString().slice(0, 10);
   if (data.missions.day !== today) {
     data.missions = { day: today, p1: 0, c1: false, p2: 0, c2: false, p3: 0, c3: false, allClaimed: false };
-  }
-  if (data.dailySeedDay !== today) {
-    data.dailySeedDay = today;
-    data.dailySeedBest = 0;
   }
 }
 
@@ -2119,6 +2348,7 @@ function boot() {
   }
   ensureTodayResets();
   parseUrlChallenge();
+  if (window.pwfCheckInviteUrl) window.pwfCheckInviteUrl();
   if (!data.accepted) $('termsModal').classList.remove('hidden');
   checkTerms();
   $('nameInput').value = data.name;
@@ -2147,7 +2377,6 @@ function renderAll() {
   $('homeStreak').textContent = data.streak;
   if ($('homeStreakLabel')) $('homeStreakLabel').textContent = data.shields > 0 ? `STREAK (🛡️${data.shields})` : 'DAY STREAK';
   if ($('shieldCountText')) $('shieldCountText').textContent = data.shields || 0;
-  if ($('dailySeedBestText')) $('dailySeedBestText').textContent = `TODAY'S BEST: ${data.dailySeedBest || 0}`;
 
   const chestBtn = $('openChestBtn');
   if (chestBtn) {
@@ -2354,13 +2583,12 @@ function buzz() {
 }
 
 function replayLastMode() {
-  if (isDailySeedRun) { startDailySeedGame(); return; }
   if (lastMode === 'reflex') startReflexGame();
   else if (lastMode === 'clash') startClashGame();
   else startGame(lastMode, true);
 }
 
-/* NUMBER RUSH + DAILY GLOBAL SEED */
+/* NUMBER RUSH */
 function selectNumberDifficulty(level) {
   selectedNumberDifficulty = level;
   ['easy', 'medium', 'hard'].forEach(key => {
@@ -2369,15 +2597,8 @@ function selectNumberDifficulty(level) {
   });
 }
 
-window.startDailySeedGame = () => {
-  isDailySeedRun = true;
-  selectedNumberDifficulty = 'medium';
-  startGame('number', true);
-};
-
 function startGame(mode, fromInstructions = false) {
   if (!fromInstructions) {
-    isDailySeedRun = false;
     lastMode = mode;
     $('instructionTitle').textContent = modes[mode][0];
     $('instructionText').textContent = modes[mode][1];
@@ -2397,8 +2618,8 @@ function startGame(mode, fromInstructions = false) {
     time: 60,
     numberDifficulty: selectedNumberDifficulty
   };
-  $('playTitle').textContent = isDailySeedRun ? '🌍 DAILY SEED RUSH' : (modes[mode][0] + ' · ' + selectedNumberDifficulty.toUpperCase());
-  $('modeTag').textContent = isDailySeedRun ? 'GLOBAL DAILY SEED' : (mode.toUpperCase() + ' RUSH');
+  $('playTitle').textContent = (window.pwfIsMatchActive && window.pwfIsMatchActive() ? '👥 ' : '') + modes[mode][0] + ' · ' + selectedNumberDifficulty.toUpperCase();
+  $('modeTag').textContent = window.pwfIsMatchActive && window.pwfIsMatchActive() ? 'MULTIPLAYER ROOM MATCH' : (mode.toUpperCase() + ' RUSH');
   $('instruction').textContent = modes[mode][1];
   $('pauseBtn').textContent = 'Pause';
   show('play');
@@ -2420,9 +2641,9 @@ function updateHUD() {
 
 function numberRound() {
   let nums = Array.from({ length: 40 }, (_, i) => i + 1);
-  if (isDailySeedRun) {
-    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    let seed = Number(todayStr) || 20261208;
+  const roomSeed = window.pwfGetRoomSeed ? window.pwfGetRoomSeed() : 0;
+  if (roomSeed) {
+    let seed = Number(roomSeed) || 20261209;
     for (let i = nums.length - 1; i > 0; i--) {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
       const j = seed % (i + 1);
@@ -2473,6 +2694,7 @@ function numberTap(n, btnEl) {
       btnEl.disabled = true;
     }
     $('nextNum').textContent = game.correct >= 40 ? '✓' : game.correct + 1;
+    if (window.pwfReportProgress) window.pwfReportProgress(game.score, Math.round((game.correct / 40) * 100));
 
     if (game.correct >= 40) {
       finish();
@@ -2510,7 +2732,10 @@ function quitGame() {
   clearInterval(tick);
   tick = null;
   game = null;
-  isDailySeedRun = false;
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    window.pwfSubmitMatchResult(0);
+    return;
+  }
   show('home');
 }
 
@@ -2533,21 +2758,22 @@ function finish() {
   data.totalAttempts += g.attempts;
   data.xp += xp;
   data.bests.number = Math.max(data.bests.number || 0, g.score);
-  if (isDailySeedRun) {
-    data.dailySeedBest = Math.max(data.dailySeedBest || 0, g.score);
-  }
 
   lastRoundSummary = { mode: 'number', score: g.score };
   recordActivity('number', g.score, g.combo);
   winSound();
   if (g.correct >= 30) launchConfetti();
 
-  $('resultTitle').textContent = isDailySeedRun ? '🌍 Daily Seed Complete!' : rating;
+  $('resultTitle').textContent = rating;
   $('resultDesc').textContent = `Number Rush · ${g.correct} / 40 found · ${accuracy}% accuracy`;
   $('rScore').textContent = g.score;
   $('rAccuracy').textContent = accuracy + '%';
   $('rXP').textContent = xp;
 
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    window.pwfSubmitMatchResult(g.score);
+    return;
+  }
   show('result');
 }
 
@@ -2773,6 +2999,7 @@ window.clashTap = key => {
     $('clashFeedback').textContent = multi === 5
       ? `🔥 FEVER MODE! +${earned} pts!`
       : `✓ Nice! +${earned} pts (${multi}x)`;
+    if (window.pwfReportProgress) window.pwfReportProgress(clashScore, Math.min(99, Math.round(((30 - clashTimeLeft) / 30) * 100)));
     clashUpdateHUD();
     clashNextRound();
   } else {
@@ -2836,6 +3063,10 @@ window.quitClashGame = () => {
   clashActive = false;
   clearInterval(clashTimer);
   clashTimer = null;
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    window.pwfSubmitMatchResult(0);
+    return;
+  }
   if (duelState.active) {
     duelState.active = false;
     show('home');
@@ -2902,6 +3133,10 @@ function finishClashGame() {
   $('rAccuracy').textContent = accuracy + '%';
   $('rXP').textContent = xp;
 
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    window.pwfSubmitMatchResult(clashScore);
+    return;
+  }
   show('result');
 }
 
@@ -3364,6 +3599,7 @@ function differenceTap(slotIndex) {
   sound(differenceFound.length * 2);
   buzz();
 
+  if (window.pwfReportProgress) window.pwfReportProgress(differencePoints, Math.round((differenceFound.length / 5) * 100));
   differenceUpdateHUD();
   differenceRender();
 
@@ -3480,6 +3716,9 @@ function differenceFinish(won) {
       endCard.classList.remove("hidden");
     }
   }
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    setTimeout(() => window.pwfSubmitMatchResult(differencePoints), 650);
+  }
 }
 
 window.exitDifferenceGame = function () {
@@ -3487,6 +3726,10 @@ window.exitDifferenceGame = function () {
   clearInterval(differenceGameTimer);
   differenceGameTimer = null;
   differenceHintTarget = -1;
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    window.pwfSubmitMatchResult(differencePoints);
+    return;
+  }
   differenceUpdateLobby();
   show("differenceLobby");
 };
@@ -3584,6 +3827,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInAnonymously,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
@@ -3595,6 +3839,10 @@ import {
   doc,
   getDoc,
   setDoc,
+  updateDoc,
+  deleteDoc,
+  deleteField,
+  onSnapshot,
   collection,
   addDoc,
   serverTimestamp,
@@ -3699,7 +3947,7 @@ window.logoutUser = async () => {
 };
 
 window.nrCloudSave = gameData => {
-  if (!auth.currentUser || !cloudReady) return;
+  if (!auth.currentUser || auth.currentUser.isAnonymous || !cloudReady) return;
   clearTimeout(saveTimer);
 
   saveTimer = setTimeout(async () => {
@@ -3767,7 +4015,7 @@ window.loadLeaderboard = async (mode = "xp") => {
   const rankFields = { xp: "xp", score: "score", games: "games" };
   const field = rankFields[mode] || "xp";
 
-  if (!auth.currentUser) {
+  if (!auth.currentUser || auth.currentUser.isAnonymous) {
     status.textContent = "Please sign in to view global rankings.";
     list.innerHTML = '<p class="muted tiny">Sign in to continue.</p>';
     return;
@@ -4039,6 +4287,7 @@ function reflexTap(index, cellEl) {
   }
 
   reflexMoles[index] = "";
+  if (window.pwfReportProgress) window.pwfReportProgress(reflexScore, Math.min(99, Math.round(((30 - reflexTimeLeft) / 30) * 100)));
   reflexUpdateHUD();
   reflexRenderBoard();
 
@@ -4094,6 +4343,10 @@ window.quitReflexGame = function () {
   clearInterval(reflexSpawnTimer);
   reflexClock = null;
   reflexSpawnTimer = null;
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    window.pwfSubmitMatchResult(0);
+    return;
+  }
   show("reflexLobby");
 };
 
@@ -4129,6 +4382,10 @@ function finishReflexGame() {
   document.getElementById("rAccuracy").textContent = accuracy + "%";
   document.getElementById("rXP").textContent = xp;
 
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    window.pwfSubmitMatchResult(score);
+    return;
+  }
   show("result");
 }
 
@@ -4276,6 +4533,9 @@ function memoryEndRun(messageText) {
   memoryUpdate("memoryPhase", "GAME OVER");
   memoryUpdate("memoryMessage", messageText);
   memoryUpdate("memoryProgress", "Final score: " + memoryScore + " · +" + memoryScore + " XP");
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    setTimeout(() => window.pwfSubmitMatchResult(memoryScore), 700);
+  }
 }
 
 window.memoryTileTap = index => {
@@ -4298,6 +4558,7 @@ window.memoryTileTap = index => {
     memoryRound++;
     data.counters.maxMemRound = Math.max(data.counters.maxMemRound || 0, memoryRound);
 
+    if (window.pwfReportProgress) window.pwfReportProgress(memoryScore, Math.min(95, memoryRound * 12));
     memoryUpdate("memoryScore", memoryScore);
     memoryUpdate("memoryPhase", "CORRECT!");
     memoryUpdate("memoryMessage", "Excellent memory!");
@@ -4311,9 +4572,820 @@ window.memoryTileTap = index => {
   }
 };
 
+// ============================================================================
+// PLAY WITH FRIENDS — REAL ONLINE MULTIPLAYER & PEERJS VOICE CHAT SYSTEM
+// ============================================================================
+let pwfRoomId = null;
+let pwfRoomData = null;
+let pwfRoomUnsub = null;
+let pwfHostPlainPassword = "";
+let pwfActiveMatchId = null;
+let pwfMatchFinishedReported = false;
+let pwfLastProgressPush = 0;
+
+// PeerJS Voice Chat State
+let pwfPeer = null;
+let pwfLocalStream = null;
+let pwfMicOn = false;
+let pwfSpeakerOn = true;
+const pwfCalls = {};
+const pwfAudioTimers = [];
+
+function pwfSanitize(str, maxLen = 64) {
+  return String(str || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+}
+
+async function pwfHashPassword(plain) {
+  const bytes = new TextEncoder().encode("nr_room_salt_v1:" + plain);
+  const buf = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function pwfEnsureFirebaseAuth() {
+  if (auth.currentUser) return auth.currentUser;
+  const cred = await signInAnonymously(auth);
+  return cred.user;
+}
+
+window.pwfIsMatchActive = () => {
+  return Boolean(pwfRoomId && pwfRoomData && pwfRoomData.match && pwfRoomData.match.status === "playing" && pwfActiveMatchId === pwfRoomData.match.id);
+};
+
+window.pwfGetRoomSeed = () => {
+  return (pwfRoomData && pwfRoomData.match) ? Number(pwfRoomData.match.seed) || 0 : 0;
+};
+
+window.openPlayWithFriendsModal = () => {
+  if (isInstagramBrowser()) {
+    enforceInstagramGate();
+    return;
+  }
+  const modal = document.getElementById("pwfChoiceModal");
+  if (!modal) return;
+  document.getElementById("pwfJoinErrorMsg").textContent = "";
+  document.getElementById("pwfCreatePassInput").value = String(Math.floor(1000 + Math.random() * 9000));
+  switchPwfModalTab("create");
+  modal.classList.remove("hidden");
+};
+
+window.closePlayWithFriendsModal = () => {
+  const modal = document.getElementById("pwfChoiceModal");
+  if (modal) modal.classList.add("hidden");
+};
+
+window.switchPwfModalTab = tab => {
+  const isCreate = tab === "create";
+  document.getElementById("pwfCreatePanel").classList.toggle("hidden", !isCreate);
+  document.getElementById("pwfJoinPanel").classList.toggle("hidden", isCreate);
+  document.getElementById("pwfTabCreateBtn").className = isCreate ? "btn" : "btn secondary";
+  document.getElementById("pwfTabJoinBtn").className = !isCreate ? "btn" : "btn secondary";
+};
+
+window.pwfCheckInviteUrl = () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const invRoom = params.get("room");
+    if (invRoom) {
+      openPlayWithFriendsModal();
+      switchPwfModalTab("join");
+      document.getElementById("pwfJoinIdInput").value = pwfSanitize(invRoom, 6).toUpperCase();
+    }
+  } catch (e) {}
+};
+
+// --- VOICE CHAT (PEERJS WEBRTC) ---
+function pwfCleanupVoice() {
+  pwfAudioTimers.forEach(t => clearInterval(t));
+  pwfAudioTimers.length = 0;
+  Object.values(pwfCalls).forEach(c => { try { c.close(); } catch (e) {} });
+  for (const k in pwfCalls) delete pwfCalls[k];
+  if (pwfLocalStream) {
+    pwfLocalStream.getTracks().forEach(tr => tr.stop());
+    pwfLocalStream = null;
+  }
+  pwfMicOn = false;
+  pwfUpdateVoiceButtons();
+  document.querySelectorAll("audio[id^='pwf_audio_']").forEach(el => el.remove());
+  if (pwfPeer) {
+    try { pwfPeer.destroy(); } catch (e) {}
+    pwfPeer = null;
+  }
+}
+
+function pwfUpdateVoiceButtons() {
+  const micText = pwfMicOn ? "🎙️ Mic: ON (Live)" : "🎙️ Mic: OFF (Muted)";
+  const spkText = pwfSpeakerOn ? "🔊 Speaker: ON" : "🔇 Speaker: OFF";
+  const b1 = document.getElementById("pwfMicBtn");
+  const b2 = document.getElementById("pwfSpkBtn");
+  const st = document.getElementById("pwfVoiceStatusTag");
+  const hm = document.getElementById("pwfHudMicBtn");
+  const hs = document.getElementById("pwfHudSpkBtn");
+
+  if (b1) { b1.textContent = micText; b1.className = pwfMicOn ? "btn claim" : "btn secondary"; }
+  if (b2) { b2.textContent = spkText; b2.className = pwfSpeakerOn ? "btn" : "btn danger"; }
+  if (st) {
+    st.textContent = pwfMicOn ? "MIC LIVE" : "MIC MUTED";
+    st.style.borderColor = pwfMicOn ? "var(--good)" : "#67552e";
+    st.style.color = pwfMicOn ? "var(--good)" : "var(--gold2)";
+  }
+  if (hm) hm.textContent = pwfMicOn ? "🎙️ ON" : "🎙️ MUTED";
+  if (hs) hs.textContent = pwfSpeakerOn ? "🔊 ON" : "🔇 OFF";
+}
+
+function pwfInitPeer(uid) {
+  if (pwfPeer || typeof Peer === "undefined") return;
+  try {
+    pwfPeer = new Peer("nr_room_" + pwfRoomId + "_" + uid);
+    pwfPeer.on("call", call => {
+      // Security: Only accept calls from players currently inside this exact room
+      const callerUid = call.peer.replace("nr_room_" + pwfRoomId + "_", "");
+      if (!pwfRoomData || !pwfRoomData.players || !pwfRoomData.players[callerUid]) {
+        call.close();
+        return;
+      }
+      call.answer(pwfLocalStream || undefined);
+      pwfAttachRemoteCall(call, callerUid);
+    });
+    pwfPeer.on("error", () => {
+      const hint = document.getElementById("pwfVoiceHint");
+      if (hint) hint.textContent = "Voice standby — use Room Chat below if network restricts WebRTC.";
+    });
+  } catch (e) {}
+}
+
+function pwfAttachRemoteCall(call, remoteUid) {
+  pwfCalls[remoteUid] = call;
+  call.on("stream", stream => {
+    let audio = document.getElementById("pwf_audio_" + remoteUid);
+    if (!audio) {
+      audio = document.createElement("audio");
+      audio.id = "pwf_audio_" + remoteUid;
+      audio.autoplay = true;
+      audio.playsInline = true;
+      document.body.appendChild(audio);
+    }
+    audio.srcObject = stream;
+    audio.muted = !pwfSpeakerOn;
+    pwfMonitorSpeaking(stream, remoteUid);
+  });
+}
+
+function pwfMonitorSpeaking(stream, uid) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const src = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    const buf = new Uint8Array(analyser.frequencyBinCount);
+    const iv = setInterval(() => {
+      if (!pwfRoomId) return;
+      analyser.getByteFrequencyData(buf);
+      const avg = buf.reduce((a, b) => a + b, 0) / buf.length;
+      const slot = document.getElementById("pwf_slot_" + uid);
+      if (slot) slot.classList.toggle("speaking", avg > 18);
+    }, 160);
+    pwfAudioTimers.push(iv);
+  } catch (e) {}
+}
+
+window.pwfToggleMic = async () => {
+  if (!pwfMicOn) {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Microphone not supported on this browser.");
+      }
+      pwfLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      pwfMicOn = true;
+      pwfUpdateVoiceButtons();
+      const myUid = auth.currentUser?.uid;
+      if (myUid) pwfMonitorSpeaking(pwfLocalStream, myUid);
+
+      if (pwfPeer && pwfRoomData && pwfRoomData.players) {
+        Object.keys(pwfRoomData.players).forEach(pid => {
+          if (pid !== myUid) {
+            const call = pwfPeer.call("nr_room_" + pwfRoomId + "_" + pid, pwfLocalStream);
+            if (call) pwfAttachRemoteCall(call, pid);
+          }
+        });
+      }
+      if (myUid && pwfRoomId) {
+        updateDoc(doc(db, "rooms", pwfRoomId), { [`players.${myUid}.muted`]: false }).catch(() => {});
+      }
+    } catch (err) {
+      showToast("⚠️ Microphone permission denied. You can still listen & use Room Chat!");
+      const hint = document.getElementById("pwfVoiceHint");
+      if (hint) hint.textContent = "Microphone blocked by browser permissions. Enable mic in site settings to speak.";
+    }
+  } else {
+    if (pwfLocalStream) {
+      pwfLocalStream.getTracks().forEach(t => t.stop());
+      pwfLocalStream = null;
+    }
+    pwfMicOn = false;
+    pwfUpdateVoiceButtons();
+    const myUid = auth.currentUser?.uid;
+    const slot = myUid ? document.getElementById("pwf_slot_" + myUid) : null;
+    if (slot) slot.classList.remove("speaking");
+    if (myUid && pwfRoomId) {
+      updateDoc(doc(db, "rooms", pwfRoomId), { [`players.${myUid}.muted`]: true }).catch(() => {});
+    }
+  }
+};
+
+window.pwfToggleSpeaker = () => {
+  pwfSpeakerOn = !pwfSpeakerOn;
+  pwfUpdateVoiceButtons();
+  document.querySelectorAll("audio[id^='pwf_audio_']").forEach(el => {
+    el.muted = !pwfSpeakerOn;
+  });
+};
+
+// --- CREATE & JOIN ROOMS ---
+window.pwfCreateRoom = async () => {
+  const pass = pwfSanitize(document.getElementById("pwfCreatePassInput").value, 12);
+  if (pass.length < 4) {
+    showToast("Password must be 4–12 characters.");
+    return;
+  }
+  const btn = document.getElementById("pwfCreateSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Creating Room...";
+
+  try {
+    const user = await pwfEnsureFirebaseAuth();
+    const gameData = window.nrGetGameData();
+    const roomId = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const passHash = await pwfHashPassword(pass);
+
+    const newRoom = {
+      id: roomId,
+      passHash,
+      hostId: user.uid,
+      status: "lobby",
+      settings: { game: "number", diff: "easy" },
+      players: {
+        [user.uid]: {
+          uid: user.uid,
+          name: pwfSanitize(gameData.name || "Player", 18),
+          avatar: gameData.avatar || "⚡",
+          ready: true,
+          muted: true,
+          online: true,
+          score: 0,
+          progress: 0,
+          finished: false
+        }
+      },
+      chat: [
+        { sys: true, text: `${pwfSanitize(gameData.name || "Player", 18)} created the room.`, ts: Date.now() }
+      ],
+      match: null,
+      createdAt: Date.now()
+    };
+
+    await setDoc(doc(db, "rooms", roomId), newRoom);
+    pwfHostPlainPassword = pass;
+    pwfRoomId = roomId;
+    pwfRoomData = newRoom;
+    closePlayWithFriendsModal();
+    pwfInitPeer(user.uid);
+    pwfSubscribeRoom(roomId);
+    show("friendsLobby");
+  } catch (e) {
+    console.error("Create Room Error:", e);
+    alert("Could not create room: " + (e.message || "Check Firebase Firestore rules & Anonymous Auth."));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "CREATE PRIVATE ROOM →";
+  }
+};
+
+window.pwfJoinRoom = async () => {
+  const roomId = pwfSanitize(document.getElementById("pwfJoinIdInput").value, 6).toUpperCase();
+  const pass = pwfSanitize(document.getElementById("pwfJoinPassInput").value, 12);
+  const errEl = document.getElementById("pwfJoinErrorMsg");
+  const btn = document.getElementById("pwfJoinSubmitBtn");
+
+  if (!roomId || !pass) {
+    errEl.textContent = "Enter both Room ID and Room Password.";
+    return;
+  }
+
+  btn.disabled = true;
+  errEl.textContent = "Connecting to room...";
+
+  try {
+    const user = await pwfEnsureFirebaseAuth();
+    const snap = await getDoc(doc(db, "rooms", roomId));
+    if (!snap.exists()) {
+      errEl.textContent = "❌ Room not found. Check the Room ID.";
+      return;
+    }
+    const r = snap.data();
+    const passHash = await pwfHashPassword(pass);
+    if (r.passHash !== passHash) {
+      errEl.textContent = "❌ Incorrect room password.";
+      return;
+    }
+    const existingPlayers = r.players || {};
+    if (!existingPlayers[user.uid] && Object.keys(existingPlayers).length >= 4) {
+      errEl.textContent = "❌ Room is full (4/4 players).";
+      return;
+    }
+
+    const gameData = window.nrGetGameData();
+    const myPlayerObj = {
+      uid: user.uid,
+      name: pwfSanitize(gameData.name || "Player", 18),
+      avatar: gameData.avatar || "⚡",
+      ready: false,
+      muted: true,
+      online: true,
+      score: 0,
+      progress: 0,
+      finished: false
+    };
+
+    const nextChat = Array.isArray(r.chat) ? r.chat.slice(-29) : [];
+    nextChat.push({ sys: true, text: `${myPlayerObj.name} joined the room!`, ts: Date.now() });
+
+    await updateDoc(doc(db, "rooms", roomId), {
+      [`players.${user.uid}`]: myPlayerObj,
+      chat: nextChat
+    });
+
+    pwfHostPlainPassword = "";
+    pwfRoomId = roomId;
+    closePlayWithFriendsModal();
+    pwfInitPeer(user.uid);
+    pwfSubscribeRoom(roomId);
+    show("friendsLobby");
+  } catch (e) {
+    console.error("Join Room Error:", e);
+    errEl.textContent = "❌ Could not join room: " + (e.message || "Permission error.");
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+function pwfSubscribeRoom(roomId) {
+  if (pwfRoomUnsub) { pwfRoomUnsub(); pwfRoomUnsub = null; }
+  pwfRoomUnsub = onSnapshot(doc(db, "rooms", roomId), snap => {
+    if (!snap.exists()) {
+      showToast("Room was closed by the Host.");
+      pwfResetClientRoomState();
+      show("home");
+      return;
+    }
+
+    const dataObj = snap.data();
+    const myUid = auth.currentUser?.uid;
+
+    // Verify player was not kicked by Host
+    if (myUid && (!dataObj.players || !dataObj.players[myUid])) {
+      showToast("You were removed from the room by the Host.");
+      pwfResetClientRoomState();
+      show("home");
+      return;
+    }
+
+    pwfRoomData = dataObj;
+    pwfRenderLobby();
+    pwfRenderLiveHud();
+
+    // Start match automatically when Host launches a new match ID
+    if (dataObj.match && dataObj.match.status === "playing" && pwfActiveMatchId !== dataObj.match.id) {
+      pwfActiveMatchId = dataObj.match.id;
+      pwfMatchFinishedReported = false;
+      pwfLaunchSyncedGame(dataObj.match);
+    }
+
+    // Update Multiplayer Podium if currently viewing results
+    if (document.getElementById("friendsResult")?.classList.contains("active")) {
+      pwfRenderPodium();
+    }
+  }, err => {
+    console.error("Room Sync Error:", err);
+  });
+}
+
+function pwfResetClientRoomState() {
+  if (pwfRoomUnsub) { pwfRoomUnsub(); pwfRoomUnsub = null; }
+  pwfCleanupVoice();
+  pwfRoomId = null;
+  pwfRoomData = null;
+  pwfHostPlainPassword = "";
+  pwfActiveMatchId = null;
+  pwfMatchFinishedReported = false;
+  const hud = document.getElementById("pwfLiveMatchHud");
+  if (hud) hud.classList.add("hidden");
+}
+
+window.pwfCopyInvite = () => {
+  if (!pwfRoomId) return;
+  const base = window.location.href.startsWith("http") ? window.location.href.split("?")[0].split("#")[0] : ARCADE_URL;
+  const inviteUrl = `${base}?room=${pwfRoomId}`;
+  const msg = `Join my Number Rush room!\nRoom ID: ${pwfRoomId}\nPassword: ${pwfHostPlainPassword}\nLink: ${inviteUrl}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => showToast("✓ Room ID, Password & Link copied!"));
+  } else {
+    fallbackCopyText(msg);
+  }
+};
+
+window.pwfHostUpdateSettings = async () => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !pwfRoomData || pwfRoomData.hostId !== myUid) return;
+
+  const gameKey = document.getElementById("pwfHostGameSelect").value;
+  const diffSel = document.getElementById("pwfHostDiffSelect");
+  const diffLbl = document.getElementById("pwfHostDiffLabel");
+  const diffWrap = document.getElementById("pwfHostDiffWrap");
+
+  if (gameKey === "difference") {
+    diffLbl.textContent = "LEVEL (1–50)";
+    if (diffSel.options.length !== 50) {
+      diffSel.innerHTML = Array.from({ length: 50 }, (_, i) => `<option value="${i + 1}">Level ${i + 1}</option>`).join("");
+    }
+  } else {
+    diffLbl.textContent = "DIFFICULTY";
+    if (diffSel.options.length !== 3) {
+      diffSel.innerHTML = `<option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>`;
+    }
+  }
+  diffWrap.classList.remove("hidden");
+
+  await updateDoc(doc(db, "rooms", pwfRoomId), {
+    settings: { game: gameKey, diff: diffSel.value }
+  }).catch(() => {});
+};
+
+window.pwfToggleReady = async () => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !pwfRoomData?.players?.[myUid]) return;
+  const nextReady = !pwfRoomData.players[myUid].ready;
+  await updateDoc(doc(db, "rooms", pwfRoomId), {
+    [`players.${myUid}.ready`]: nextReady
+  }).catch(() => {});
+};
+
+window.pwfKickPlayer = async targetUid => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !pwfRoomData || pwfRoomData.hostId !== myUid || targetUid === myUid) return;
+  const targetName = pwfRoomData.players?.[targetUid]?.name || "Player";
+  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
+  nextChat.push({ sys: true, text: `${targetName} was removed by Host.`, ts: Date.now() });
+
+  await updateDoc(doc(db, "rooms", pwfRoomId), {
+    [`players.${targetUid}`]: deleteField(),
+    chat: nextChat
+  }).catch(() => {});
+};
+
+window.pwfHostCloseRoom = async () => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !pwfRoomData || pwfRoomData.hostId !== myUid) return;
+  if (!confirm("Close this room for all players?")) return;
+  const idToClose = pwfRoomId;
+  pwfResetClientRoomState();
+  await deleteDoc(doc(db, "rooms", idToClose)).catch(() => {});
+  show("home");
+};
+
+window.pwfLeaveOrCloseRoom = async () => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !pwfRoomData) {
+    pwfResetClientRoomState();
+    show("home");
+    return;
+  }
+  const isMeHost = pwfRoomData.hostId === myUid;
+  if (isMeHost) {
+    await pwfHostCloseRoom();
+    return;
+  }
+  const idToLeave = pwfRoomId;
+  const myName = pwfRoomData.players?.[myUid]?.name || "Player";
+  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
+  nextChat.push({ sys: true, text: `${myName} left the room.`, ts: Date.now() });
+
+  pwfResetClientRoomState();
+  if (myUid) {
+    await updateDoc(doc(db, "rooms", idToLeave), {
+      [`players.${myUid}`]: deleteField(),
+      chat: nextChat
+    }).catch(() => {});
+  }
+  show("home");
+};
+
+window.pwfSendChat = async () => {
+  const inp = document.getElementById("pwfChatInput");
+  const text = pwfSanitize(inp.value, 100);
+  const myUid = auth.currentUser?.uid;
+  if (!text || !pwfRoomId || !pwfRoomData || !myUid) return;
+  inp.value = "";
+  const sender = pwfRoomData.players?.[myUid]?.name || "Player";
+  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
+  nextChat.push({ sender, text, ts: Date.now() });
+  await updateDoc(doc(db, "rooms", pwfRoomId), { chat: nextChat }).catch(() => {});
+};
+
+window.pwfSendReaction = async emoji => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !pwfRoomData || !myUid) return;
+  const sender = pwfRoomData.players?.[myUid]?.name || "Player";
+  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
+  nextChat.push({ sender, text: emoji, ts: Date.now() });
+  await updateDoc(doc(db, "rooms", pwfRoomId), { chat: nextChat }).catch(() => {});
+};
+
+function pwfRenderLobby() {
+  if (!pwfRoomData) return;
+  const myUid = auth.currentUser?.uid;
+  const isMeHost = pwfRoomData.hostId === myUid;
+  const players = Object.values(pwfRoomData.players || {});
+
+  document.getElementById("pwfLobbyCountTag").textContent = `${players.length} / 4 PLAYERS`;
+  document.getElementById("pwfPlayerCountText").textContent = `${players.length}/4`;
+  document.getElementById("pwfLeaveBtn").textContent = isMeHost ? "✕ Close Room" : "← Leave Room";
+
+  document.getElementById("pwfHostSecretBox").classList.toggle("hidden", !isMeHost);
+  document.getElementById("pwfHostControlsBox").classList.toggle("hidden", !isMeHost);
+  document.getElementById("pwfGuestInfoBox").classList.toggle("hidden", isMeHost);
+  document.getElementById("pwfGuestReadyBox").classList.toggle("hidden", isMeHost);
+
+  const gKey = pwfRoomData.settings?.game || "number";
+  const gDiff = pwfRoomData.settings?.diff || "easy";
+  const gLabel = `${modes[gKey]?.[0] || "Number Rush"} (${gKey === "difference" ? "Level " + gDiff : gDiff.toUpperCase()})`;
+
+  if (isMeHost) {
+    document.getElementById("pwfHostRoomIdDisp").textContent = pwfRoomData.id;
+    document.getElementById("pwfHostPassDisp").textContent = pwfHostPlainPassword || "••••";
+    document.getElementById("pwfLobbySubtitle").textContent = "You are the Host. Pick any game & start when friends are ready!";
+  } else {
+    document.getElementById("pwfGuestRoomIdDisp").textContent = pwfRoomData.id;
+    document.getElementById("pwfGuestSelectedGameDisp").textContent = gLabel;
+    document.getElementById("pwfLobbySubtitle").textContent = "Host controls game selection. Tap Ready when set!";
+    const me = pwfRoomData.players?.[myUid];
+    const rBtn = document.getElementById("pwfGuestReadyBtn");
+    if (rBtn && me) {
+      rBtn.textContent = me.ready ? "✅ READY! (Tap to Unready)" : "⏳ TAP TO READY UP";
+      rBtn.className = me.ready ? "btn claim" : "btn";
+    }
+  }
+
+  // Render Players List (XSS-safe DOM creation)
+  const listEl = document.getElementById("pwfPlayersList");
+  listEl.innerHTML = "";
+  players.forEach(p => {
+    const slot = document.createElement("div");
+    slot.className = "pwf-slot";
+    slot.id = "pwf_slot_" + p.uid;
+
+    const left = document.createElement("div");
+    left.style.cssText = "display:flex;align-items:center;gap:10px;min-width:0";
+
+    const av = document.createElement("div");
+    av.className = "pwf-avatar";
+    av.textContent = p.avatar || "⚡";
+
+    const info = document.createElement("div");
+    info.style.minWidth = "0";
+    const nameEl = document.createElement("b");
+    nameEl.style.display = "block";
+    nameEl.textContent = (p.uid === pwfRoomData.hostId ? "👑 " : "") + pwfSanitize(p.name, 18);
+
+    const subEl = document.createElement("span");
+    subEl.className = "tiny muted";
+    subEl.textContent = (p.muted !== false ? "🔇 Muted" : "🎙️ Mic Live") + (p.uid === pwfRoomData.hostId ? " · Host" : (p.ready ? " · Ready" : " · Waiting"));
+
+    info.append(nameEl, subEl);
+    left.append(av, info);
+
+    const right = document.createElement("div");
+    right.style.cssText = "display:flex;align-items:center;gap:6px";
+    const statusTag = document.createElement("span");
+    statusTag.className = "tag";
+    statusTag.textContent = p.uid === pwfRoomData.hostId ? "HOST" : (p.ready ? "READY" : "WAIT");
+    right.appendChild(statusTag);
+
+    if (isMeHost && p.uid !== myUid) {
+      const kickBtn = document.createElement("button");
+      kickBtn.type = "button";
+      kickBtn.className = "btn danger";
+      kickBtn.style.cssText = "padding:5px 9px;font-size:11px";
+      kickBtn.textContent = "Remove";
+      kickBtn.onclick = () => pwfKickPlayer(p.uid);
+      right.appendChild(kickBtn);
+    }
+
+    slot.append(left, right);
+    listEl.appendChild(slot);
+  });
+
+  // Render Chat Box (XSS-safe)
+  const chatBox = document.getElementById("pwfChatBox");
+  chatBox.innerHTML = "";
+  (pwfRoomData.chat || []).forEach(c => {
+    const line = document.createElement("div");
+    if (c.sys) {
+      line.style.cssText = "color:var(--good);font-style:italic;font-size:11.5px";
+      line.textContent = c.text;
+    } else {
+      const b = document.createElement("b");
+      b.className = "gold";
+      b.textContent = pwfSanitize(c.sender, 18) + ": ";
+      const sp = document.createElement("span");
+      sp.textContent = pwfSanitize(c.text, 100);
+      line.append(b, sp);
+    }
+    chatBox.appendChild(line);
+  });
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// --- HOST STARTS SYNCHRONIZED GAME FOR ALL PLAYERS ---
+window.pwfHostStartGame = async () => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !pwfRoomData || pwfRoomData.hostId !== myUid) return;
+
+  const players = pwfRoomData.players || {};
+  const unready = Object.values(players).filter(p => p.uid !== pwfRoomData.hostId && !p.ready);
+  if (unready.length > 0) {
+    showToast("⏳ Wait for all friends in the room to tap Ready!");
+    return;
+  }
+
+  const resetUpdates = {};
+  Object.keys(players).forEach(uid => {
+    resetUpdates[`players.${uid}.score`] = 0;
+    resetUpdates[`players.${uid}.progress`] = 0;
+    resetUpdates[`players.${uid}.finished`] = false;
+  });
+
+  const matchObj = {
+    id: "m_" + Date.now(),
+    game: pwfRoomData.settings?.game || "number",
+    diff: pwfRoomData.settings?.diff || "easy",
+    seed: Math.floor(Math.random() * 999999) + 1,
+    status: "playing",
+    startedAt: Date.now()
+  };
+
+  pwfActiveMatchId = matchObj.id;
+  pwfMatchFinishedReported = false;
+
+  await updateDoc(doc(db, "rooms", pwfRoomId), {
+    ...resetUpdates,
+    match: matchObj
+  });
+
+  pwfLaunchSyncedGame(matchObj);
+};
+
+function pwfLaunchSyncedGame(matchObj) {
+  const g = matchObj.game;
+  const d = matchObj.diff;
+  pwfRenderLiveHud();
+
+  if (g === "number") {
+    selectedNumberDifficulty = ["easy", "medium", "hard"].includes(d) ? d : "easy";
+    startGame("number", true);
+  } else if (g === "memory") {
+    selectMemoryDifficulty(["easy", "medium", "hard"].includes(d) ? d : "easy");
+    startMemoryGame();
+  } else if (g === "reflex") {
+    selectReflexDifficulty(["easy", "medium", "hard"].includes(d) ? d : "easy");
+    startReflexGame();
+  } else if (g === "difference") {
+    const lvl = Math.max(1, Math.min(50, Number(d) || 1));
+    differenceUnlocked = Math.max(differenceUnlocked, lvl);
+    startDifferenceGame(lvl);
+  } else if (g === "clash") {
+    selectClashDifficulty(["easy", "medium", "hard"].includes(d) ? d : "easy");
+    startClashGame();
+  }
+}
+
+function pwfRenderLiveHud() {
+  const hud = document.getElementById("pwfLiveMatchHud");
+  if (!hud) return;
+  if (!window.pwfIsMatchActive()) {
+    hud.classList.add("hidden");
+    return;
+  }
+  hud.classList.remove("hidden");
+  document.getElementById("pwfHudRoomTag").textContent = "ROOM " + pwfRoomData.id;
+  const gKey = pwfRoomData.match?.game || "number";
+  document.getElementById("pwfHudGameLabel").textContent = modes[gKey]?.[0] || "MULTIPLAYER";
+
+  const grid = document.getElementById("pwfLivePlayersGrid");
+  grid.innerHTML = "";
+  Object.values(pwfRoomData.players || {}).forEach(p => {
+    const card = document.createElement("div");
+    card.className = "pwf-live-card";
+    const top = document.createElement("div");
+    top.className = "between tiny";
+    const left = document.createElement("span");
+    left.textContent = `${p.avatar || "⚡"} ${pwfSanitize(p.name, 12)}`;
+    const right = document.createElement("b");
+    right.className = "gold";
+    right.textContent = `${p.score || 0} pts${p.finished ? " ✓" : ""}`;
+    top.append(left, right);
+
+    const bar = document.createElement("div");
+    bar.className = "progress";
+    bar.style.cssText = "height:5px;margin:5px 0 0";
+    const fill = document.createElement("i");
+    fill.style.width = `${Math.min(100, Number(p.progress) || 0)}%`;
+    bar.appendChild(fill);
+    card.append(top, bar);
+    grid.appendChild(card);
+  });
+}
+
+window.pwfReportProgress = (score, pct) => {
+  const myUid = auth.currentUser?.uid;
+  if (!window.pwfIsMatchActive() || !myUid) return;
+  const now = Date.now();
+  if (now - pwfLastProgressPush < 450) return;
+  pwfLastProgressPush = now;
+  updateDoc(doc(db, "rooms", pwfRoomId), {
+    [`players.${myUid}.score`]: Number(score) || 0,
+    [`players.${myUid}.progress`]: Math.min(100, Number(pct) || 0)
+  }).catch(() => {});
+};
+
+window.pwfSubmitMatchResult = async finalScore => {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !myUid || pwfMatchFinishedReported) return;
+  pwfMatchFinishedReported = true;
+
+  const hud = document.getElementById("pwfLiveMatchHud");
+  if (hud) hud.classList.add("hidden");
+
+  await updateDoc(doc(db, "rooms", pwfRoomId), {
+    [`players.${myUid}.score`]: Number(finalScore) || 0,
+    [`players.${myUid}.progress`]: 100,
+    [`players.${myUid}.finished`]: true
+  }).catch(() => {});
+
+  pwfRenderPodium();
+  show("friendsResult");
+};
+
+function pwfRenderPodium() {
+  if (!pwfRoomData) return;
+  const players = Object.values(pwfRoomData.players || {});
+  players.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+
+  const allDone = players.every(p => p.finished);
+  document.getElementById("pwfResultHeadline").textContent = allDone && players[0]
+    ? `🏆 ${pwfSanitize(players[0].name, 18)} Wins!`
+    : "⏳ Live Match Standings";
+  document.getElementById("pwfResultSub").textContent = allDone
+    ? "All players finished! Return to lobby for the next game."
+    : "Waiting for remaining players to finish...";
+
+  const list = document.getElementById("pwfPodiumList");
+  list.innerHTML = "";
+  const medals = ["🥇", "🥈", "🥉", "4️⃣"];
+  players.forEach((p, idx) => {
+    const row = document.createElement("div");
+    row.className = "pwf-slot";
+    if (idx === 0) row.style.borderColor = "var(--gold)";
+
+    const left = document.createElement("div");
+    left.textContent = `${medals[idx] || "#"} ${p.avatar || "⚡"} ${pwfSanitize(p.name, 18)}`;
+
+    const right = document.createElement("b");
+    right.className = "gold";
+    right.textContent = `${Number(p.score) || 0} pts ${p.finished ? "✓" : "(Playing...)"}`;
+
+    row.append(left, right);
+    list.appendChild(row);
+  });
+}
+
+window.pwfReturnToLobby = async () => {
+  const myUid = auth.currentUser?.uid;
+  if (pwfRoomId && pwfRoomData && pwfRoomData.hostId === myUid) {
+    await updateDoc(doc(db, "rooms", pwfRoomId), {
+      "match.status": "finished"
+    }).catch(() => {});
+  }
+  pwfActiveMatchId = null;
+  show("friendsLobby");
+};
+
 onAuthStateChanged(auth, async user => {
   cloudReady = false;
-  window.nrIsSignedIn = !!user;
+  const isFullAccount = Boolean(user && !user.isAnonymous);
+  window.nrIsSignedIn = isFullAccount;
   const status = document.getElementById("authStatus");
   const loginOptions = document.getElementById("loginOptions");
   const signOutBtn = document.getElementById("signOutBtn");
@@ -4321,7 +5393,7 @@ onAuthStateChanged(auth, async user => {
   const homeAuthBtn = document.getElementById("homeAuthQuickBtn");
   const lbSignBtn = document.getElementById("lbSignInPromptBtn");
 
-  if (!user) {
+  if (!isFullAccount) {
     status.textContent = "Not signed in · Progress saved locally";
     message("Sign in to sync your progress.");
     loginOptions.style.display = "block";
