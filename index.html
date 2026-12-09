@@ -498,6 +498,40 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   .number-orbit .orbit-number{width:26px;height:26px;font-size:11px}
   .number-orbit.medium-orbit .orbit-number{width:23px;height:23px;font-size:10px}
 }
+
+/* IN-GAME PLAY WITH FRIENDS COMPACT CHAT + MIC + SPEAKER DOCK */
+.pwf-ingame-dock{
+  position:fixed;right:12px;bottom:14px;z-index:65;
+  display:flex;align-items:center;gap:6px;
+  padding:6px 8px;border-radius:999px;
+  background:rgba(19,20,26,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(216,180,92,.5);box-shadow:0 10px 26px rgba(0,0,0,.72);
+  max-width:calc(100vw - 24px);
+}
+.pwf-mini-btn{
+  border:1px solid rgba(216,180,92,.4);background:#23242c;color:var(--text);
+  border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;line-height:1;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.pwf-mini-btn.live{
+  background:linear-gradient(135deg,#6ee7a8,#2ea068);color:#061c11;border-color:#6ee7a8;
+}
+.pwf-mini-btn.muted-spk{
+  background:#3a2022;color:#ffb4b4;border-color:#673438;
+}
+.pwf-ingame-chat-pop{
+  position:fixed;right:12px;bottom:60px;z-index:66;
+  width:min(310px,calc(100vw - 24px));
+  background:rgba(19,20,26,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(216,180,92,.5);border-radius:16px;padding:10px;
+  box-shadow:0 14px 36px rgba(0,0,0,.8);
+}
+.pwf-ingame-chat-msgs{
+  max-height:135px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;
+  background:#0d0e12;border:1px solid var(--line);border-radius:10px;padding:7px 8px;
+  font-size:11.5px;margin-bottom:7px;
+}
+
 </style>
 </head>
 <body class="welcome">
@@ -1596,6 +1630,31 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 </main>
 
 <!-- MODERN FLOATING DOCK NAVIGATION -->
+
+<div id="pwfIngameChatPop" class="pwf-ingame-chat-pop hidden">
+  <div class="between" style="margin-bottom:6px">
+    <span class="tiny gold" style="font-weight:800">💬 ROOM CHAT</span>
+    <button type="button" class="pwf-mini-btn" style="padding:3px 8px;font-size:10px" onclick="pwfToggleIngameChat()">✕</button>
+  </div>
+  <div id="pwfIngameChatMsgs" class="pwf-ingame-chat-msgs"></div>
+  <div class="row" style="gap:4px;margin-bottom:6px">
+    <button type="button" class="pwf-mini-btn" style="padding:4px 7px;font-size:11px" onclick="pwfSendReaction('🔥')">🔥</button>
+    <button type="button" class="pwf-mini-btn" style="padding:4px 7px;font-size:11px" onclick="pwfSendReaction('😂')">😂</button>
+    <button type="button" class="pwf-mini-btn" style="padding:4px 7px;font-size:11px" onclick="pwfSendReaction('😱')">😱</button>
+    <button type="button" class="pwf-mini-btn" style="padding:4px 7px;font-size:11px" onclick="pwfSendReaction('👏')">👏</button>
+  </div>
+  <div class="row" style="gap:5px">
+    <input class="field" id="pwfIngameChatInput" maxlength="100" placeholder="Quick message..." style="padding:6px 9px;font-size:12px;flex:1" onkeydown="if(event.key==='Enter') pwfSendIngameChat()">
+    <button type="button" class="btn" onclick="pwfSendIngameChat()" style="padding:6px 10px;font-size:11px;border-radius:10px">Send</button>
+  </div>
+</div>
+
+<div id="pwfIngameDock" class="pwf-ingame-dock hidden">
+  <button type="button" class="pwf-mini-btn" id="pwfIngameChatBtn" onclick="pwfToggleIngameChat()">💬 Chat</button>
+  <button type="button" class="pwf-mini-btn" id="pwfIngameMicBtn" onclick="pwfToggleMic()">🎙️ Off</button>
+  <button type="button" class="pwf-mini-btn" id="pwfIngameSpkBtn" onclick="pwfToggleSpeaker()">🔊 On</button>
+</div>
+
 <nav class="dock-nav" id="dockNav">
   <button class="dock-btn active" data-nav="home" onclick="show('home')"><span class="ico">🎮</span>Arcade</button>
   <button class="dock-btn" data-nav="help" onclick="show('help')"><span class="ico">📘</span>Guide</button>
@@ -4680,6 +4739,8 @@ function pwfUpdateVoiceButtons() {
   const st = document.getElementById("pwfVoiceStatusTag");
   const hm = document.getElementById("pwfHudMicBtn");
   const hs = document.getElementById("pwfHudSpkBtn");
+  const gm = document.getElementById("pwfIngameMicBtn");
+  const gs = document.getElementById("pwfIngameSpkBtn");
 
   if (b1) { b1.textContent = micText; b1.className = pwfMicOn ? "btn claim" : "btn secondary"; }
   if (b2) { b2.textContent = spkText; b2.className = pwfSpeakerOn ? "btn" : "btn danger"; }
@@ -4690,12 +4751,88 @@ function pwfUpdateVoiceButtons() {
   }
   if (hm) hm.textContent = pwfMicOn ? "🎙️ ON" : "🎙️ MUTED";
   if (hs) hs.textContent = pwfSpeakerOn ? "🔊 ON" : "🔇 OFF";
+  if (gm) {
+    gm.textContent = pwfMicOn ? "🎙️ On" : "🎙️ Off";
+    gm.className = pwfMicOn ? "pwf-mini-btn live" : "pwf-mini-btn";
+  }
+  if (gs) {
+    gs.textContent = pwfSpeakerOn ? "🔊 On" : "🔇 Off";
+    gs.className = pwfSpeakerOn ? "pwf-mini-btn" : "pwf-mini-btn muted-spk";
+  }
+}
+
+window.pwfToggleIngameChat = () => {
+  const pop = document.getElementById("pwfIngameChatPop");
+  if (!pop) return;
+  pop.classList.toggle("hidden");
+  if (!pop.classList.contains("hidden")) {
+    pwfRenderIngameChat();
+    setTimeout(() => document.getElementById("pwfIngameChatInput")?.focus(), 40);
+  }
+};
+
+window.pwfSendIngameChat = async () => {
+  const inp = document.getElementById("pwfIngameChatInput");
+  const text = pwfSanitize(inp?.value, 100);
+  const myUid = auth.currentUser?.uid;
+  if (!text || !pwfRoomId || !pwfRoomData || !myUid) return;
+  inp.value = "";
+  const sender = pwfRoomData.players?.[myUid]?.name || "Player";
+  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
+  nextChat.push({ sender, text, ts: Date.now() });
+  await updateDoc(doc(db, "rooms", pwfRoomId), { chat: nextChat }).catch(() => {});
+};
+
+function pwfRenderIngameChat() {
+  const msgs = document.getElementById("pwfIngameChatMsgs");
+  if (!msgs || !pwfRoomData) return;
+  msgs.innerHTML = "";
+  (pwfRoomData.chat || []).slice(-15).forEach(c => {
+    const line = document.createElement("div");
+    if (c.sys) {
+      line.style.cssText = "color:var(--good);font-style:italic;font-size:11px";
+      line.textContent = c.text;
+    } else {
+      const b = document.createElement("b");
+      b.className = "gold";
+      b.textContent = pwfSanitize(c.sender, 16) + ": ";
+      const sp = document.createElement("span");
+      sp.textContent = pwfSanitize(c.text, 100);
+      line.append(b, sp);
+    }
+    msgs.appendChild(line);
+  });
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function pwfCallPeerIfNeeded(pid, myUid) {
+  if (!pwfPeer || !pwfLocalStream || !pwfMicOn || pid === myUid) return;
+  const targetPeerId = "nr_room_" + pwfRoomId + "_" + pid;
+  if (pwfCalls[pid]) {
+    try { pwfCalls[pid].close(); } catch (e) {}
+    delete pwfCalls[pid];
+  }
+  const call = pwfPeer.call(targetPeerId, pwfLocalStream);
+  if (call) pwfAttachRemoteCall(call, pid);
+}
+
+function pwfSyncVoiceCallsWithRoom() {
+  const myUid = auth.currentUser?.uid;
+  if (!pwfRoomId || !pwfRoomData?.players || !myUid || !pwfMicOn || !pwfLocalStream) return;
+  Object.keys(pwfRoomData.players).forEach(pid => {
+    if (pid !== myUid && !pwfCalls[pid]) {
+      pwfCallPeerIfNeeded(pid, myUid);
+    }
+  });
 }
 
 function pwfInitPeer(uid) {
   if (pwfPeer || typeof Peer === "undefined") return;
   try {
     pwfPeer = new Peer("nr_room_" + pwfRoomId + "_" + uid);
+    pwfPeer.on("open", () => {
+      pwfSyncVoiceCallsWithRoom();
+    });
     pwfPeer.on("call", call => {
       // Security: Only accept calls from players currently inside this exact room
       const callerUid = call.peer.replace("nr_room_" + pwfRoomId + "_", "");
@@ -4725,8 +4862,13 @@ function pwfAttachRemoteCall(call, remoteUid) {
       document.body.appendChild(audio);
     }
     audio.srcObject = stream;
+    audio.volume = 1.0;
     audio.muted = !pwfSpeakerOn;
+    audio.play().catch(() => {});
     pwfMonitorSpeaking(stream, remoteUid);
+  });
+  call.on("close", () => {
+    delete pwfCalls[remoteUid];
   });
 }
 
@@ -4763,14 +4905,7 @@ window.pwfToggleMic = async () => {
       const myUid = auth.currentUser?.uid;
       if (myUid) pwfMonitorSpeaking(pwfLocalStream, myUid);
 
-      if (pwfPeer && pwfRoomData && pwfRoomData.players) {
-        Object.keys(pwfRoomData.players).forEach(pid => {
-          if (pid !== myUid) {
-            const call = pwfPeer.call("nr_room_" + pwfRoomId + "_" + pid, pwfLocalStream);
-            if (call) pwfAttachRemoteCall(call, pid);
-          }
-        });
-      }
+      pwfSyncVoiceCallsWithRoom();
       if (myUid && pwfRoomId) {
         updateDoc(doc(db, "rooms", pwfRoomId), { [`players.${myUid}.muted`]: false }).catch(() => {});
       }
@@ -4955,6 +5090,7 @@ function pwfSubscribeRoom(roomId) {
     pwfRoomData = dataObj;
     pwfRenderLobby();
     pwfRenderLiveHud();
+    pwfSyncVoiceCallsWithRoom();
 
     // Start match automatically when Host launches a new match ID
     if (dataObj.match && dataObj.match.status === "playing" && pwfActiveMatchId !== dataObj.match.id) {
@@ -4982,6 +5118,10 @@ function pwfResetClientRoomState() {
   pwfMatchFinishedReported = false;
   const hud = document.getElementById("pwfLiveMatchHud");
   if (hud) hud.classList.add("hidden");
+  const dock = document.getElementById("pwfIngameDock");
+  if (dock) dock.classList.add("hidden");
+  const pop = document.getElementById("pwfIngameChatPop");
+  if (pop) pop.classList.add("hidden");
 }
 
 window.pwfCopyInvite = () => {
@@ -5273,11 +5413,18 @@ function pwfLaunchSyncedGame(matchObj) {
 
 function pwfRenderLiveHud() {
   const hud = document.getElementById("pwfLiveMatchHud");
-  if (!hud) return;
+  const dock = document.getElementById("pwfIngameDock");
+  const pop = document.getElementById("pwfIngameChatPop");
   if (!window.pwfIsMatchActive()) {
-    hud.classList.add("hidden");
+    if (hud) hud.classList.add("hidden");
+    if (dock) dock.classList.add("hidden");
+    if (pop) pop.classList.add("hidden");
     return;
   }
+  if (dock) dock.classList.remove("hidden");
+  pwfUpdateVoiceButtons();
+  pwfRenderIngameChat();
+  if (!hud) return;
   hud.classList.remove("hidden");
   document.getElementById("pwfHudRoomTag").textContent = "ROOM " + pwfRoomData.id;
   const gKey = pwfRoomData.match?.game || "number";
