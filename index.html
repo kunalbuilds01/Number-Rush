@@ -2,476 +2,575 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Number Rush — Brain Training Arcade</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#07070b" />
+  <title>NUMBER RUSH — Brain Training Arcade</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- PeerJS for free P2P Mic & Speaker Voice Chat -->
+  <!-- PeerJS for P2P Voice Chat -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <!-- Firebase Compat SDKs for Realtime Multiplayer Rooms -->
+  <!-- Firebase Compat SDKs (Auth + Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg: #07070b;
-      --bg-elev: #101018;
-      --card: #14141f;
-      --card-2: #1b1b29;
-      --border: rgba(245, 185, 66, 0.24);
+      --bg-elev: #0f1018;
+      --card: #141520;
+      --card-2: #1c1d2c;
+      --border: rgba(245, 185, 66, 0.22);
       --border-strong: rgba(245, 185, 66, 0.65);
       --gold: #f5b942;
       --gold-bright: #ffd970;
-      --gold-dim: #b8821e;
+      --gold-dim: #b57e1b;
       --text: #f7f7fb;
-      --muted: #9a9bb2;
+      --muted: #9a9cb5;
       --green: #2ee59d;
       --red: #ff5c77;
       --blue: #4da6ff;
-      --shadow-gold: 0 0 24px rgba(245, 185, 66, 0.22);
+      --shadow-gold: 0 0 28px rgba(245, 185, 66, 0.2);
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at top, #171424 0%, #07070b 58%);
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #191628 0%, #07070b 62%);
       color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
-    h1, h2, h3, .brand-font { font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px; }
+    h1, h2, h3, .font-display { font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px; }
 
-    /* Top Navbar */
+    /* Loading Splash */
+    #bootSplash {
+      position: fixed; inset: 0; z-index: 999;
+      background: #07070b;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #bootSplash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .spinner {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid rgba(245, 185, 66, 0.2);
+      border-top-color: var(--gold-bright);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Topbar */
     .topbar {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 18px;
-      background: rgba(7, 7, 11, 0.9);
-      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 16px;
+      background: rgba(7, 7, 11, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-    .logo {
-      display: flex; align-items: center; gap: 10px; cursor: pointer;
-    }
+    .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
     .logo-badge {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
       color: #09090d; font-weight: 900; font-family: 'Orbitron', sans-serif;
       display: grid; place-items: center; font-size: 16px;
       box-shadow: var(--shadow-gold);
     }
-    .logo-text { font-weight: 900; font-size: 16px; color: var(--gold-bright); }
-    .logo-sub { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+    .logo-title { font-weight: 900; font-size: 15px; color: var(--gold-bright); white-space: nowrap; }
+    .logo-sub { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.4px; }
 
-    .top-stats { display: flex; align-items: center; gap: 8px; }
+    .nav-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .pill {
       background: var(--card); border: 1px solid var(--border);
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px; color: var(--text);
+      cursor: pointer; transition: border-color 0.15s ease, transform 0.12s ease;
     }
-    .pill span.gold { color: var(--gold-bright); }
+    .pill:hover { border-color: var(--gold); }
+    .pill:active { transform: scale(0.96); }
+    .pill .gold { color: var(--gold-bright); }
 
-    .container { max-width: 960px; margin: 0 auto; padding: 18px 16px 64px; }
+    /* Sub-Navigation Tabs */
+    .subnav {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px;
+      max-width: 1020px; margin: 0 auto; scrollbar-width: none;
+    }
+    .subnav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 12px; padding: 9px 14px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.16s ease;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: rgba(245, 185, 66, 0.14);
+      border-color: var(--gold-bright); color: var(--gold-bright);
+    }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 14px 16px 76px; }
 
     /* Buttons */
     .btn {
-      border: none; border-radius: 12px; padding: 11px 16px;
-      font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px;
-      cursor: pointer; transition: all 0.16s ease; display: inline-flex;
-      align-items: center; justify-content: center; gap: 8px;
+      border: none; border-radius: 12px; padding: 12px 16px; min-height: 44px;
+      font-family: 'Inter', sans-serif; font-weight: 700; font-size: 13.5px;
+      cursor: pointer; transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      user-select: none;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-gold {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: #0b0b10; box-shadow: 0 4px 18px rgba(245, 185, 66, 0.35);
+      color: #09090d; box-shadow: 0 4px 18px rgba(245, 185, 66, 0.34);
     }
     .btn-gold:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 6px 24px rgba(245, 185, 66, 0.5); }
-    .btn-dark {
-      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-    }
+    .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .btn-dark:hover:not(:disabled) { border-color: var(--gold); }
     .btn-green { background: rgba(46, 229, 157, 0.16); color: var(--green); border: 1px solid rgba(46, 229, 157, 0.45); }
     .btn-red { background: rgba(255, 92, 119, 0.16); color: var(--red); border: 1px solid rgba(255, 92, 119, 0.45); }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-sm { padding: 8px 12px; min-height: 36px; font-size: 12px; border-radius: 10px; }
 
-    /* Hero Featured Online Card (Replaces Play Today's Seed) */
+    /* Backend Status Banner */
+    .config-banner {
+      background: rgba(255, 92, 119, 0.1); border: 1px solid rgba(255, 92, 119, 0.4);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 16px;
+      font-size: 12.5px; line-height: 1.5; color: #ffd6de;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .config-banner.ok {
+      background: rgba(46, 229, 157, 0.08); border-color: rgba(46, 229, 157, 0.35); color: #c9ffe8;
+    }
+
+    /* Hero Online Card */
     .online-hero {
-      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(20, 20, 31, 0.96) 55%);
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(20, 21, 32, 0.96) 58%);
       border: 1.5px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-gold);
-      position: relative;
-      overflow: hidden;
+      border-radius: 20px; padding: 22px; margin-bottom: 20px;
+      box-shadow: var(--shadow-gold); position: relative; overflow: hidden;
     }
     .online-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(46, 229, 157, 0.15); border: 1px solid rgba(46, 229, 157, 0.4);
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(46, 229, 157, 0.14); border: 1px solid rgba(46, 229, 157, 0.4);
       color: var(--green); font-size: 11px; font-weight: 800;
-      padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
-      letter-spacing: 0.8px;
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 10px; letter-spacing: 0.8px;
     }
-    .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
-      animation: pulse 1.4s infinite;
-    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 1.4s infinite; }
     @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(1.35);} }
-
-    .online-hero h2 { font-size: 20px; color: var(--gold-bright); margin-bottom: 6px; }
-    .online-hero p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+    .online-hero h1 { font-size: clamp(18px, 3.6vw, 24px); color: var(--gold-bright); margin-bottom: 6px; }
+    .online-hero p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 16px; max-width: 680px; }
     .online-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-    /* Section Title */
-    .sec-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin: 18px 0 12px;
+    /* Daily Challenge Strip */
+    .daily-strip {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .sec-head h3 { font-size: 14px; color: var(--gold); text-transform: uppercase; letter-spacing: 1.2px; }
+    .daily-info h3 { font-size: 13px; color: var(--gold-bright); margin-bottom: 3px; }
+    .daily-info p { font-size: 12px; color: var(--muted); }
+
+    /* Section Header */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 12px; gap: 8px; }
+    .sec-head h2 { font-size: 14px; color: var(--gold); text-transform: uppercase; letter-spacing: 1.2px; }
 
     /* Solo Games Grid */
-    .games-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
-    }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; }
     .game-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .game-card:hover { transform: translateY(-2px); border-color: var(--gold); }
-    .game-icon { font-size: 28px; margin-bottom: 8px; }
-    .game-card h4 { font-size: 16px; font-weight: 800; margin-bottom: 4px; color: #fff; }
-    .game-card p { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
-    .diff-row { display: flex; gap: 6px; }
-    .diff-row .btn { flex: 1; padding: 8px 6px; font-size: 12px; }
+    .game-card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow-gold); }
+    .game-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .game-icon { font-size: 30px; }
+    .best-tag {
+      font-size: 11px; font-weight: 700; color: var(--gold-bright);
+      background: rgba(245, 185, 66, 0.12); border: 1px solid var(--border);
+      padding: 3px 8px; border-radius: 8px;
+    }
+    .game-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 5px; color: #fff; }
+    .game-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+    .diff-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .diff-row .btn { padding: 8px 4px; font-size: 12px; min-height: 40px; }
 
-    /* Screens / Views */
+    /* Views */
     .view { display: none; }
     .view.active { display: block; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Room Lobby Layout */
-    .lobby-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
-    @media (max-width: 760px) { .lobby-grid { grid-template-columns: 1fr; } }
-
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
-    }
+    /* Panels & Lobby */
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
     .panel-title {
       font-size: 13px; font-weight: 800; color: var(--gold); text-transform: uppercase;
-      letter-spacing: 1px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+      letter-spacing: 1px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .lobby-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 780px) { .lobby-grid { grid-template-columns: 1fr; } }
 
-    /* Host Secret Box */
     .secret-box {
       background: rgba(245, 185, 66, 0.08); border: 1px dashed var(--gold);
-      border-radius: 12px; padding: 12px; margin-bottom: 14px;
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .secret-code { font-family: 'Orbitron', sans-serif; font-size: 15px; color: var(--gold-bright); font-weight: 800; }
 
-    /* Player Slots */
     .player-list { display: flex; flex-direction: column; gap: 10px; }
     .player-slot {
       background: var(--card-2); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px; padding: 10px 12px;
+      border-radius: 13px; padding: 10px 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       transition: box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .player-slot.speaking {
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 18px rgba(255, 217, 112, 0.55);
-    }
+    .player-slot.speaking { border-color: var(--gold-bright); box-shadow: 0 0 18px rgba(255, 217, 112, 0.55); }
     .avatar-ring {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: #252538; border: 2px solid var(--border);
-      display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--gold-bright);
-      flex-shrink: 0; position: relative;
-    }
-    .player-slot.speaking .avatar-ring {
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 12px var(--gold-bright);
+      width: 40px; height: 40px; border-radius: 50%; background: #26273b;
+      border: 2px solid var(--border); display: grid; place-items: center;
+      font-size: 18px; flex-shrink: 0;
     }
     .p-info { flex: 1; min-width: 0; }
-    .p-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .p-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .badge-host { background: var(--gold); color: #09090d; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
     .badge-ready { color: var(--green); font-weight: 700; font-size: 12px; }
     .badge-wait { color: var(--muted); font-size: 12px; }
+    .conn-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--green); }
+    .conn-dot.offline { background: var(--red); }
 
-    /* Host Settings Form */
-    .form-group { margin-bottom: 11px; }
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
-    select, input[type="text"], input[type="password"] {
+    select, input[type="text"], input[type="password"], input[type="range"] {
       width: 100%; background: var(--bg-elev); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 13px;
-      outline: none;
+      color: var(--text); border-radius: 11px; padding: 11px 12px; font-size: 14px; outline: none;
     }
     select:focus, input:focus { border-color: var(--gold); }
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--bg-elev); border: 1px solid var(--border);
-      padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 600;
     }
 
-    /* Voice & Chat Bar */
+    /* Voice & Chat */
     .voice-bar {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
       background: var(--bg-elev); border: 1px solid var(--border);
       padding: 10px; border-radius: 12px; margin-bottom: 12px;
     }
     .chat-box {
-      height: 190px; overflow-y: auto; background: var(--bg-elev);
+      height: 210px; overflow-y: auto; background: var(--bg-elev);
       border: 1px solid rgba(255,255,255,0.07); border-radius: 12px;
-      padding: 10px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
-      font-size: 12.5px;
+      padding: 10px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; font-size: 12.5px;
     }
-    .chat-msg { line-height: 1.4; }
+    .chat-msg { line-height: 1.4; word-break: break-word; }
     .chat-msg strong { color: var(--gold-bright); }
+    .chat-time { font-size: 10px; color: var(--muted); margin-left: 5px; }
     .chat-sys { color: var(--green); font-style: italic; font-size: 11.5px; }
     .emoji-bar { display: flex; gap: 6px; margin-bottom: 8px; }
     .emoji-btn {
       flex: 1; background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 6px; font-size: 18px; cursor: pointer;
+      border-radius: 10px; padding: 7px; font-size: 18px; cursor: pointer; min-height: 40px;
     }
-    .emoji-btn:hover { border-color: var(--gold); transform: scale(1.06); }
+    .emoji-btn:hover { border-color: var(--gold); transform: scale(1.05); }
     .chat-input-row { display: flex; gap: 6px; }
 
-    /* Floating Reaction Toast */
+    /* Reaction Toast */
     .reaction-stage {
-      position: fixed; bottom: 80px; right: 20px; z-index: 90;
+      position: fixed; bottom: 84px; right: 18px; z-index: 95;
       display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
     .reaction-toast {
-      background: rgba(20, 20, 31, 0.95); border: 1px solid var(--gold);
+      background: rgba(20, 21, 32, 0.96); border: 1px solid var(--gold);
       color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
       box-shadow: var(--shadow-gold); animation: floatUp 2.4s forwards;
     }
     @keyframes floatUp {
-      0% { opacity: 0; transform: translateY(14px) scale(0.9); }
+      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
       15% { opacity: 1; transform: translateY(0) scale(1); }
       85% { opacity: 1; }
       100% { opacity: 0; transform: translateY(-24px); }
     }
 
-    /* Live Match Top Progress Bars */
-    .live-bars {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 8px; margin-bottom: 14px;
-    }
-    .prog-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
-    }
+    /* Gameplay Arena */
+    .live-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .prog-card { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; }
     .prog-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; }
-    .prog-track { height: 7px; background: #222233; border-radius: 999px; overflow: hidden; }
+    .prog-track { height: 7px; background: #222335; border-radius: 999px; overflow: hidden; }
     .prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--green)); width: 0%; transition: width 0.2s ease; }
 
-    /* Game Arena */
     .arena {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 18px; min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      position: relative;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; min-height: 390px; display: flex; flex-direction: column; align-items: center;
+      position: relative; user-select: none; touch-action: manipulation;
     }
     .arena.shake { animation: screenShake 0.45s ease; border-color: var(--gold-bright); box-shadow: 0 0 30px rgba(255,217,112,0.5); }
     @keyframes screenShake {
       0%,100%{transform:translate(0,0);} 20%{transform:translate(-6px,4px);} 40%{transform:translate(6px,-4px);} 60%{transform:translate(-4px,-3px);} 80%{transform:translate(4px,3px);}
     }
-
     .hud {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
-      font-weight: 800; font-size: 14px;
+      width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-weight: 800; font-size: 13.5px;
     }
-    .num-grid {
-      display: grid; gap: 8px; width: 100%; max-width: 440px;
+    .game-instruction-bar {
+      width: 100%; background: rgba(245, 185, 66, 0.09); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; font-size: 12px; color: var(--gold-bright);
+      text-align: center; margin-bottom: 14px; font-weight: 600;
     }
+    .num-grid { display: grid; gap: 8px; width: 100%; max-width: 450px; }
     .tile {
       aspect-ratio: 1; background: var(--card-2); border: 1.5px solid var(--border);
       border-radius: 12px; font-family: 'Orbitron', sans-serif; font-weight: 800;
-      font-size: 18px; color: #fff; display: grid; place-items: center;
-      cursor: pointer; user-select: none; transition: transform 0.08s ease, background 0.12s ease;
+      font-size: clamp(15px, 3.8vw, 20px); color: #fff; display: grid; place-items: center;
+      cursor: pointer; transition: transform 0.08s ease, background 0.12s ease;
     }
     .tile:active { transform: scale(0.93); }
-    .tile.done { background: rgba(46, 229, 157, 0.14); border-color: var(--green); color: var(--green); opacity: 0.45; }
-    .tile.wrong { background: rgba(255, 92, 119, 0.25); border-color: var(--red); }
+    .tile.done { background: rgba(46, 229, 157, 0.14); border-color: var(--green); color: var(--green); opacity: 0.42; pointer-events: none; }
+    .tile.wrong { background: rgba(255, 92, 119, 0.28); border-color: var(--red); }
     .tile.lit { background: var(--gold-bright); color: #09090d; box-shadow: 0 0 20px var(--gold-bright); }
+
+    /* Pause Overlay */
+    .pause-overlay {
+      position: absolute; inset: 0; z-index: 20; background: rgba(7, 7, 11, 0.94);
+      border-radius: 20px; display: none; place-items: center; flex-direction: column; gap: 12px; padding: 20px;
+    }
+    .pause-overlay.active { display: flex; }
 
     /* Countdown Overlay */
     .countdown-overlay {
-      position: fixed; inset: 0; z-index: 100; background: rgba(7,7,11,0.92);
-      display: none; place-items: center; flex-direction: column;
+      position: fixed; inset: 0; z-index: 120; background: rgba(7,7,11,0.93);
+      display: none; place-items: center;
     }
     .countdown-overlay.active { display: grid; }
-    .count-num { font-family: 'Orbitron', sans-serif; font-size: 76px; font-weight: 900; color: var(--gold-bright); text-shadow: 0 0 32px rgba(245,185,66,0.6); }
+    .count-num {
+      font-family: 'Orbitron', sans-serif; font-size: 80px; font-weight: 900;
+      color: var(--gold-bright); text-shadow: 0 0 34px rgba(245,185,66,0.65);
+    }
+
+    /* Profile, Achievements, Leaderboard */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-val { font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 900; color: var(--gold-bright); }
+    .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-top: 4px; font-weight: 700; }
+
+    .avatar-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .av-opt {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--bg-elev);
+      border: 1.5px solid var(--border); font-size: 20px; display: grid; place-items: center; cursor: pointer;
+    }
+    .av-opt.selected { border-color: var(--gold-bright); background: rgba(245, 185, 66, 0.16); }
+
+    .ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .ach-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px; display: flex; align-items: center; gap: 10px; opacity: 0.45;
+    }
+    .ach-card.unlocked { opacity: 1; border-color: var(--gold); background: rgba(245, 185, 66, 0.08); }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.78);
+      position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.8);
       display: none; place-items: center; padding: 16px;
     }
     .modal-backdrop.active { display: grid; }
     .modal {
       background: var(--card); border: 1px solid var(--border-strong);
-      border-radius: 18px; padding: 20px; width: 100%; max-width: 420px;
-      box-shadow: var(--shadow-gold);
+      border-radius: 20px; padding: 22px; width: 100%; max-width: 440px;
+      box-shadow: var(--shadow-gold); max-height: 90vh; overflow-y: auto;
     }
-    .modal h3 { color: var(--gold-bright); margin-bottom: 12px; font-size: 17px; }
+    .modal h3 { color: var(--gold-bright); margin-bottom: 10px; font-size: 17px; }
 
     /* Photo Finish & Podium */
     .photo-finish {
       background: linear-gradient(90deg, #ffd970, #ff8c42);
       color: #09090d; font-family: 'Orbitron', sans-serif; font-weight: 900;
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; margin-bottom: 12px;
-      display: inline-block; box-shadow: 0 0 20px rgba(255, 217, 112, 0.5);
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; margin-bottom: 12px; display: inline-block;
     }
     .podium-row {
       width: 100%; background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px 14px; margin-bottom: 8px;
+      border-radius: 13px; padding: 12px 14px; margin-bottom: 8px;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .podium-row.rank-1 { border-color: var(--gold-bright); background: rgba(245,185,66,0.12); }
+    .podium-row.rank-1 { border-color: var(--gold-bright); background: rgba(245,185,66,0.14); animation: podiumPop 0.4s ease; }
+    @keyframes podiumPop { 0%{transform:scale(0.95);} 60%{transform:scale(1.02);} 100%{transform:scale(1);} }
 
     footer {
       text-align: center; padding: 24px 16px; color: var(--muted); font-size: 12px;
-      border-top: 1px solid rgba(255,255,255,0.06); margin-top: 32px;
+      border-top: 1px solid rgba(255,255,255,0.06); margin-top: 36px;
     }
     footer a { color: var(--gold-bright); text-decoration: none; font-weight: 700; }
   </style>
 </head>
 <body>
 
+  <!-- Loading Splash -->
+  <div id="bootSplash">
+    <div class="logo-badge" style="width:54px;height:54px;font-size:22px;">NR</div>
+    <div class="spinner"></div>
+    <div style="font-size:12px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;">Loading Arcade Engine...</div>
+  </div>
+
   <!-- Top Navigation -->
   <header class="topbar">
-    <div class="logo" onclick="goHome()">
+    <div class="logo" onclick="switchTab('home')">
       <div class="logo-badge">NR</div>
       <div>
-        <div class="logo-text">NUMBER RUSH</div>
+        <div class="logo-title">NUMBER RUSH</div>
         <div class="logo-sub">Brain Training Arcade</div>
       </div>
     </div>
-    <div class="top-stats">
-      <div class="pill" id="playerNameBadge" onclick="editPlayerName()" style="cursor:pointer;" title="Tap to change name">
-        👤 <span id="navPlayerName">Player</span>
+    <div class="nav-right">
+      <button class="pill" onclick="switchTab('profile')" title="Open Profile & Avatar">
+        <span id="navAvatar">🦊</span> <span id="navName">Player</span>
+      </button>
+      <div class="pill" title="Experience Points & Level">
+        ⚡ <span class="gold" id="navXP">0 XP</span> • Lv <span class="gold" id="navLvl">1</span>
       </div>
-      <div class="pill">⚡ <span class="gold" id="navXP">0 XP</span></div>
-      <div class="pill">🏆 Lv <span class="gold" id="navLvl">1</span></div>
+      <button class="pill" onclick="openSettingsModal()" title="Audio & Preferences">⚙️</button>
     </div>
   </header>
 
+  <!-- Sub-Navigation -->
+  <nav class="subnav" id="mainSubnav">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">🎮 Play & Rooms</button>
+    <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">👤 Profile & Badges</button>
+    <button class="tab-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 Leaderboard</button>
+    <button class="tab-btn" data-tab="howto" onclick="switchTab('howto')">📘 How to Play</button>
+  </nav>
+
   <div class="reaction-stage" id="reactionStage"></div>
 
-  <!-- Synchronized 3-2-1 Countdown -->
+  <!-- Synchronized Countdown -->
   <div class="countdown-overlay" id="countdownOverlay">
     <div style="text-align:center;">
-      <div style="color:var(--muted);font-weight:700;letter-spacing:2px;margin-bottom:8px;" id="countdownLabel">SYNCING ROOM...</div>
+      <div style="color:var(--muted);font-weight:800;letter-spacing:2px;margin-bottom:8px;" id="countdownLabel">SYNCING...</div>
       <div class="count-num" id="countdownNum">3</div>
     </div>
   </div>
 
   <main class="container">
 
-    <!-- ==================== VIEW 1: HOME ==================== -->
-    <section id="viewHome" class="view active">
+    <!-- Backend Status Indicator -->
+    <div class="config-banner" id="backendStatusBanner">
+      <div id="backendStatusText">Checking Firebase Realtime Multiplayer configuration...</div>
+      <button class="btn btn-dark btn-sm" onclick="openSetupGuideModal()">Setup Info</button>
+    </div>
 
-      <!-- NEW: Play with your Friends [ ONLINE ] (Replaces Play Today's Seed) -->
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="viewHome" class="view active">
       <div class="online-hero">
-        <div class="online-badge"><span class="pulse-dot"></span> LIVE MULTIPLAYER • MAX 4 PLAYERS • MIC & CHAT</div>
-        <h2>Play with your Friends [ ONLINE ]</h2>
-        <p>Create a private room with Host-only password & approval, pick any of the 5 brain games, talk live with Mic & Speaker, and race on the exact same fair-play seed!</p>
+        <div class="online-badge"><span class="pulse-dot"></span> PRIVATE ROOMS • MAX 4 PLAYERS • MIC & CHAT</div>
+        <h1>Play with your Friends [ ONLINE ]</h1>
+        <p>Create a password-protected private room with Host-only approval and game controls, talk live with Mic & Speaker, and race on the exact same fair-play seed!</p>
         <div class="online-actions">
           <button class="btn btn-gold" onclick="openCreateRoomModal()">👑 Create Room (Host)</button>
           <button class="btn btn-dark" onclick="openJoinRoomModal()">🔑 Join Room</button>
         </div>
       </div>
 
-      <div class="sec-head">
-        <h3>🎮 Solo Brain Training Modes</h3>
-        <span style="font-size:12px;color:var(--muted);">Earn XP & climb ranks</span>
+      <!-- Daily Challenge -->
+      <div class="daily-strip">
+        <div class="daily-info">
+          <h3 id="dailyTitle">🎯 Daily Challenge</h3>
+          <p id="dailyDesc">Complete today's challenge to earn +120 Bonus XP and maintain your streak!</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="pill">🔥 Streak: <span class="gold" id="streakCount">0d</span></span>
+          <button class="btn btn-gold btn-sm" id="btnStartDaily" onclick="startDailyChallenge()">Play Daily</button>
+        </div>
       </div>
 
-      <div class="games-grid">
-        <div class="game-card">
-          <div>
-            <div class="game-icon">🔢</div>
-            <h4>Number Rush</h4>
-            <p>Tap numbers in ascending order from 1 to N as fast as your eyes and fingers allow.</p>
-          </div>
-          <div class="diff-row">
-            <button class="btn btn-dark" onclick="startSoloGame('number', 'easy')">Easy (25)</button>
-            <button class="btn btn-dark" onclick="startSoloGame('number', 'medium')">Med (40)</button>
-            <button class="btn btn-dark" onclick="startSoloGame('number', 'hard')">Hard (60)</button>
-          </div>
-        </div>
+      <div class="sec-head">
+        <h2>🎮 Solo Brain Training Modes</h2>
+        <span style="font-size:12px;color:var(--muted);">3 Balanced Difficulties</span>
+      </div>
 
-        <div class="game-card">
-          <div>
-            <div class="game-icon">🧠</div>
-            <h4>Memory Rush</h4>
-            <p>Watch the golden tile sequence flash, then repeat the exact pattern from memory.</p>
-          </div>
-          <div class="diff-row">
-            <button class="btn btn-dark" onclick="startSoloGame('memory', 'easy')">Easy</button>
-            <button class="btn btn-dark" onclick="startSoloGame('memory', 'medium')">Med</button>
-            <button class="btn btn-dark" onclick="startSoloGame('memory', 'hard')">Hard</button>
-          </div>
-        </div>
+      <div class="games-grid" id="soloGamesGrid"></div>
+    </section>
 
-        <div class="game-card">
-          <div>
-            <div class="game-icon">👁️</div>
-            <h4>Find The Difference</h4>
-            <p>Scan the grid and spot the hidden odd symbol before time slips away.</p>
+    <!-- ==================== TAB 2: PROFILE & PROGRESSION ==================== -->
+    <section id="viewProfile" class="view">
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-title">👤 Player Identity & Customization</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+          <div class="form-group">
+            <label>Display Name (2–16 chars)</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="profNameInput" maxlength="16" />
+              <button class="btn btn-gold btn-sm" onclick="saveProfileEdits()">Save</button>
+            </div>
           </div>
-          <div class="diff-row">
-            <button class="btn btn-dark" onclick="startSoloGame('diff', 'easy')">Easy</button>
-            <button class="btn btn-dark" onclick="startSoloGame('diff', 'medium')">Med</button>
-            <button class="btn btn-dark" onclick="startSoloGame('diff', 'hard')">Hard</button>
+          <div class="form-group">
+            <label>Choose Avatar</label>
+            <div class="avatar-picker" id="avatarPicker"></div>
           </div>
         </div>
+      </div>
 
-        <div class="game-card">
-          <div>
-            <div class="game-icon">⚡</div>
-            <h4>Reflex Rush</h4>
-            <p>Hold steady and tap the instant the arena flashes Gold. 5-round average reaction test.</p>
-          </div>
-          <div class="diff-row">
-            <button class="btn btn-dark" onclick="startSoloGame('reflex', 'easy')">3 Rounds</button>
-            <button class="btn btn-dark" onclick="startSoloGame('reflex', 'medium')">5 Rounds</button>
-            <button class="btn btn-dark" onclick="startSoloGame('reflex', 'hard')">7 Rounds</button>
-          </div>
-        </div>
+      <div class="stats-grid" id="profileStatsGrid"></div>
 
-        <div class="game-card">
-          <div>
-            <div class="game-icon">🎨</div>
-            <h4>Color Clash</h4>
-            <p>Don't get tricked by the word! Tap the actual INK color as fast as possible.</p>
-          </div>
-          <div class="diff-row">
-            <button class="btn btn-dark" onclick="startSoloGame('color', 'easy')">10 Qs</button>
-            <button class="btn btn-dark" onclick="startSoloGame('color', 'medium')">15 Qs</button>
-            <button class="btn btn-dark" onclick="startSoloGame('color', 'hard')">20 Qs</button>
-          </div>
-        </div>
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-title">🏅 Achievements & Badges</div>
+        <div class="ach-grid" id="achievementsGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📜 Recent Match History</div>
+        <div id="matchHistoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: ONLINE ROOM LOBBY ==================== -->
+    <!-- ==================== TAB 3: GLOBAL LEADERBOARD ==================== -->
+    <section id="viewLeaderboard" class="view">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🏆 Global Top 50 Leaderboard</span>
+          <button class="btn btn-dark btn-sm" onclick="loadLeaderboard()">🔄 Refresh</button>
+        </div>
+        <div id="leaderboardContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: HOW TO PLAY & CREDITS ==================== -->
+    <section id="viewHowto" class="view">
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-title">📘 Game Guides & Controls</div>
+        <div style="display:grid;gap:12px;font-size:13px;line-height:1.55;color:var(--muted);">
+          <div><strong style="color:var(--gold-bright);">1. Number Rush:</strong> Tap numbers in ascending order from 1 to N (Easy: 25, Medium: 40, Hard: 60) as fast as possible.</div>
+          <div><strong style="color:var(--gold-bright);">2. Memory Rush:</strong> Watch the golden tiles illuminate in sequence, then tap them back in the exact order.</div>
+          <div><strong style="color:var(--gold-bright);">3. Find The Difference:</strong> Scan the emoji matrix and tap the single odd symbol out across multiple stages.</div>
+          <div><strong style="color:var(--gold-bright);">4. Reflex Rush:</strong> Wait calmly until the arena flashes bright Gold, then tap immediately. Tapping early triggers a penalty retry!</div>
+          <div><strong style="color:var(--gold-bright);">5. Color Clash:</strong> Stroop test! Ignore what the word says and tap the button matching the actual INK color.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">ℹ️ About & Privacy</div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+          <strong>NUMBER RUSH — Brain Training Arcade</strong> is designed for fast cognitive training and fair-play multiplayer with friends.
+          Room passwords are hashed client-side (SHA-256) before transmission and never displayed to non-host players. Microphone audio streams peer-to-peer via WebRTC and is never recorded or stored on any server.
+        </p>
+        <p style="font-size:12px;color:var(--gold-bright);margin-top:10px;">
+          Built by Kunal Singla • <a href="mailto:contact@numberrush.gg" style="color:var(--gold-bright);">contact@numberrush.gg</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: MULTIPLAYER LOBBY ==================== -->
     <section id="viewLobby" class="view">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
         <div>
           <h2 style="font-size:18px;color:var(--gold-bright);">Play with your Friends [ ONLINE ]</h2>
           <div style="font-size:12px;color:var(--muted);" id="lobbySeriesLabel">Single Match • Fair Play Same Seed</div>
         </div>
-        <button class="btn btn-red btn-sm" onclick="leaveRoom()">Leave Room</button>
+        <button class="btn btn-red btn-sm" onclick="leaveRoom()">🚪 Leave Room</button>
       </div>
 
-      <!-- HOST-ONLY SECRET CREDENTIALS & INVITE -->
+      <!-- HOST-ONLY CREDENTIALS -->
       <div class="secret-box" id="hostSecretBox" style="display:none;">
         <div>
-          <div style="font-size:11px;color:var(--gold);font-weight:800;text-transform:uppercase;">🔒 Host-Only Room Key (Hidden from Guests)</div>
+          <div style="font-size:11px;color:var(--gold);font-weight:800;text-transform:uppercase;">🔒 Host-Only Room Credentials (Never Shown to Guests)</div>
           <div class="secret-code">ID: <span id="dispRoomId">----</span> &nbsp;|&nbsp; PASS: <span id="dispRoomPass">----</span></div>
         </div>
         <button class="btn btn-gold btn-sm" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
@@ -484,23 +583,22 @@
       </div>
 
       <div class="lobby-grid">
-        <!-- Left: Players & Host Match Controls -->
         <div class="panel">
           <div class="panel-title">
             <span>👥 Players (<span id="playerCount">1</span>/4)</span>
             <span style="font-size:11px;color:var(--muted);">👑 = Session Leader</span>
           </div>
 
-          <div class="player-list" id="lobbyPlayersList" style="margin-bottom:16px;"></div>
+          <div class="player-list" id="lobbyPlayersList" style="margin-bottom:14px;"></div>
 
-          <!-- Voice Chat Controls -->
+          <!-- Voice Chat Bar -->
           <div class="voice-bar">
             <button class="btn btn-dark btn-sm" id="btnToggleMic" onclick="toggleMic()">🎙️ Mic: OFF</button>
             <button class="btn btn-green btn-sm" id="btnToggleSpeaker" onclick="toggleSpeaker()">🔊 Speaker: ON</button>
-            <span style="font-size:11px;color:var(--muted);margin-left:auto;" id="voiceStatusText">Voice Ready</span>
+            <span style="font-size:11px;color:var(--muted);margin-left:auto;" id="voiceStatusText">Voice Standby</span>
           </div>
 
-          <!-- Host-Only Game Configuration -->
+          <!-- Host-Only Controls -->
           <div id="hostSettingsArea" style="display:none;border-top:1px solid var(--border);padding-top:14px;">
             <div class="panel-title">⚙️ Host Match Settings</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -526,7 +624,7 @@
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
               <div class="form-group" style="margin-bottom:0;">
-                <label>Format</label>
+                <label>Series Format</label>
                 <select id="hostFormatSelect" onchange="syncHostSettings()">
                   <option value="1">Single Match</option>
                   <option value="3">Best of 3</option>
@@ -534,9 +632,9 @@
                 </select>
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label>Fun Sabotage Mode</label>
-                <div class="toggle-row" style="padding:8px 10px;">
-                  <span style="font-size:12px;">🔥 Streak Shake</span>
+                <label>Streak Shake Mode</label>
+                <div class="toggle-row" style="padding:9px 10px;">
+                  <span style="font-size:12px;">🔥 10x Shake</span>
                   <input type="checkbox" id="hostFunToggle" checked onchange="syncHostSettings()" />
                 </div>
               </div>
@@ -545,38 +643,37 @@
             <button class="btn btn-gold" style="width:100%;" id="btnHostStart" onclick="hostStartMatch()">🚀 Start Match for All</button>
           </div>
 
-          <!-- Guest Ready Button & Read-only Match Info -->
+          <!-- Guest Ready Area -->
           <div id="guestControlsArea" style="display:none;border-top:1px solid var(--border);padding-top:14px;">
-            <div style="background:var(--bg-elev);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:12.5px;">
-              Selected by Host: <strong style="color:var(--gold-bright);" id="guestGamePreview">Number Rush (Medium)</strong>
+            <div style="background:var(--bg-elev);padding:10px 12px;border-radius:11px;margin-bottom:10px;font-size:12.5px;">
+              Host Selected: <strong style="color:var(--gold-bright);" id="guestGamePreview">Number Rush (MEDIUM)</strong>
             </div>
-            <button class="btn btn-green" style="width:100%;" id="btnGuestReady" onclick="toggleGuestReady()">✅ Mark Ready</button>
+            <button class="btn btn-green" style="width:100%;" id="btnGuestReady" onclick="toggleGuestReady()">✅ Tap to Ready Up</button>
           </div>
         </div>
 
-        <!-- Right: Live Text Chat & Quick Emojis -->
+        <!-- Live Chat & Quick Reactions -->
         <div class="panel">
           <div class="panel-title">💬 Room Chat & Reactions</div>
           <div class="chat-box" id="chatBox"></div>
 
           <div class="emoji-bar">
-            <button class="emoji-btn" onclick="sendReaction('🔥')">🔥</button>
-            <button class="emoji-btn" onclick="sendReaction('😂')">😂</button>
-            <button class="emoji-btn" onclick="sendReaction('😱')">😱</button>
-            <button class="emoji-btn" onclick="sendReaction('👏')">👏</button>
+            <button class="emoji-btn" onclick="sendReaction('🔥')" title="Fire">🔥</button>
+            <button class="emoji-btn" onclick="sendReaction('😂')" title="Laugh">😂</button>
+            <button class="emoji-btn" onclick="sendReaction('😱')" title="Shocked">😱</button>
+            <button class="emoji-btn" onclick="sendReaction('👏')" title="GG / Clap">👏</button>
           </div>
 
           <div class="chat-input-row">
-            <input type="text" id="chatInput" placeholder="Type message (if mic is off)..." maxlength="120" onkeydown="if(event.key==='Enter') sendChat()" />
+            <input type="text" id="chatInput" placeholder="Message room (max 120 chars)..." maxlength="120" onkeydown="if(event.key==='Enter') sendChat()" />
             <button class="btn btn-gold btn-sm" onclick="sendChat()">Send</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: ACTIVE GAMEPLAY ==================== -->
+    <!-- ==================== VIEW 6: GAMEPLAY ARENA ==================== -->
     <section id="viewGame" class="view">
-      <!-- Live Multiplayer Progress Bars (Shown only in Online Room) -->
       <div class="live-bars" id="liveProgressBars" style="display:none;"></div>
 
       <div class="arena" id="gameArena">
@@ -584,23 +681,39 @@
           <span id="hudTitle" style="color:var(--gold-bright);">NUMBER RUSH</span>
           <span id="hudStatus">Target: 1</span>
           <span id="hudTimer">0.00s</span>
-          <button class="btn btn-dark btn-sm" onclick="abortGame()">Exit</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-dark btn-sm" id="btnPauseGame" onclick="togglePauseGame()">⏸ Pause</button>
+            <button class="btn btn-red btn-sm" onclick="abortGame()">Exit</button>
+          </div>
         </div>
+
+        <div class="game-instruction-bar" id="gameInstructionBar">Tap numbers in ascending order from 1!</div>
+
         <div id="gameBoard" style="width:100%;display:flex;flex-direction:column;align-items:center;"></div>
+
+        <!-- Pause Overlay (Solo Mode) -->
+        <div class="pause-overlay" id="pauseOverlay">
+          <h2 style="color:var(--gold-bright);">⏸ GAME PAUSED</h2>
+          <p style="font-size:13px;color:var(--muted);">Take a breather. Timer is frozen.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-gold" onclick="togglePauseGame()">▶ Resume</button>
+            <button class="btn btn-dark" onclick="restartCurrentSolo()">🔄 Restart</button>
+            <button class="btn btn-red" onclick="abortGame()">🏠 Quit</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: RESULTS / PODIUM ==================== -->
+    <!-- ==================== VIEW 7: RESULTS / PODIUM ==================== -->
     <section id="viewResult" class="view">
-      <div class="panel" style="max-width:560px;margin:0 auto;text-align:center;">
+      <div class="panel" style="max-width:580px;margin:0 auto;text-align:center;">
         <div id="photoFinishBanner" style="display:none;" class="photo-finish">⚡ PHOTO FINISH! (&lt; 0.50s GAP)</div>
         <h2 style="color:var(--gold-bright);margin-bottom:6px;" id="resultHeadline">Match Complete!</h2>
         <p style="font-size:13px;color:var(--muted);margin-bottom:16px;" id="resultSub">+50 XP Earned</p>
 
         <div id="podiumContainer" style="text-align:left;margin-bottom:16px;"></div>
 
-        <!-- Quick Emoji Reactions on Result Screen -->
-        <div class="emoji-bar" id="resultEmojiBar" style="display:none;max-width:320px;margin:0 auto 14px;">
+        <div class="emoji-bar" id="resultEmojiBar" style="display:none;max-width:340px;margin:0 auto 14px;">
           <button class="emoji-btn" onclick="sendReaction('🔥')">🔥</button>
           <button class="emoji-btn" onclick="sendReaction('😂')">😂</button>
           <button class="emoji-btn" onclick="sendReaction('😱')">😱</button>
@@ -614,27 +727,44 @@
   </main>
 
   <footer>
-    Number Rush — Brain Training Arcade • Built by Kunal Singla •
+    NUMBER RUSH — Brain Training Arcade • Built by Kunal Singla •
     <a href="mailto:contact@numberrush.gg">Contact / Inquiries</a>
   </footer>
 
   <!-- ==================== MODALS ==================== -->
+  <!-- Onboarding Modal -->
+  <div class="modal-backdrop" id="modalOnboarding">
+    <div class="modal">
+      <h3>👋 Welcome to NUMBER RUSH!</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:14px;">
+        Train your speed, memory, and reflexes solo—or create a 4-player online room with live voice chat and same-seed fair play.
+      </p>
+      <div class="form-group">
+        <label>Choose Your Player Name</label>
+        <input type="text" id="onboardNameInput" maxlength="16" placeholder="e.g. Kunal" />
+      </div>
+      <div class="form-group">
+        <label>Pick Your Avatar</label>
+        <div class="avatar-picker" id="onboardAvatarPicker"></div>
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:10px;" onclick="completeOnboarding()">🚀 Enter Arcade</button>
+    </div>
+  </div>
+
   <!-- Create Room Modal -->
   <div class="modal-backdrop" id="modalCreateRoom">
     <div class="modal">
       <h3>👑 Create Online Room</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">You will be the Host. Only you can see the password, approve join requests, and choose games.</p>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+        You will be the Host. Only you can see the password, approve join requests, and select games.
+      </p>
       <div class="form-group">
-        <label>Your Display Name</label>
-        <input type="text" id="createNameInput" maxlength="16" placeholder="e.g. Kunal" />
-      </div>
-      <div class="form-group">
-        <label>Set Room Password (4-8 chars)</label>
-        <input type="text" id="createPassInput" maxlength="8" placeholder="e.g. 4590" />
+        <label>Set Room Password (4–12 chars)</label>
+        <input type="text" id="createPassInput" maxlength="12" placeholder="e.g. 4829" />
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
         <button class="btn btn-dark" onclick="closeModals()">Cancel</button>
-        <button class="btn btn-gold" onclick="confirmCreateRoom()">Create & Open Lobby</button>
+        <button class="btn btn-gold" id="btnConfirmCreate" onclick="confirmCreateRoom()">Create & Open Lobby</button>
       </div>
     </div>
   </div>
@@ -643,81 +773,1107 @@
   <div class="modal-backdrop" id="modalJoinRoom">
     <div class="modal">
       <h3>🔑 Join Friend's Room</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Enter the Room ID & Password shared by the Host. Host approval is required to enter.</p>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+        Enter the Room ID & Password shared by the Host. Host approval is required to enter.
+      </p>
       <div class="form-group">
-        <label>Your Display Name</label>
-        <input type="text" id="joinNameInput" maxlength="16" placeholder="Your Name" />
-      </div>
-      <div class="form-group">
-        <label>Room ID</label>
-        <input type="text" id="joinRoomIdInput" maxlength="6" placeholder="e.g. 8492" style="text-transform:uppercase;" />
+        <label>Room ID (4 characters)</label>
+        <input type="text" id="joinRoomIdInput" maxlength="6" placeholder="e.g. A7K9" style="text-transform:uppercase;" />
       </div>
       <div class="form-group">
         <label>Room Password</label>
-        <input type="password" id="joinRoomPassInput" maxlength="8" placeholder="Enter Room Password" />
+        <input type="password" id="joinRoomPassInput" maxlength="12" placeholder="Enter Room Password" />
       </div>
-      <div id="joinStatusMsg" style="font-size:12px;color:var(--gold-bright);margin-bottom:10px;"></div>
+      <div id="joinStatusMsg" style="font-size:12.5px;color:var(--gold-bright);margin-bottom:10px;min-height:18px;"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn btn-dark" onclick="closeModals()">Cancel</button>
-        <button class="btn btn-gold" id="btnSendJoinReq" onclick="requestJoinRoom()">Send Join Request</button>
+        <button class="btn btn-gold" id="btnSendJoinReq" onclick="requestJoinRoom()">Request to Join</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal">
+      <h3>⚙️ Audio & Game Settings</h3>
+      <div class="form-group">
+        <label>Sound Effects (SFX)</label>
+        <div class="toggle-row">
+          <span>Enable Arcade Sound Effects</span>
+          <input type="checkbox" id="setSfxToggle" onchange="updateAudioPrefs()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>SFX Volume (<span id="sfxVolLabel">80%</span>)</label>
+        <input type="range" id="setSfxVol" min="0" max="100" value="80" oninput="updateAudioPrefs()" />
+      </div>
+      <div class="form-group">
+        <label>Ambient Synth Background Music</label>
+        <div class="toggle-row">
+          <span>Enable Chill Arcade Synth Loop</span>
+          <input type="checkbox" id="setMusicToggle" onchange="updateAudioPrefs()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Music Volume (<span id="musicVolLabel">30%</span>)</label>
+        <input type="range" id="setMusicVol" min="0" max="100" value="30" oninput="updateAudioPrefs()" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button class="btn btn-gold" onclick="closeModals()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Setup Info Modal -->
+  <div class="modal-backdrop" id="modalSetupGuide">
+    <div class="modal">
+      <h3>🔧 Cross-Device Multiplayer Setup</h3>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:10px;">
+        To enable real cross-device rooms and the Global Leaderboard on Firebase project <strong>the-rush-game-67267</strong>:
+      </p>
+      <ol style="font-size:12.5px;color:var(--text);line-height:1.6;padding-left:18px;margin-bottom:14px;">
+        <li>Open Firebase Console → <strong>Project Settings → General → Your Apps (Web)</strong> and copy your public <code>apiKey</code> and <code>appId</code>.</li>
+        <li>Paste them into <code>FIREBASE_CONFIG</code> in <code>index.html</code> (never paste Admin/Service Account keys!).</li>
+        <li>In <strong>Authentication → Sign-in method</strong>, enable <strong>Anonymous</strong> sign-in.</li>
+        <li>In <strong>Realtime Database → Rules</strong>, apply the security rules provided with this build.</li>
+      </ol>
+      <button class="btn btn-gold" style="width:100%;" onclick="closeModals()">Got It</button>
     </div>
   </div>
 
 <script>
 /* ============================================================================
-   1. FIREBASE & MULTIPLAYER TRANSPORT SETUP (Project: the-rush-game-67267)
+   1. FIREBASE CONFIGURATION & SECURE AUTH INITIALIZATION
    ============================================================================ */
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDemoKeyReplaceWithYourWebApiKey",
+  apiKey: "REPLACE_WITH_YOUR_PUBLIC_FIREBASE_WEB_API_KEY",
   authDomain: "the-rush-game-67267.firebaseapp.com",
   databaseURL: "https://the-rush-game-67267-default-rtdb.firebaseio.com",
   projectId: "the-rush-game-67267",
   storageBucket: "the-rush-game-67267.appspot.com",
-  appId: "1:67267:web:numberrush"
+  messagingSenderId: "REPLACE_WITH_SENDER_ID",
+  appId: "REPLACE_WITH_WEB_APP_ID"
 };
 
 let db = null;
-let useFirebase = false;
-try {
-  if (!FIREBASE_CONFIG.apiKey.includes("DemoKey")) {
-    firebase.initializeApp(FIREBASE_CONFIG);
-    db = firebase.database();
-    useFirebase = true;
+let auth = null;
+let firebaseReady = false;
+let currentUid = null;
+
+async function initFirebaseBackend() {
+  const banner = document.getElementById("backendStatusBanner");
+  const txt = document.getElementById("backendStatusText");
+  const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("REPLACE_");
+
+  if (!isConfigured) {
+    banner.classList.remove("ok");
+    txt.textContent = "⚠️ Cross-Device Backend Not Configured: Paste your public Firebase Web API key in FIREBASE_CONFIG to play across different phones/PCs. Solo games & local same-browser testing work right now.";
+    currentUid = profile.localId;
+    return;
   }
-} catch (e) {
-  console.warn("Running in local multi-tab BroadcastChannel mode until Firebase Web API key is pasted.");
+
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth();
+    db = firebase.database();
+    const cred = await auth.signInAnonymously();
+    currentUid = cred.user.uid;
+    firebaseReady = true;
+    banner.classList.add("ok");
+    txt.textContent = "✅ Connected to Live Cloud Multiplayer & Global Leaderboard (Anonymous Auth Active).";
+    syncProfileToLeaderboard();
+  } catch (err) {
+    banner.classList.remove("ok");
+    txt.textContent = `⚠️ Firebase Connection Error: ${err.message}. Check Anonymous Auth & Database Rules.`;
+    currentUid = profile.localId;
+  }
 }
 
-// Local multi-tab sync fallback so Kunal can test 2-4 players in browser tabs right away!
-const localBus = new BroadcastChannel("number_rush_online_rooms_v1");
+/* ============================================================================
+   2. SAFE DOM HELPERS (XSS Prevention — Zero Raw User HTML Injection)
+   ============================================================================ */
+function sanitizeText(str, maxLen = 64) {
+  return String(str || "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
+
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const hashBuf = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
 
 /* ============================================================================
-   2. PROFILE & PERSISTENT STATE (localStorage: nr_arcade_proto_v1)
+   3. PLAYER PROFILE, PROGRESSION, ACHIEVEMENTS & DAILY CHALLENGE
    ============================================================================ */
 const STORAGE_KEY = "nr_arcade_proto_v1";
+const AVATARS = ["🦊", "🐺", "🦁", "🐉", "⚡", "👑", "🤖", "🎯"];
+
+const ACHIEVEMENTS = [
+  { id: "first_win", icon: "🌟", title: "First Victory", desc: "Complete your first brain challenge", check: p => p.gamesPlayed >= 1 },
+  { id: "speed_demon", icon: "⚡", title: "Speed Demon", desc: "Finish Easy Number Rush under 18s", check: p => p.bestTimes?.number_easy && p.bestTimes.number_easy < 18000 },
+  { id: "reflex_god", icon: "🎯", title: "Cat Reflexes", desc: "Average under 240ms in Reflex Rush", check: p => p.bestTimes?.reflex_medium && p.bestTimes.reflex_medium < 1200 },
+  { id: "xp_500", icon: "🔥", title: "Rising Star", desc: "Reach 500 Total XP", check: p => p.xp >= 500 },
+  { id: "streak_3", icon: "📅", title: "Dedicated Mind", desc: "Maintain a 3-day Daily Challenge streak", check: p => p.streak >= 3 },
+  { id: "multi_champ", icon: "👑", title: "Room Champion", desc: "Win an Online Multiplayer match", check: p => p.multiWins >= 1 }
+];
+
 let profile = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-  id: "u_" + Math.random().toString(36).slice(2, 9),
-  name: "Kunal",
-  xp: 0
+  localId: "u_" + Math.random().toString(36).slice(2, 10),
+  onboarded: false,
+  name: "Player",
+  avatar: "🦊",
+  xp: 0,
+  gamesPlayed: 0,
+  multiWins: 0,
+  multiLosses: 0,
+  streak: 0,
+  lastDailyDate: "",
+  lastRunHash: "",
+  bestTimes: {},
+  unlockedBadges: [],
+  history: [],
+  audio: { sfx: true, sfxVol: 0.8, music: false, musicVol: 0.3 }
 };
+
 function saveProfile() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-  document.getElementById("navPlayerName").textContent = profile.name;
-  document.getElementById("navXP").textContent = profile.xp + " XP";
+  document.getElementById("navName").textContent = profile.name;
+  document.getElementById("navAvatar").textContent = profile.avatar;
+  document.getElementById("navXP").textContent = `${profile.xp} XP`;
   document.getElementById("navLvl").textContent = Math.floor(profile.xp / 250) + 1;
+  document.getElementById("streakCount").textContent = `${profile.streak || 0}d`;
 }
-function editPlayerName() {
-  const n = prompt("Enter your player name:", profile.name);
-  if (n && n.trim()) {
-    profile.name = n.trim().slice(0, 16);
-    saveProfile();
+
+function awardXPAndRecord({ game, diff, elapsedMs, mode, won = true, isDaily = false }) {
+  // Anti-XP-farming guard: minimum realistic human duration & deduplication
+  if (elapsedMs < 600) return 0;
+  const runSig = `${game}_${diff}_${Math.round(elapsedMs)}_${Math.floor(Date.now() / 3000)}`;
+  if (profile.lastRunHash === runSig) return 0;
+  profile.lastRunHash = runSig;
+
+  const diffMult = diff === "easy" ? 1 : diff === "medium" ? 1.4 : 1.9;
+  let earned = Math.round(45 * diffMult) + (won ? 25 : 10);
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  if (isDaily && profile.lastDailyDate !== todayStr) {
+    earned += 120;
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    profile.streak = (profile.lastDailyDate === yesterday) ? (profile.streak + 1) : 1;
+    profile.lastDailyDate = todayStr;
   }
+
+  profile.xp += earned;
+  profile.gamesPlayed += 1;
+  if (mode === "multi") {
+    if (won) profile.multiWins += 1;
+    else profile.multiLosses += 1;
+  }
+
+  const key = `${game}_${diff}`;
+  if (!profile.bestTimes[key] || elapsedMs < profile.bestTimes[key]) {
+    profile.bestTimes[key] = Math.round(elapsedMs);
+  }
+
+  profile.history.unshift({
+    game, diff, mode, ms: Math.round(elapsedMs), xp: earned,
+    date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  });
+  if (profile.history.length > 20) profile.history.pop();
+
+  // Check new achievements
+  ACHIEVEMENTS.forEach(a => {
+    if (!profile.unlockedBadges.includes(a.id) && a.check(profile)) {
+      profile.unlockedBadges.push(a.id);
+      playSfx("achievement");
+      showReactionToast("🏅 Badge Unlocked", `${a.icon} ${a.title}`);
+    }
+  });
+
+  saveProfile();
+  syncProfileToLeaderboard();
+  renderHomeCards();
+  updateDailyUI();
+  return earned;
 }
-saveProfile();
+
+function syncProfileToLeaderboard() {
+  if (!firebaseReady || !db || !currentUid) return;
+  db.ref(`leaderboard/${currentUid}`).set({
+    name: profile.name,
+    avatar: profile.avatar,
+    xp: profile.xp,
+    level: Math.floor(profile.xp / 250) + 1,
+    wins: profile.multiWins,
+    updatedAt: firebase.database.ServerValue.TIMESTAMP
+  }).catch(() => {});
+}
 
 /* ============================================================================
-   3. DETERMINISTIC SEEDED PRNG (Same Board for All 4 Friends!)
+   4. WEB AUDIO ENGINE (SFX + OPTIONAL SYNTH BACKGROUND MUSIC)
+   ============================================================================ */
+let audioCtx = null;
+let musicInterval = null;
+
+function ensureAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+}
+
+function playTone(freq, dur = 0.08, type = "sine", gainMult = 1) {
+  if (!profile.audio.sfx) return;
+  try {
+    ensureAudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const vol = Math.max(0.001, profile.audio.sfxVol * 0.16 * gainMult);
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function playSfx(kind) {
+  if (kind === "click") playTone(520, 0.05, "triangle", 0.7);
+  else if (kind === "good") playTone(660, 0.07, "sine", 0.9);
+  else if (kind === "bad") playTone(150, 0.16, "sawtooth", 1.1);
+  else if (kind === "count") playTone(440, 0.11, "sine", 1.0);
+  else if (kind === "go") playTone(880, 0.22, "triangle", 1.2);
+  else if (kind === "win") {
+    playTone(523, 0.12); setTimeout(() => playTone(659, 0.12), 110); setTimeout(() => playTone(784, 0.24), 220);
+  } else if (kind === "achievement") {
+    playTone(659, 0.1); setTimeout(() => playTone(880, 0.22), 100);
+  }
+}
+
+function toggleMusicLoop() {
+  clearInterval(musicInterval);
+  if (!profile.audio.music) return;
+  const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
+  let idx = 0;
+  musicInterval = setInterval(() => {
+    if (!profile.audio.music || document.hidden) return;
+    try {
+      ensureAudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const vol = Math.max(0.001, profile.audio.musicVol * 0.06);
+      osc.type = "sine";
+      osc.frequency.value = notes[idx % notes.length];
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.55);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.55);
+      idx++;
+    } catch (e) {}
+  }, 650);
+}
+
+function openSettingsModal() {
+  playSfx("click");
+  document.getElementById("setSfxToggle").checked = profile.audio.sfx;
+  document.getElementById("setSfxVol").value = Math.round(profile.audio.sfxVol * 100);
+  document.getElementById("sfxVolLabel").textContent = `${Math.round(profile.audio.sfxVol * 100)}%`;
+  document.getElementById("setMusicToggle").checked = profile.audio.music;
+  document.getElementById("setMusicVol").value = Math.round(profile.audio.musicVol * 100);
+  document.getElementById("musicVolLabel").textContent = `${Math.round(profile.audio.musicVol * 100)}%`;
+  document.getElementById("modalSettings").classList.add("active");
+}
+
+function updateAudioPrefs() {
+  profile.audio.sfx = document.getElementById("setSfxToggle").checked;
+  profile.audio.sfxVol = parseInt(document.getElementById("setSfxVol").value, 10) / 100;
+  profile.audio.music = document.getElementById("setMusicToggle").checked;
+  profile.audio.musicVol = parseInt(document.getElementById("setMusicVol").value, 10) / 100;
+  document.getElementById("sfxVolLabel").textContent = `${Math.round(profile.audio.sfxVol * 100)}%`;
+  document.getElementById("musicVolLabel").textContent = `${Math.round(profile.audio.musicVol * 100)}%`;
+  saveProfile();
+  toggleMusicLoop();
+}
+
+/* ============================================================================
+   5. UI NAVIGATION, SOLO CARDS & DAILY CHALLENGE
+   ============================================================================ */
+const GAME_META = [
+  { id: "number", icon: "🔢", name: "Number Rush", desc: "Tap numbers 1 to N in ascending order at lightning speed.", diffs: ["Easy (25)", "Med (40)", "Hard (60)"] },
+  { id: "memory", icon: "🧠", name: "Memory Rush", desc: "Memorize the golden tile sequence and repeat it flawlessly.", diffs: ["Easy", "Medium", "Hard"] },
+  { id: "diff", icon: "👁️", name: "Find The Difference", desc: "Spot the single mismatched symbol in the grid before rivals do.", diffs: ["Easy", "Medium", "Hard"] },
+  { id: "reflex", icon: "⚡", name: "Reflex Rush", desc: "Tap the instant the arena flashes Gold. Average reaction test.", diffs: ["3 Rnds", "5 Rnds", "7 Rnds"] },
+  { id: "color", icon: "🎨", name: "Color Clash", desc: "Stroop challenge: tap the INK color, never the distracting word!", diffs: ["10 Qs", "15 Qs", "20 Qs"] }
+];
+
+function renderHomeCards() {
+  const grid = document.getElementById("soloGamesGrid");
+  grid.innerHTML = "";
+  const diffKeys = ["easy", "medium", "hard"];
+  GAME_META.forEach(g => {
+    const card = document.createElement("div");
+    card.className = "game-card";
+    const bestMed = profile.bestTimes[`${g.id}_medium`];
+    const bestStr = bestMed ? `Best: ${(bestMed / 1000).toFixed(2)}s` : "Unplayed";
+
+    card.innerHTML = `
+      <div>
+        <div class="game-card-top">
+          <div class="game-icon">${g.icon}</div>
+          <span class="best-tag">${bestStr}</span>
+        </div>
+        <h3>${g.name}</h3>
+        <p>${g.desc}</p>
+      </div>
+      <div class="diff-row"></div>
+    `;
+    const row = card.querySelector(".diff-row");
+    diffKeys.forEach((dk, i) => {
+      const b = document.createElement("button");
+      b.className = "btn btn-dark";
+      b.textContent = g.diffs[i];
+      b.onclick = () => { playSfx("click"); startSoloGame(g.id, dk, false); };
+      row.appendChild(b);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function getDailyChallengeSpec() {
+  const dayNum = Math.floor(Date.now() / 86400000);
+  const g = GAME_META[dayNum % GAME_META.length];
+  return { game: g.id, name: g.name, diff: "medium", seed: dayNum * 7919 };
+}
+
+function updateDailyUI() {
+  const spec = getDailyChallengeSpec();
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const done = profile.lastDailyDate === todayStr;
+  document.getElementById("dailyTitle").textContent = `🎯 Daily Challenge: ${spec.name} (Medium)`;
+  document.getElementById("dailyDesc").textContent = done
+    ? "✅ Completed today! Come back tomorrow to extend your streak."
+    : "Beat today's seeded challenge for +120 Bonus XP!";
+  const btn = document.getElementById("btnStartDaily");
+  btn.textContent = done ? "Completed ✓" : "Play Daily";
+  btn.disabled = done;
+}
+
+function startDailyChallenge() {
+  playSfx("click");
+  const spec = getDailyChallengeSpec();
+  launchMatch({ id: "daily_" + spec.seed, mode: "solo", game: spec.game, diff: spec.diff, seed: spec.seed, isDaily: true, funMode: false });
+}
+
+function switchTab(tab) {
+  playSfx("click");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  showView("view" + tab.charAt(0).toUpperCase() + tab.slice(1));
+  if (tab === "profile") renderProfileView();
+  if (tab === "leaderboard") loadLeaderboard();
+}
+
+function showView(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  const inGameOrLobby = (viewId === "viewLobby" || viewId === "viewGame" || viewId === "viewResult");
+  document.getElementById("mainSubnav").style.display = inGameOrLobby ? "none" : "flex";
+}
+
+function renderProfileView() {
+  document.getElementById("profNameInput").value = profile.name;
+  const picker = document.getElementById("avatarPicker");
+  picker.innerHTML = "";
+  AVATARS.forEach(av => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "av-opt" + (profile.avatar === av ? " selected" : "");
+    el.textContent = av;
+    el.onclick = () => { profile.avatar = av; saveProfile(); renderProfileView(); };
+    picker.appendChild(el);
+  });
+
+  const stats = [
+    { val: `Lv ${Math.floor(profile.xp / 250) + 1}`, lbl: "Arcade Level" },
+    { val: profile.xp, lbl: "Total XP" },
+    { val: profile.gamesPlayed, lbl: "Matches Played" },
+    { val: `${profile.multiWins}W / ${profile.multiLosses}L`, lbl: "Online Record" },
+    { val: `${profile.streak}d`, lbl: "Daily Streak" }
+  ];
+  document.getElementById("profileStatsGrid").innerHTML = stats.map(s => `
+    <div class="stat-box"><div class="stat-val">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>
+  `).join("");
+
+  const achGrid = document.getElementById("achievementsGrid");
+  achGrid.innerHTML = "";
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = profile.unlockedBadges.includes(a.id);
+    const card = document.createElement("div");
+    card.className = "ach-card" + (unlocked ? " unlocked" : "");
+    card.innerHTML = `<div style="font-size:26px;">${a.icon}</div><div><div style="font-weight:800;font-size:13px;">${a.title}</div><div style="font-size:11.5px;color:var(--muted);">${a.desc}</div></div>`;
+    achGrid.appendChild(card);
+  });
+
+  const hist = document.getElementById("matchHistoryList");
+  hist.innerHTML = "";
+  if (!profile.history.length) {
+    hist.innerHTML = `<div style="font-size:13px;color:var(--muted);">No matches recorded yet. Play any game to build your history!</div>`;
+  } else {
+    profile.history.forEach(h => {
+      const row = document.createElement("div");
+      row.className = "podium-row";
+      const left = document.createElement("span");
+      left.textContent = `${h.game.toUpperCase()} (${h.diff}) • ${h.mode.toUpperCase()}`;
+      const right = document.createElement("span");
+      right.style.color = "var(--gold-bright)";
+      right.style.fontWeight = "800";
+      right.textContent = `${(h.ms / 1000).toFixed(2)}s (+${h.xp} XP)`;
+      row.append(left, right);
+      hist.appendChild(row);
+    });
+  }
+}
+
+function saveProfileEdits() {
+  const clean = sanitizeText(document.getElementById("profNameInput").value, 16);
+  if (clean.length < 2) { alert("Name must be at least 2 characters."); return; }
+  profile.name = clean;
+  saveProfile();
+  syncProfileToLeaderboard();
+  showReactionToast("Profile", "Saved!");
+}
+
+function loadLeaderboard() {
+  const box = document.getElementById("leaderboardContainer");
+  if (!firebaseReady || !db) {
+    box.innerHTML = `<div style="font-size:13px;color:var(--muted);">Global Leaderboard requires Firebase configuration. Your local XP is <strong>${profile.xp} XP</strong>.</div>`;
+    return;
+  }
+  box.innerHTML = `<div style="font-size:13px;color:var(--muted);">Loading top players...</div>`;
+  db.ref("leaderboard").orderByChild("xp").limitToLast(50).once("value").then(snap => {
+    const rows = [];
+    snap.forEach(child => { rows.push(child.val()); });
+    rows.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+    box.innerHTML = "";
+    if (!rows.length) {
+      box.innerHTML = `<div style="font-size:13px;color:var(--muted);">No scores yet. Be the first on the board!</div>`;
+      return;
+    }
+    rows.forEach((r, i) => {
+      const row = document.createElement("div");
+      row.className = "podium-row" + (i === 0 ? " rank-1" : "");
+      const left = document.createElement("div");
+      left.textContent = `#${i + 1} ${r.avatar || "🎮"} ${sanitizeText(r.name, 16)} (Lv ${r.level || 1})`;
+      const right = document.createElement("div");
+      right.style.color = "var(--gold-bright)";
+      right.style.fontWeight = "800";
+      right.textContent = `${r.xp || 0} XP`;
+      row.append(left, right);
+      box.appendChild(row);
+    });
+  }).catch(() => {
+    box.innerHTML = `<div style="font-size:13px;color:var(--red);">Could not load leaderboard. Check Firebase Database rules.</div>`;
+  });
+}
+
+/* ============================================================================
+   6. MULTIPLAYER ROOMS (FIREBASE CROSS-DEVICE + LOCAL BROADCAST FALLBACK)
+   ============================================================================ */
+const localBus = new BroadcastChannel("number_rush_rooms_v2");
+let roomState = null;
+let isHost = false;
+let hostSecretPlainPass = "";
+let roomRef = null;
+let pendingJoinRoomId = null;
+
+// PeerJS Voice Chat State
+let peer = null;
+let localStream = null;
+let micEnabled = false;
+let speakerEnabled = true;
+const activeCalls = {};
+const audioMonitors = [];
+
+function cleanupVoiceChat() {
+  audioMonitors.forEach(id => clearInterval(id));
+  audioMonitors.length = 0;
+  Object.values(activeCalls).forEach(c => { try { c.close(); } catch (e) {} });
+  for (const k in activeCalls) delete activeCalls[k];
+  if (localStream) {
+    localStream.getTracks().forEach(t => t.stop());
+    localStream = null;
+  }
+  micEnabled = false;
+  const micBtn = document.getElementById("btnToggleMic");
+  if (micBtn) { micBtn.textContent = "🎙️ Mic: OFF"; micBtn.className = "btn btn-dark btn-sm"; }
+  document.querySelectorAll("audio[id^='peer_audio_']").forEach(el => el.remove());
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+    peer = null;
+  }
+}
+
+function initVoicePeer() {
+  if (peer) return;
+  try {
+    peer = new Peer("nr_" + currentUid);
+    peer.on("open", () => {
+      document.getElementById("voiceStatusText").textContent = "Voice Connected";
+    });
+    peer.on("error", () => {
+      document.getElementById("voiceStatusText").textContent = "Voice Fallback (Chat Active)";
+    });
+    peer.on("call", call => {
+      call.answer(localStream || undefined);
+      wirePeerCall(call);
+    });
+  } catch (e) {}
+}
+
+function wirePeerCall(call) {
+  activeCalls[call.peer] = call;
+  call.on("stream", stream => {
+    let audio = document.getElementById("peer_audio_" + call.peer);
+    if (!audio) {
+      audio = document.createElement("audio");
+      audio.id = "peer_audio_" + call.peer;
+      audio.autoplay = true;
+      audio.playsInline = true;
+      document.body.appendChild(audio);
+    }
+    audio.srcObject = stream;
+    audio.muted = !speakerEnabled;
+    attachSpeakingMonitor(stream, call.peer.replace("nr_", ""));
+  });
+}
+
+function attachSpeakingMonitor(stream, uid) {
+  try {
+    ensureAudioCtx();
+    const src = audioCtx.createMediaStreamSource(stream);
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const iv = setInterval(() => {
+      if (!roomState) return;
+      analyser.getByteFrequencyData(data);
+      const avg = data.reduce((a, b) => a + b, 0) / data.length;
+      const slot = document.getElementById("slot_" + uid);
+      if (slot) slot.classList.toggle("speaking", avg > 18);
+    }, 160);
+    audioMonitors.push(iv);
+  } catch (e) {}
+}
+
+async function toggleMic() {
+  playSfx("click");
+  const btn = document.getElementById("btnToggleMic");
+  if (!micEnabled) {
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micEnabled = true;
+      btn.textContent = "🎙️ Mic: ON";
+      btn.className = "btn btn-green btn-sm";
+      attachSpeakingMonitor(localStream, currentUid);
+      if (peer && roomState && roomState.players) {
+        Object.keys(roomState.players).forEach(pid => {
+          if (pid !== currentUid) {
+            const call = peer.call("nr_" + pid, localStream);
+            if (call) wirePeerCall(call);
+          }
+        });
+      }
+    } catch (err) {
+      alert("Microphone access was denied or unavailable. You can still use Room Chat & Quick Emojis!");
+    }
+  } else {
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    localStream = null;
+    micEnabled = false;
+    btn.textContent = "🎙️ Mic: OFF";
+    btn.className = "btn btn-dark btn-sm";
+    const slot = document.getElementById("slot_" + currentUid);
+    if (slot) slot.classList.remove("speaking");
+  }
+}
+
+function toggleSpeaker() {
+  playSfx("click");
+  speakerEnabled = !speakerEnabled;
+  const btn = document.getElementById("btnToggleSpeaker");
+  btn.textContent = speakerEnabled ? "🔊 Speaker: ON" : "🔇 Speaker: OFF";
+  btn.className = speakerEnabled ? "btn btn-green btn-sm" : "btn btn-red btn-sm";
+  document.querySelectorAll("audio[id^='peer_audio_']").forEach(a => { a.muted = !speakerEnabled; });
+}
+
+/* --- Create & Join Room --- */
+function openCreateRoomModal() {
+  playSfx("click");
+  document.getElementById("createPassInput").value = String(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById("modalCreateRoom").classList.add("active");
+}
+
+function openJoinRoomModal(prefill = "") {
+  playSfx("click");
+  document.getElementById("joinRoomIdInput").value = prefill;
+  document.getElementById("joinRoomPassInput").value = "";
+  document.getElementById("joinStatusMsg").textContent = "";
+  document.getElementById("btnSendJoinReq").disabled = false;
+  document.getElementById("modalJoinRoom").classList.add("active");
+}
+
+function closeModals() {
+  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("active"));
+}
+
+async function confirmCreateRoom() {
+  playSfx("click");
+  const rawPass = sanitizeText(document.getElementById("createPassInput").value, 12);
+  if (rawPass.length < 4) { alert("Password must be at least 4 characters."); return; }
+
+  const roomId = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const passHash = await sha256Hex(rawPass);
+  hostSecretPlainPass = rawPass;
+  isHost = true;
+
+  const initialRoom = {
+    id: roomId,
+    passHash,
+    hostId: currentUid,
+    settings: { game: "number", diff: "medium", format: 1, funMode: true },
+    players: {
+      [currentUid]: {
+        id: currentUid, name: profile.name, avatar: profile.avatar,
+        ready: true, online: true, wins: 0, progress: 0, timeMs: null
+      }
+    },
+    requests: {},
+    chat: {
+      m0: { sys: true, text: `${profile.name} created the room. Share ID & Password privately!`, ts: Date.now() }
+    },
+    match: null
+  };
+
+  closeModals();
+  initVoicePeer();
+
+  if (firebaseReady && db) {
+    roomRef = db.ref(`rooms/${roomId}`);
+    await roomRef.set(initialRoom);
+    roomRef.child(`players/${currentUid}/online`).onDisconnect().set(false);
+    bindFirebaseRoom(roomId);
+  } else {
+    roomState = initialRoom;
+    localBus.postMessage({ type: "SYNC", room: roomState });
+    renderLobby();
+  }
+  showView("viewLobby");
+}
+
+async function requestJoinRoom() {
+  playSfx("click");
+  const roomId = sanitizeText(document.getElementById("joinRoomIdInput").value, 6).toUpperCase();
+  const rawPass = sanitizeText(document.getElementById("joinRoomPassInput").value, 12);
+  const statusEl = document.getElementById("joinStatusMsg");
+  const btn = document.getElementById("btnSendJoinReq");
+
+  if (!roomId || !rawPass) {
+    statusEl.textContent = "Please enter both Room ID and Password.";
+    return;
+  }
+
+  btn.disabled = true;
+  statusEl.textContent = "Verifying credentials...";
+  const passHash = await sha256Hex(rawPass);
+  pendingJoinRoomId = roomId;
+
+  if (firebaseReady && db) {
+    try {
+      const snap = await db.ref(`rooms/${roomId}`).once("value");
+      const r = snap.val();
+      if (!r) {
+        statusEl.textContent = "❌ Room not found.";
+        btn.disabled = false; return;
+      }
+      if (r.passHash !== passHash) {
+        statusEl.textContent = "❌ Incorrect Room Password!";
+        btn.disabled = false; return;
+      }
+      if (r.players && Object.keys(r.players).length >= 4) {
+        statusEl.textContent = "❌ Room is full (Max 4 players).";
+        btn.disabled = false; return;
+      }
+      await db.ref(`rooms/${roomId}/requests/${currentUid}`).set({
+        id: currentUid, name: profile.name, avatar: profile.avatar, ts: Date.now()
+      });
+      statusEl.textContent = "⏳ Request sent! Waiting for Host approval...";
+      bindFirebaseRoom(roomId);
+    } catch (e) {
+      statusEl.textContent = `❌ Error: ${e.message}`;
+      btn.disabled = false;
+    }
+  } else {
+    statusEl.textContent = "⏳ Request sent (Local Multi-Tab Mode)...";
+    localBus.postMessage({
+      type: "JOIN_REQ", roomId, passHash,
+      user: { id: currentUid, name: profile.name, avatar: profile.avatar }
+    });
+  }
+}
+
+function bindFirebaseRoom(roomId) {
+  if (roomRef) roomRef.off();
+  roomRef = db.ref(`rooms/${roomId}`);
+  roomRef.on("value", snap => {
+    const data = snap.val();
+    if (!data) {
+      if (roomState) {
+        alert("Room was closed by Host.");
+        leaveRoom(true);
+      }
+      return;
+    }
+    handleIncomingRoomSnapshot(data);
+  });
+}
+
+function handleIncomingRoomSnapshot(data) {
+  // Check if pending join got approved
+  if (pendingJoinRoomId === data.id && data.players && data.players[currentUid]) {
+    pendingJoinRoomId = null;
+    isHost = (data.hostId === currentUid);
+    roomState = data;
+    closeModals();
+    initVoicePeer();
+    if (firebaseReady && db) {
+      db.ref(`rooms/${data.id}/players/${currentUid}/online`).onDisconnect().set(false);
+    }
+    showView("viewLobby");
+  }
+
+  if (!roomState || roomState.id !== data.id) return;
+
+  // Check if kicked
+  if (!data.players || !data.players[currentUid]) {
+    alert("You were removed from the room.");
+    leaveRoom(true);
+    return;
+  }
+
+  const prevMatchId = roomState.match ? roomState.match.id : null;
+  roomState = data;
+  isHost = (roomState.hostId === currentUid);
+  renderLobby();
+
+  if (roomState.match && roomState.match.id !== prevMatchId && roomState.match.status === "playing") {
+    launchMatch(roomState.match);
+  }
+  if (roomState.match && roomState.match.status === "playing") {
+    updateLiveProgressBars();
+    // Check if all players finished to update podium live
+    const players = Object.values(roomState.players);
+    if (players.every(p => p.timeMs != null) && document.getElementById("viewResult").classList.contains("active")) {
+      renderMultiplayerPodium(0);
+    }
+  } else if (roomState.match && roomState.match.status === "finished" && document.getElementById("viewResult").classList.contains("active")) {
+    renderMultiplayerPodium(0);
+  }
+}
+
+localBus.onmessage = ev => {
+  const msg = ev.data;
+  if (!msg) return;
+  if (msg.type === "JOIN_REQ" && isHost && roomState && msg.roomId === roomState.id) {
+    if (msg.passHash !== roomState.passHash) {
+      localBus.postMessage({ type: "JOIN_ERR", uid: msg.user.id, reason: "Incorrect Room Password!" });
+      return;
+    }
+    if (Object.keys(roomState.players).length >= 4) {
+      localBus.postMessage({ type: "JOIN_ERR", uid: msg.user.id, reason: "Room is full (4/4)." });
+      return;
+    }
+    roomState.requests = roomState.requests || {};
+    roomState.requests[msg.user.id] = msg.user;
+    playSfx("good");
+    pushRoomUpdate();
+  }
+  if (msg.type === "JOIN_ERR" && pendingJoinRoomId && msg.uid === currentUid) {
+    document.getElementById("joinStatusMsg").textContent = "❌ " + msg.reason;
+    document.getElementById("btnSendJoinReq").disabled = false;
+  }
+  if (msg.type === "SYNC") handleIncomingRoomSnapshot(msg.room);
+  if (msg.type === "REACTION" && roomState && msg.roomId === roomState.id) {
+    showReactionToast(msg.sender, msg.emoji);
+  }
+  if (msg.type === "SHAKE" && roomState && msg.roomId === roomState.id && msg.fromUid !== currentUid) {
+    triggerArenaShake(msg.fromName);
+  }
+};
+
+function pushRoomUpdate() {
+  if (!roomState) return;
+  if (firebaseReady && roomRef) {
+    roomRef.set(roomState);
+  } else {
+    localBus.postMessage({ type: "SYNC", room: roomState });
+    renderLobby();
+  }
+}
+
+function approveJoin(uid) {
+  if (!isHost || !roomState?.requests?.[uid]) return;
+  if (Object.keys(roomState.players || {}).length >= 4) { alert("Room already has 4 players."); return; }
+  const u = roomState.requests[uid];
+  delete roomState.requests[uid];
+  roomState.players[uid] = {
+    id: u.id, name: sanitizeText(u.name, 16), avatar: u.avatar || "🎮",
+    ready: false, online: true, wins: 0, progress: 0, timeMs: null
+  };
+  addSystemChat(`${u.name} joined the room!`);
+  pushRoomUpdate();
+}
+
+function rejectJoin(uid) {
+  if (!isHost || !roomState?.requests?.[uid]) return;
+  delete roomState.requests[uid];
+  pushRoomUpdate();
+}
+
+function kickPlayer(uid) {
+  if (!isHost || !roomState || uid === currentUid) return;
+  const name = roomState.players[uid]?.name || "Player";
+  delete roomState.players[uid];
+  addSystemChat(`${name} was removed by Host.`);
+  pushRoomUpdate();
+}
+
+function addSystemChat(text) {
+  if (!roomState) return;
+  roomState.chat = roomState.chat || {};
+  roomState.chat["m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)] = {
+    sys: true, text, ts: Date.now()
+  };
+}
+
+function sendChat() {
+  const inp = document.getElementById("chatInput");
+  const clean = sanitizeText(inp.value, 120);
+  if (!clean || !roomState) return;
+  inp.value = "";
+  roomState.chat = roomState.chat || {};
+  roomState.chat["m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)] = {
+    sender: profile.name, text: clean, ts: Date.now()
+  };
+  pushRoomUpdate();
+}
+
+function sendReaction(emoji) {
+  playSfx("click");
+  showReactionToast(profile.name, emoji);
+  if (roomState) {
+    localBus.postMessage({ type: "REACTION", roomId: roomState.id, sender: profile.name, emoji });
+  }
+}
+
+function showReactionToast(sender, emoji) {
+  const stage = document.getElementById("reactionStage");
+  const el = document.createElement("div");
+  el.className = "reaction-toast";
+  el.textContent = `${sanitizeText(sender, 16)}: ${emoji}`;
+  stage.appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
+function copyInviteLink() {
+  if (!roomState) return;
+  const url = `${window.location.origin}${window.location.pathname}?room=${roomState.id}`;
+  navigator.clipboard?.writeText(url);
+  showReactionToast("Invite Copied", `Room ID: ${roomState.id}`);
+}
+
+function syncHostSettings() {
+  if (!isHost || !roomState) return;
+  roomState.settings = {
+    game: document.getElementById("hostGameSelect").value,
+    diff: document.getElementById("hostDiffSelect").value,
+    format: parseInt(document.getElementById("hostFormatSelect").value, 10),
+    funMode: document.getElementById("hostFunToggle").checked
+  };
+  pushRoomUpdate();
+}
+
+function toggleGuestReady() {
+  if (isHost || !roomState?.players?.[currentUid]) return;
+  playSfx("click");
+  roomState.players[currentUid].ready = !roomState.players[currentUid].ready;
+  pushRoomUpdate();
+}
+
+function renderLobby() {
+  if (!roomState) return;
+  const players = Object.values(roomState.players || {});
+  document.getElementById("playerCount").textContent = players.length;
+
+  document.getElementById("hostSecretBox").style.display = isHost ? "flex" : "none";
+  document.getElementById("hostSettingsArea").style.display = isHost ? "block" : "none";
+  document.getElementById("guestControlsArea").style.display = isHost ? "none" : "block";
+
+  if (isHost) {
+    document.getElementById("dispRoomId").textContent = roomState.id;
+    document.getElementById("dispRoomPass").textContent = hostSecretPlainPass || "••••";
+
+    const reqs = Object.values(roomState.requests || {});
+    const reqPanel = document.getElementById("joinRequestsPanel");
+    const reqList = document.getElementById("joinRequestsList");
+    reqList.innerHTML = "";
+    if (reqs.length > 0) {
+      reqPanel.style.display = "block";
+      reqs.forEach(r => {
+        const slot = document.createElement("div");
+        slot.className = "player-slot";
+        const info = document.createElement("div");
+        info.className = "p-info";
+        const nm = document.createElement("div");
+        nm.className = "p-name";
+        nm.textContent = `${r.avatar || "🎮"} ${sanitizeText(r.name, 16)}`;
+        const mt = document.createElement("div");
+        mt.className = "p-meta";
+        mt.textContent = "Requesting approval to join";
+        info.append(nm, mt);
+
+        const btns = document.createElement("div");
+        btns.style.display = "flex"; btns.style.gap = "6px";
+        const bAcc = document.createElement("button");
+        bAcc.className = "btn btn-green btn-sm"; bAcc.textContent = "Accept";
+        bAcc.onclick = () => approveJoin(r.id);
+        const bRej = document.createElement("button");
+        bRej.className = "btn btn-red btn-sm"; bRej.textContent = "Reject";
+        bRej.onclick = () => rejectJoin(r.id);
+        btns.append(bAcc, bRej);
+        slot.append(info, btns);
+        reqList.appendChild(slot);
+      });
+    } else {
+      reqPanel.style.display = "none";
+    }
+  } else {
+    const gObj = GAME_META.find(g => g.id === roomState.settings.game) || GAME_META[0];
+    document.getElementById("guestGamePreview").textContent = `${gObj.icon} ${gObj.name} (${roomState.settings.diff.toUpperCase()})`;
+    const me = roomState.players[currentUid];
+    const rBtn = document.getElementById("btnGuestReady");
+    rBtn.textContent = me?.ready ? "✅ Ready! (Tap to Unready)" : "⏳ Tap to Ready Up";
+    rBtn.className = me?.ready ? "btn btn-green" : "btn btn-gold";
+  }
+
+  const fmtLabel = roomState.settings.format === 1 ? "Single Match" : `Best of ${roomState.settings.format}`;
+  document.getElementById("lobbySeriesLabel").textContent = `${fmtLabel} • Fair Play Same Seed ${roomState.settings.funMode ? "• 🔥 10x Streak Shake" : ""}`;
+
+  const maxWins = Math.max(0, ...players.map(p => p.wins || 0));
+  const listEl = document.getElementById("lobbyPlayersList");
+  listEl.innerHTML = "";
+
+  players.forEach(p => {
+    const isRoomHost = p.id === roomState.hostId;
+    const hasCrown = maxWins > 0 && (p.wins || 0) === maxWins;
+    const slot = document.createElement("div");
+    slot.className = "player-slot";
+    slot.id = "slot_" + p.id;
+
+    const ring = document.createElement("div");
+    ring.className = "avatar-ring";
+    ring.textContent = p.avatar || "🎮";
+
+    const info = document.createElement("div");
+    info.className = "p-info";
+    const nameRow = document.createElement("div");
+    nameRow.className = "p-name";
+
+    const dot = document.createElement("span");
+    dot.className = "conn-dot" + (p.online === false ? " offline" : "");
+    nameRow.appendChild(dot);
+
+    const nameTxt = document.createElement("span");
+    nameTxt.textContent = `${hasCrown ? "👑 " : ""}${sanitizeText(p.name, 16)}`;
+    nameRow.appendChild(nameTxt);
+
+    if (isRoomHost) {
+      const hb = document.createElement("span");
+      hb.className = "badge-host"; hb.textContent = "HOST";
+      nameRow.appendChild(hb);
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "p-meta";
+    meta.textContent = `Session Wins: ${p.wins || 0} ${p.online === false ? "• Reconnecting..." : ""}`;
+    info.append(nameRow, meta);
+
+    const right = document.createElement("div");
+    const st = document.createElement("span");
+    st.className = (isRoomHost || p.ready) ? "badge-ready" : "badge-wait";
+    st.textContent = isRoomHost ? "● Host" : (p.ready ? "✅ Ready" : "⏳ Waiting");
+    right.appendChild(st);
+
+    if (isHost && !isRoomHost) {
+      const kb = document.createElement("button");
+      kb.className = "btn btn-red btn-sm";
+      kb.style.marginLeft = "6px"; kb.style.padding = "4px 8px";
+      kb.textContent = "✕";
+      kb.title = "Kick Player";
+      kb.onclick = () => kickPlayer(p.id);
+      right.appendChild(kb);
+    }
+
+    slot.append(ring, info, right);
+    listEl.appendChild(slot);
+  });
+
+  // Safe Chat Rendering
+  const chatBox = document.getElementById("chatBox");
+  chatBox.innerHTML = "";
+  const msgs = Object.values(roomState.chat || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-40);
+  msgs.forEach(m => {
+    const line = document.createElement("div");
+    if (m.sys) {
+      line.className = "chat-sys";
+      line.textContent = m.text;
+    } else {
+      line.className = "chat-msg";
+      const strong = document.createElement("strong");
+      strong.textContent = `${sanitizeText(m.sender, 16)}: `;
+      const body = document.createElement("span");
+      body.textContent = sanitizeText(m.text, 120);
+      const time = document.createElement("span");
+      time.className = "chat-time";
+      time.textContent = m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      line.append(strong, body, time);
+    }
+    chatBox.appendChild(line);
+  });
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function leaveRoom(silent = false) {
+  cleanupVoiceChat();
+  if (!silent && roomState && roomState.players?.[currentUid]) {
+    delete roomState.players[currentUid];
+    addSystemChat(`${profile.name} left the room.`);
+    if (isHost) {
+      const remaining = Object.keys(roomState.players);
+      if (remaining.length > 0) roomState.hostId = remaining[0];
+      else if (firebaseReady && roomRef) { roomRef.remove(); roomRef = null; }
+    }
+    if (roomRef || !firebaseReady) pushRoomUpdate();
+  }
+  if (roomRef) { roomRef.off(); roomRef = null; }
+  roomState = null; isHost = false; hostSecretPlainPass = "";
+  switchTab("home");
+}
+
+/* ============================================================================
+   7. DETERMINISTIC SEEDED ENGINE & ALL 5 GAMES
    ============================================================================ */
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -737,486 +1893,31 @@ function seededShuffle(arr, rng) {
   return copy;
 }
 
-/* ============================================================================
-   4. WEB AUDIO SFX (Clicks, Countdown, Photo Finish, Fire Streak)
-   ============================================================================ */
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playTone(freq, dur = 0.08, type = "sine", vol = 0.12) {
-  try {
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type; osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
-}
-
-/* ============================================================================
-   5. ONLINE ROOM STATE, HOST CONTROLS, CHAT, & PEERJS MIC/SPEAKER
-   ============================================================================ */
-let roomState = null; // Active room object
-let isHost = false;
-let pendingJoinRoomId = null;
-
-// Voice Chat (PeerJS + Mic Volume Analyzer for Live Talking Glow)
-let peer = null;
-let localStream = null;
-let micEnabled = false;
-let speakerEnabled = true;
-let activeCalls = {};
-
-async function initVoicePeer() {
-  if (peer) return;
-  try {
-    peer = new Peer("nr_" + profile.id);
-    peer.on("call", (call) => {
-      call.answer(localStream || undefined);
-      handleIncomingCall(call);
-    });
-  } catch (e) { console.warn("PeerJS init skipped:", e); }
-}
-
-function handleIncomingCall(call) {
-  activeCalls[call.peer] = call;
-  call.on("stream", (remoteStream) => {
-    let audio = document.getElementById("audio_" + call.peer);
-    if (!audio) {
-      audio = document.createElement("audio");
-      audio.id = "audio_" + call.peer;
-      audio.autoplay = true;
-      document.body.appendChild(audio);
-    }
-    audio.srcObject = remoteStream;
-    audio.muted = !speakerEnabled;
-    monitorAudioLevel(remoteStream, call.peer.replace("nr_", ""));
-  });
-}
-
-function monitorAudioLevel(stream, userId) {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const src = ctx.createMediaStreamSource(stream);
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 256;
-    src.connect(analyser);
-    const data = new Uint8Array(analyser.frequencyBinCount);
-    setInterval(() => {
-      if (!roomState) return;
-      analyser.getByteFrequencyData(data);
-      const avg = data.reduce((a, b) => a + b, 0) / data.length;
-      const slot = document.getElementById("slot_" + userId);
-      if (slot) slot.classList.toggle("speaking", avg > 18);
-    }, 150);
-  } catch (e) {}
-}
-
-async function toggleMic() {
-  const btn = document.getElementById("btnToggleMic");
-  if (!micEnabled) {
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      micEnabled = true;
-      btn.textContent = "🎙️ Mic: ON";
-      btn.className = "btn btn-green btn-sm";
-      monitorAudioLevel(localStream, profile.id);
-      if (peer && roomState) {
-        Object.keys(roomState.players).forEach(pid => {
-          if (pid !== profile.id) {
-            const call = peer.call("nr_" + pid, localStream);
-            if (call) handleIncomingCall(call);
-          }
-        });
-      }
-    } catch (e) {
-      alert("Microphone permission denied or unavailable. You can still use Room Chat & Emojis!");
-    }
-  } else {
-    if (localStream) localStream.getTracks().forEach(t => t.stop());
-    localStream = null;
-    micEnabled = false;
-    btn.textContent = "🎙️ Mic: OFF";
-    btn.className = "btn btn-dark btn-sm";
-    const slot = document.getElementById("slot_" + profile.id);
-    if (slot) slot.classList.remove("speaking");
-  }
-}
-
-function toggleSpeaker() {
-  speakerEnabled = !speakerEnabled;
-  const btn = document.getElementById("btnToggleSpeaker");
-  btn.textContent = speakerEnabled ? "🔊 Speaker: ON" : "🔇 Speaker: OFF";
-  btn.className = speakerEnabled ? "btn btn-green btn-sm" : "btn btn-red btn-sm";
-  document.querySelectorAll("audio[id^='audio_']").forEach(a => a.muted = !speakerEnabled);
-}
-
-/* --- Room Sync Helpers (Firebase + Local Multi-Tab Fallback) --- */
-function publishRoomState(state) {
-  roomState = state;
-  if (useFirebase && db) {
-    db.ref("rooms/" + state.id).set(state);
-  } else {
-    localStorage.setItem("nr_room_" + state.id, JSON.stringify(state));
-    localBus.postMessage({ type: "ROOM_SYNC", room: state });
-  }
-  renderLobby();
-}
-
-localBus.onmessage = (ev) => {
-  const msg = ev.data;
-  if (!msg) return;
-  if (msg.type === "JOIN_REQUEST" && isHost && roomState && msg.roomId === roomState.id) {
-    if (msg.password !== roomState.password) {
-      localBus.postMessage({ type: "JOIN_DENIED", userId: msg.user.id, reason: "Incorrect Room Password!" });
-      return;
-    }
-    if (Object.keys(roomState.players).length >= 4) {
-      localBus.postMessage({ type: "JOIN_DENIED", userId: msg.user.id, reason: "Room is full (Max 4 players)." });
-      return;
-    }
-    roomState.requests = roomState.requests || {};
-    roomState.requests[msg.user.id] = msg.user;
-    playTone(660, 0.12);
-    publishRoomState(roomState);
-  }
-  if (msg.type === "JOIN_DENIED" && pendingJoinRoomId && msg.userId === profile.id) {
-    document.getElementById("joinStatusMsg").textContent = "❌ " + msg.reason;
-    document.getElementById("btnSendJoinReq").disabled = false;
-  }
-  if (msg.type === "ROOM_SYNC") {
-    if (pendingJoinRoomId && msg.room.id === pendingJoinRoomId && msg.room.players[profile.id]) {
-      pendingJoinRoomId = null;
-      isHost = false;
-      roomState = msg.room;
-      closeModals();
-      initVoicePeer();
-      showView("viewLobby");
-      renderLobby();
-    } else if (roomState && msg.room.id === roomState.id) {
-      if (!msg.room.players[profile.id]) {
-        alert("You were removed from the room by the Host.");
-        roomState = null;
-        goHome();
-        return;
-      }
-      const prevMatchId = roomState.match ? roomState.match.id : null;
-      roomState = msg.room;
-      renderLobby();
-      if (roomState.match && roomState.match.id !== prevMatchId && roomState.match.status === "playing") {
-        launchMultiplayerRound(roomState.match);
-      }
-      if (roomState.match && roomState.match.status === "playing") {
-        updateLiveProgressBars();
-      }
-    }
-  }
-  if (msg.type === "REACTION" && roomState && msg.roomId === roomState.id) {
-    showReactionToast(msg.sender, msg.emoji);
-  }
-  if (msg.type === "SABOTAGE_SHAKE" && roomState && msg.roomId === roomState.id && msg.fromId !== profile.id) {
-    triggerArenaShake(msg.fromName);
-  }
-};
-
-/* --- Create & Join Room Flows --- */
-function openCreateRoomModal() {
-  document.getElementById("createNameInput").value = profile.name;
-  document.getElementById("createPassInput").value = Math.floor(1000 + Math.random() * 9000);
-  document.getElementById("modalCreateRoom").classList.add("active");
-}
-function openJoinRoomModal(prefillId = "") {
-  document.getElementById("joinNameInput").value = profile.name;
-  document.getElementById("joinRoomIdInput").value = prefillId;
-  document.getElementById("joinRoomPassInput").value = "";
-  document.getElementById("joinStatusMsg").textContent = "";
-  document.getElementById("btnSendJoinReq").disabled = false;
-  document.getElementById("modalJoinRoom").classList.add("active");
-}
-function closeModals() {
-  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("active"));
-}
-
-function confirmCreateRoom() {
-  const name = document.getElementById("createNameInput").value.trim() || profile.name;
-  const pass = document.getElementById("createPassInput").value.trim() || "1234";
-  profile.name = name; saveProfile();
-
-  const roomId = Math.random().toString(36).substring(2, 6).toUpperCase();
-  isHost = true;
-  const newRoom = {
-    id: roomId,
-    password: pass,
-    hostId: profile.id,
-    settings: { game: "number", diff: "medium", format: 1, funMode: true },
-    players: {
-      [profile.id]: { id: profile.id, name: profile.name, ready: true, wins: 0, seriesPts: 0, progress: 0, timeMs: null }
-    },
-    requests: {},
-    chat: [{ sys: true, text: `${profile.name} created the room. Share ID & Password with friends!` }],
-    match: null
-  };
-  closeModals();
-  initVoicePeer();
-  if (useFirebase && db) attachFirebaseRoomListener(roomId);
-  publishRoomState(newRoom);
-  showView("viewLobby");
-}
-
-function requestJoinRoom() {
-  const name = document.getElementById("joinNameInput").value.trim() || profile.name;
-  const roomId = document.getElementById("joinRoomIdInput").value.trim().toUpperCase();
-  const pass = document.getElementById("joinRoomPassInput").value.trim();
-  if (!roomId || !pass) {
-    document.getElementById("joinStatusMsg").textContent = "Please enter both Room ID and Password.";
-    return;
-  }
-  profile.name = name; saveProfile();
-  pendingJoinRoomId = roomId;
-  document.getElementById("joinStatusMsg").textContent = "⏳ Waiting for Host approval...";
-  document.getElementById("btnSendJoinReq").disabled = true;
-
-  if (useFirebase && db) {
-    db.ref("rooms/" + roomId).once("value").then(snap => {
-      const r = snap.val();
-      if (!r) {
-        document.getElementById("joinStatusMsg").textContent = "❌ Room not found.";
-        document.getElementById("btnSendJoinReq").disabled = false;
-        return;
-      }
-      if (r.password !== pass) {
-        document.getElementById("joinStatusMsg").textContent = "❌ Wrong password!";
-        document.getElementById("btnSendJoinReq").disabled = false;
-        return;
-      }
-      db.ref(`rooms/${roomId}/requests/${profile.id}`).set({ id: profile.id, name: profile.name });
-      attachFirebaseRoomListener(roomId);
-    });
-  } else {
-    localBus.postMessage({
-      type: "JOIN_REQUEST",
-      roomId,
-      password: pass,
-      user: { id: profile.id, name: profile.name }
-    });
-  }
-}
-
-function attachFirebaseRoomListener(roomId) {
-  db.ref("rooms/" + roomId).on("value", snap => {
-    const data = snap.val();
-    if (!data) return;
-    if (pendingJoinRoomId === roomId && data.players && data.players[profile.id]) {
-      pendingJoinRoomId = null;
-      isHost = false;
-      roomState = data;
-      closeModals();
-      initVoicePeer();
-      showView("viewLobby");
-    }
-    if (roomState && roomState.id === roomId) {
-      const prevMatchId = roomState.match ? roomState.match.id : null;
-      roomState = data;
-      renderLobby();
-      if (roomState.match && roomState.match.id !== prevMatchId && roomState.match.status === "playing") {
-        launchMultiplayerRound(roomState.match);
-      }
-      if (roomState.match && roomState.match.status === "playing") {
-        updateLiveProgressBars();
-      }
-    }
-  });
-}
-
-function approveJoin(uid) {
-  if (!isHost || !roomState || !roomState.requests || !roomState.requests[uid]) return;
-  const u = roomState.requests[uid];
-  delete roomState.requests[uid];
-  roomState.players[uid] = { id: u.id, name: u.name, ready: false, wins: 0, seriesPts: 0, progress: 0, timeMs: null };
-  roomState.chat.push({ sys: true, text: `${u.name} was approved by Host and joined!` });
-  publishRoomState(roomState);
-}
-
-function rejectJoin(uid) {
-  if (!isHost || !roomState || !roomState.requests) return;
-  delete roomState.requests[uid];
-  publishRoomState(roomState);
-}
-
-function kickPlayer(uid) {
-  if (!isHost || !roomState || uid === profile.id) return;
-  const kickedName = roomState.players[uid]?.name || "Player";
-  delete roomState.players[uid];
-  roomState.chat.push({ sys: true, text: `${kickedName} was removed by Host.` });
-  publishRoomState(roomState);
-}
-
-function copyInviteLink() {
-  if (!roomState) return;
-  const url = `${window.location.origin}${window.location.pathname}?room=${roomState.id}`;
-  navigator.clipboard?.writeText(url);
-  showReactionToast("System", `Invite link copied! (Room: ${roomState.id})`);
-}
-
-function syncHostSettings() {
-  if (!isHost || !roomState) return;
-  roomState.settings = {
-    game: document.getElementById("hostGameSelect").value,
-    diff: document.getElementById("hostDiffSelect").value,
-    format: parseInt(document.getElementById("hostFormatSelect").value, 10),
-    funMode: document.getElementById("hostFunToggle").checked
-  };
-  publishRoomState(roomState);
-}
-
-function toggleGuestReady() {
-  if (isHost || !roomState || !roomState.players[profile.id]) return;
-  const me = roomState.players[profile.id];
-  me.ready = !me.ready;
-  publishRoomState(roomState);
-}
-
-function sendChat() {
-  const inp = document.getElementById("chatInput");
-  const txt = inp.value.trim();
-  if (!txt || !roomState) return;
-  inp.value = "";
-  roomState.chat = roomState.chat || [];
-  roomState.chat.push({ sender: profile.name, text: txt });
-  if (roomState.chat.length > 40) roomState.chat.shift();
-  publishRoomState(roomState);
-}
-
-function sendReaction(emoji) {
-  showReactionToast(profile.name, emoji);
-  playTone(540, 0.08);
-  if (roomState) {
-    localBus.postMessage({ type: "REACTION", roomId: roomState.id, sender: profile.name, emoji });
-  }
-}
-
-function showReactionToast(sender, emoji) {
-  const stage = document.getElementById("reactionStage");
-  const el = document.createElement("div");
-  el.className = "reaction-toast";
-  el.textContent = `${sender}: ${emoji}`;
-  stage.appendChild(el);
-  setTimeout(() => el.remove(), 2400);
-}
-
-function renderLobby() {
-  if (!roomState) return;
-  const players = Object.values(roomState.players || {});
-  document.getElementById("playerCount").textContent = players.length;
-
-  // Host vs Guest UI visibility
-  document.getElementById("hostSecretBox").style.display = isHost ? "flex" : "none";
-  document.getElementById("hostSettingsArea").style.display = isHost ? "block" : "none";
-  document.getElementById("guestControlsArea").style.display = isHost ? "none" : "block";
-
-  if (isHost) {
-    document.getElementById("dispRoomId").textContent = roomState.id;
-    document.getElementById("dispRoomPass").textContent = roomState.password;
-
-    const reqs = Object.values(roomState.requests || {});
-    const reqPanel = document.getElementById("joinRequestsPanel");
-    if (reqs.length > 0) {
-      reqPanel.style.display = "block";
-      document.getElementById("joinRequestsList").innerHTML = reqs.map(r => `
-        <div class="player-slot">
-          <div class="p-info"><div class="p-name">${r.name}</div><div class="p-meta">Wants to join</div></div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-green btn-sm" onclick="approveJoin('${r.id}')">Accept</button>
-            <button class="btn btn-red btn-sm" onclick="rejectJoin('${r.id}')">Reject</button>
-          </div>
-        </div>
-      `).join("");
-    } else {
-      reqPanel.style.display = "none";
-    }
-  } else {
-    const gameNames = { number: "Number Rush", memory: "Memory Rush", diff: "Find The Difference", reflex: "Reflex Rush", color: "Color Clash" };
-    document.getElementById("guestGamePreview").textContent = `${gameNames[roomState.settings.game]} (${roomState.settings.diff.toUpperCase()})`;
-    const me = roomState.players[profile.id];
-    const rBtn = document.getElementById("btnGuestReady");
-    rBtn.textContent = me?.ready ? "✅ Ready! (Tap to Unready)" : "⏳ Tap to Ready Up";
-    rBtn.className = me?.ready ? "btn btn-green" : "btn btn-gold";
-  }
-
-  const fmtLabel = roomState.settings.format === 1 ? "Single Match" : `Best of ${roomState.settings.format}`;
-  document.getElementById("lobbySeriesLabel").textContent = `${fmtLabel} • Fair Play Same Seed ${roomState.settings.funMode ? "• 🔥 Fun Shake ON" : ""}`;
-
-  // Determine Rivalry Crown Leader
-  const maxWins = Math.max(0, ...players.map(p => p.wins || 0));
-
-  document.getElementById("lobbyPlayersList").innerHTML = players.map(p => {
-    const isRoomHost = p.id === roomState.hostId;
-    const hasCrown = maxWins > 0 && (p.wins || 0) === maxWins;
-    return `
-      <div class="player-slot" id="slot_${p.id}">
-        <div class="avatar-ring">${p.name.slice(0,2).toUpperCase()}</div>
-        <div class="p-info">
-          <div class="p-name">
-            ${hasCrown ? "👑 " : ""}${p.name}
-            ${isRoomHost ? '<span class="badge-host">HOST</span>' : ""}
-          </div>
-          <div class="p-meta">Session Wins: ${p.wins || 0}</div>
-        </div>
-        <div>
-          ${isRoomHost ? '<span class="badge-ready">● Host</span>' : (p.ready ? '<span class="badge-ready">✅ Ready</span>' : '<span class="badge-wait">⏳ Waiting</span>')}
-          ${isHost && !isRoomHost ? `<button class="btn btn-red btn-sm" style="margin-left:6px;padding:4px 8px;" onclick="kickPlayer('${p.id}')">✕</button>` : ""}
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  // Render Chat
-  const chatBox = document.getElementById("chatBox");
-  chatBox.innerHTML = (roomState.chat || []).map(c =>
-    c.sys ? `<div class="chat-sys">${c.text}</div>` : `<div class="chat-msg"><strong>${c.sender}:</strong> ${c.text}</div>`
-  ).join("");
-  chatBox.scrollTop = chatBox.scrollHeight;
-}
-
-function leaveRoom() {
-  if (roomState && roomState.players[profile.id]) {
-    delete roomState.players[profile.id];
-    roomState.chat.push({ sys: true, text: `${profile.name} left the room.` });
-    publishRoomState(roomState);
-  }
-  roomState = null; isHost = false;
-  goHome();
-}
-
-/* ============================================================================
-   6. MATCH LAUNCHER (SOLO + MULTIPLAYER SAME-SEED ENGINE)
-   ============================================================================ */
 let activeMatch = null;
 let gameTimerInterval = null;
 let gameStartTime = 0;
+let pausedAccumMs = 0;
+let pauseStartedAt = 0;
+let isPaused = false;
+let matchSubmitted = false;
 
-function showView(id) {
-  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
-function goHome() {
-  clearInterval(gameTimerInterval);
-  activeMatch = null;
-  showView("viewHome");
-}
-
-function startSoloGame(game, diff) {
+function startSoloGame(game, diff, isDaily = false) {
   const seed = Math.floor(Math.random() * 999999);
-  launchMatch({ id: "solo_" + seed, mode: "solo", game, diff, seed, funMode: false });
+  launchMatch({ id: "solo_" + seed, mode: "solo", game, diff, seed, isDaily, funMode: false });
+}
+
+function restartCurrentSolo() {
+  if (!activeMatch || activeMatch.mode !== "solo") return;
+  togglePauseGame(true);
+  startSoloGame(activeMatch.game, activeMatch.diff, activeMatch.isDaily);
 }
 
 function hostStartMatch() {
   if (!isHost || !roomState) return;
-  const players = Object.values(roomState.players);
-  const notReady = players.filter(p => p.id !== roomState.hostId && !p.ready);
-  if (notReady.length > 0) {
-    alert("Wait for all friends to tap Ready first!");
+  const players = Object.values(roomState.players || {});
+  const unready = players.filter(p => p.id !== roomState.hostId && !p.ready);
+  if (unready.length > 0) {
+    alert("All friends must tap Ready before starting!");
     return;
   }
   players.forEach(p => { p.progress = 0; p.timeMs = null; });
@@ -1230,22 +1931,23 @@ function hostStartMatch() {
     funMode: roomState.settings.funMode,
     status: "playing"
   };
-  publishRoomState(roomState);
-  launchMultiplayerRound(roomState.match);
-}
-
-function launchMultiplayerRound(matchObj) {
-  launchMatch(matchObj);
+  pushRoomUpdate();
+  launchMatch(roomState.match);
 }
 
 function launchMatch(matchObj) {
   activeMatch = matchObj;
+  isPaused = false;
+  pausedAccumMs = 0;
+  matchSubmitted = false;
+  document.getElementById("pauseOverlay").classList.remove("active");
   showView("viewGame");
+
   const isMulti = matchObj.mode === "multi";
+  document.getElementById("btnPauseGame").style.display = isMulti ? "none" : "inline-flex";
   document.getElementById("liveProgressBars").style.display = isMulti ? "grid" : "none";
   if (isMulti) updateLiveProgressBars();
 
-  // Synchronized 3-2-1-GO Countdown
   const overlay = document.getElementById("countdownOverlay");
   const cNum = document.getElementById("countdownNum");
   const cLbl = document.getElementById("countdownLabel");
@@ -1253,48 +1955,87 @@ function launchMatch(matchObj) {
   cLbl.textContent = isMulti ? "SAME SEED SYNC • GET READY!" : "GET READY!";
   let step = 3;
   cNum.textContent = step;
-  playTone(440, 0.12);
+  playSfx("count");
 
   const cdInt = setInterval(() => {
     step--;
     if (step > 0) {
       cNum.textContent = step;
-      playTone(440, 0.12);
+      playSfx("count");
     } else if (step === 0) {
       cNum.textContent = "GO!";
-      playTone(880, 0.22);
+      playSfx("go");
     } else {
       clearInterval(cdInt);
       overlay.classList.remove("active");
       beginGameEngine(matchObj);
     }
-  }, 650);
+  }, 620);
+}
+
+function togglePauseGame(forceUnpause = false) {
+  if (!activeMatch || activeMatch.mode === "multi") return;
+  if (forceUnpause || isPaused) {
+    if (isPaused) pausedAccumMs += (performance.now() - pauseStartedAt);
+    isPaused = false;
+    document.getElementById("pauseOverlay").classList.remove("active");
+  } else {
+    isPaused = true;
+    pauseStartedAt = performance.now();
+    document.getElementById("pauseOverlay").classList.add("active");
+  }
+}
+
+function getActiveElapsedMs() {
+  return performance.now() - gameStartTime - pausedAccumMs;
 }
 
 function updateLiveProgressBars() {
   if (!roomState) return;
-  const players = Object.values(roomState.players || {});
-  document.getElementById("liveProgressBars").innerHTML = players.map(p => `
-    <div class="prog-card">
-      <div class="prog-top">
-        <span>${p.name}</span>
-        <span style="color:var(--gold-bright);">${p.timeMs ? (p.timeMs/1000).toFixed(2)+"s ✅" : (p.progress||0)+"%"}</span>
-      </div>
-      <div class="prog-track"><div class="prog-fill" style="width:${p.progress||0}%;"></div></div>
-    </div>
-  `).join("");
+  const container = document.getElementById("liveProgressBars");
+  container.innerHTML = "";
+  Object.values(roomState.players || {}).forEach(p => {
+    const card = document.createElement("div");
+    card.className = "prog-card";
+    const top = document.createElement("div");
+    top.className = "prog-top";
+    const nm = document.createElement("span");
+    nm.textContent = `${p.avatar || "🎮"} ${sanitizeText(p.name, 14)}`;
+    const val = document.createElement("span");
+    val.style.color = "var(--gold-bright)";
+    val.textContent = p.timeMs ? `${(p.timeMs / 1000).toFixed(2)}s ✅` : `${p.progress || 0}%`;
+    top.append(nm, val);
+
+    const track = document.createElement("div");
+    track.className = "prog-track";
+    const fill = document.createElement("div");
+    fill.className = "prog-fill";
+    fill.style.width = `${p.progress || 0}%`;
+    track.appendChild(fill);
+    card.append(top, track);
+    container.appendChild(card);
+  });
 }
 
+let lastProgressPush = 0;
 function reportProgress(pct, streak = 0) {
   if (!activeMatch || activeMatch.mode !== "multi" || !roomState) return;
-  const me = roomState.players[profile.id];
-  if (me) {
-    me.progress = Math.min(100, Math.round(pct));
-    publishRoomState(roomState);
-    updateLiveProgressBars();
+  const me = roomState.players?.[currentUid];
+  if (!me) return;
+  me.progress = Math.min(100, Math.round(pct));
+  updateLiveProgressBars();
+
+  const now = Date.now();
+  if (now - lastProgressPush > 220 || me.progress >= 100) {
+    lastProgressPush = now;
+    if (firebaseReady && roomRef) {
+      roomRef.child(`players/${currentUid}/progress`).set(me.progress);
+    } else {
+      pushRoomUpdate();
+    }
   }
   if (activeMatch.funMode && streak > 0 && streak % 10 === 0) {
-    localBus.postMessage({ type: "SABOTAGE_SHAKE", roomId: roomState.id, fromId: profile.id, fromName: profile.name });
+    localBus.postMessage({ type: "SHAKE", roomId: roomState.id, fromUid: currentUid, fromName: profile.name });
   }
 }
 
@@ -1303,24 +2044,23 @@ function triggerArenaShake(fromName) {
   arena.classList.remove("shake");
   void arena.offsetWidth;
   arena.classList.add("shake");
-  showReactionToast("🔥 ON FIRE!", `${fromName} hit a 10x streak!`);
+  showReactionToast("🔥 ON FIRE!", `${sanitizeText(fromName, 14)} hit a 10x streak!`);
 }
 
 function abortGame() {
   clearInterval(gameTimerInterval);
+  activeMatch = null;
   if (roomState) showView("viewLobby");
-  else goHome();
+  else switchTab("home");
 }
 
-/* ============================================================================
-   7. ALL 5 SEEDED BRAIN MINI-GAMES
-   ============================================================================ */
 function beginGameEngine(m) {
   clearInterval(gameTimerInterval);
   gameStartTime = performance.now();
+  pausedAccumMs = 0;
   const timerEl = document.getElementById("hudTimer");
   gameTimerInterval = setInterval(() => {
-    timerEl.textContent = ((performance.now() - gameStartTime) / 1000).toFixed(2) + "s";
+    if (!isPaused) timerEl.textContent = (getActiveElapsedMs() / 1000).toFixed(2) + "s";
   }, 50);
 
   const rng = mulberry32(m.seed);
@@ -1334,13 +2074,14 @@ function beginGameEngine(m) {
   else if (m.game === "color") runColorClash(m, rng, board);
 }
 
-/* --- GAME 1: NUMBER RUSH --- */
+/* --- 1. NUMBER RUSH --- */
 function runNumberRush(m, rng, board) {
   const total = m.diff === "easy" ? 25 : m.diff === "medium" ? 40 : 60;
-  const cols = m.diff === "easy" ? 5 : m.diff === "medium" ? 5 : 6;
+  const cols = m.diff === "hard" ? 6 : 5;
   document.getElementById("hudTitle").textContent = "🔢 NUMBER RUSH";
+  document.getElementById("gameInstructionBar").textContent = `Tap numbers in ascending order from 1 to ${total}!`;
   let target = 1, streak = 0;
-  document.getElementById("hudStatus").textContent = `Tap: 1 / ${total}`;
+  document.getElementById("hudStatus").textContent = `Next: 1 / ${total}`;
 
   const nums = seededShuffle(Array.from({ length: total }, (_, i) => i + 1), rng);
   const grid = document.createElement("div");
@@ -1348,24 +2089,23 @@ function runNumberRush(m, rng, board) {
   grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
 
   nums.forEach(n => {
-    const tile = document.createElement("div");
+    const tile = document.createElement("button");
+    tile.type = "button";
     tile.className = "tile";
     tile.textContent = n;
     tile.onclick = () => {
+      if (isPaused || matchSubmitted) return;
       if (n === target) {
         tile.classList.add("done");
-        playTone(320 + target * 12, 0.06);
+        playSfx("good");
         target++; streak++;
         reportProgress(((target - 1) / total) * 100, streak);
-        if (target > total) {
-          finishMatch(performance.now() - gameStartTime);
-        } else {
-          document.getElementById("hudStatus").textContent = `Tap: ${target} / ${total}`;
-        }
+        if (target > total) finishMatch(getActiveElapsedMs());
+        else document.getElementById("hudStatus").textContent = `Next: ${target} / ${total}`;
       } else if (n > target) {
         streak = 0;
         tile.classList.add("wrong");
-        playTone(150, 0.12, "sawtooth");
+        playSfx("bad");
         setTimeout(() => tile.classList.remove("wrong"), 220);
       }
     };
@@ -1374,42 +2114,40 @@ function runNumberRush(m, rng, board) {
   board.appendChild(grid);
 }
 
-/* --- GAME 2: MEMORY RUSH --- */
+/* --- 2. MEMORY RUSH --- */
 function runMemoryRush(m, rng, board) {
   const rounds = m.diff === "easy" ? 4 : m.diff === "medium" ? 6 : 8;
   document.getElementById("hudTitle").textContent = "🧠 MEMORY RUSH";
+  document.getElementById("gameInstructionBar").textContent = "Watch the golden tile pattern, then repeat it in the exact order!";
   let curRound = 1, userIdx = 0, locked = true;
   const seq = Array.from({ length: rounds + 2 }, () => Math.floor(rng() * 9));
 
   const grid = document.createElement("div");
   grid.className = "num-grid";
   grid.style.gridTemplateColumns = "repeat(3, 1fr)";
-  grid.style.maxWidth = "300px";
+  grid.style.maxWidth = "310px";
   const tiles = [];
 
   for (let i = 0; i < 9; i++) {
-    const t = document.createElement("div");
+    const t = document.createElement("button");
+    t.type = "button";
     t.className = "tile";
     t.textContent = "•";
     t.onclick = () => {
-      if (locked) return;
+      if (locked || isPaused || matchSubmitted) return;
       if (i === seq[userIdx]) {
         t.classList.add("lit");
-        playTone(400 + i * 40, 0.08);
+        playSfx("good");
         setTimeout(() => t.classList.remove("lit"), 180);
         userIdx++;
         if (userIdx === curRound + 2) {
           reportProgress((curRound / rounds) * 100, curRound * 5);
-          if (curRound >= rounds) {
-            finishMatch(performance.now() - gameStartTime);
-          } else {
-            curRound++;
-            playSequence();
-          }
+          if (curRound >= rounds) finishMatch(getActiveElapsedMs());
+          else { curRound++; playSequence(); }
         }
       } else {
         t.classList.add("wrong");
-        playTone(140, 0.18, "sawtooth");
+        playSfx("bad");
         setTimeout(() => t.classList.remove("wrong"), 250);
         userIdx = 0;
         playSequence();
@@ -1424,31 +2162,33 @@ function runMemoryRush(m, rng, board) {
     locked = true;
     userIdx = 0;
     const len = curRound + 2;
-    document.getElementById("hudStatus").textContent = `Watch Pattern (${curRound}/${rounds})`;
+    document.getElementById("hudStatus").textContent = `Watch (${curRound}/${rounds})`;
     let step = 0;
     const iv = setInterval(() => {
+      if (isPaused) return;
       if (step >= len) {
         clearInterval(iv);
         locked = false;
-        document.getElementById("hudStatus").textContent = `Repeat Pattern (${curRound}/${rounds})`;
+        document.getElementById("hudStatus").textContent = `Repeat (${curRound}/${rounds})`;
         return;
       }
       const idx = seq[step];
       tiles[idx].classList.add("lit");
-      playTone(400 + idx * 40, 0.14);
-      setTimeout(() => tiles[idx].classList.remove("lit"), 280);
+      playTone(420 + idx * 45, 0.13);
+      setTimeout(() => tiles[idx].classList.remove("lit"), 260);
       step++;
-    }, 450);
+    }, 430);
   }
   playSequence();
 }
 
-/* --- GAME 3: FIND THE DIFFERENCE --- */
+/* --- 3. FIND THE DIFFERENCE --- */
 function runFindDiff(m, rng, board) {
   const totalRounds = m.diff === "easy" ? 6 : m.diff === "medium" ? 10 : 14;
   const gridSize = m.diff === "easy" ? 4 : m.diff === "medium" ? 5 : 6;
-  const pairs = [["😀","😃"],["🍎","🍅"],["⚽","🏀"],["🔒","🔓"],["⭐","🌟"],["💎","🔷"],["🍀","🌿"],["🐱","🐯"]];
+  const pairs = [["😀","😃"],["🍎","🍅"],["⚽","🏀"],["🔒","🔓"],["⭐","🌟"],["💎","🔷"],["🍀","🌿"],["🐱","🐯"],["🌙","🌛"],["🎈","🪀"]];
   document.getElementById("hudTitle").textContent = "👁️ FIND THE DIFFERENCE";
+  document.getElementById("gameInstructionBar").textContent = "Tap the ONE symbol that looks slightly different from the rest!";
   let round = 1;
 
   function renderStage() {
@@ -1461,19 +2201,21 @@ function runFindDiff(m, rng, board) {
     grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
 
     for (let i = 0; i < gridSize * gridSize; i++) {
-      const t = document.createElement("div");
+      const t = document.createElement("button");
+      t.type = "button";
       t.className = "tile";
-      t.style.fontSize = "22px";
+      t.style.fontSize = "clamp(18px, 4.5vw, 24px)";
       t.textContent = i === oddIdx ? pair[1] : pair[0];
       t.onclick = () => {
+        if (isPaused || matchSubmitted) return;
         if (i === oddIdx) {
-          playTone(620, 0.08);
+          playSfx("good");
           reportProgress((round / totalRounds) * 100, round * 5);
-          if (round >= totalRounds) finishMatch(performance.now() - gameStartTime);
+          if (round >= totalRounds) finishMatch(getActiveElapsedMs());
           else { round++; renderStage(); }
         } else {
           t.classList.add("wrong");
-          playTone(150, 0.12, "sawtooth");
+          playSfx("bad");
           setTimeout(() => t.classList.remove("wrong"), 220);
         }
       };
@@ -1484,14 +2226,16 @@ function runFindDiff(m, rng, board) {
   renderStage();
 }
 
-/* --- GAME 4: REFLEX RUSH --- */
+/* --- 4. REFLEX RUSH --- */
 function runReflexRush(m, rng, board) {
   const total = m.diff === "easy" ? 3 : m.diff === "medium" ? 5 : 7;
   document.getElementById("hudTitle").textContent = "⚡ REFLEX RUSH";
+  document.getElementById("gameInstructionBar").textContent = "Hold steady—tap the box the instant it turns GOLD!";
   let round = 1, state = "wait", flashTime = 0, totalReaction = 0, timeoutId = null;
 
-  const pad = document.createElement("div");
-  pad.style.cssText = "width:100%;max-width:420px;height:240px;border-radius:18px;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;cursor:pointer;text-align:center;padding:20px;border:2px solid var(--border);";
+  const pad = document.createElement("button");
+  pad.type = "button";
+  pad.style.cssText = "width:100%;max-width:440px;height:250px;border-radius:18px;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;cursor:pointer;text-align:center;padding:20px;border:2px solid var(--border);";
   board.appendChild(pad);
 
   function armPad() {
@@ -1500,41 +2244,39 @@ function runReflexRush(m, rng, board) {
     pad.style.background = "var(--card-2)";
     pad.style.color = "var(--muted)";
     pad.textContent = "WAIT FOR GOLD...";
-    const delay = 1100 + Math.floor(rng() * 2200);
+    const delay = 1000 + Math.floor(rng() * 2200);
     timeoutId = setTimeout(() => {
+      if (isPaused) { armPad(); return; }
       state = "go";
       flashTime = performance.now();
       pad.style.background = "var(--gold-bright)";
       pad.style.color = "#09090d";
       pad.textContent = "TAP NOW!";
-      playTone(760, 0.08);
+      playSfx("good");
     }, delay);
   }
 
   pad.onclick = () => {
+    if (isPaused || matchSubmitted) return;
     if (state === "wait") {
       clearTimeout(timeoutId);
       pad.style.background = "var(--red)";
       pad.style.color = "#fff";
       pad.textContent = "TOO EARLY! Retrying...";
-      playTone(140, 0.18, "sawtooth");
-      setTimeout(armPad, 750);
+      playSfx("bad");
+      setTimeout(armPad, 700);
     } else if (state === "go") {
       const rt = performance.now() - flashTime;
       totalReaction += rt;
       reportProgress((round / total) * 100);
-      if (round >= total) {
-        finishMatch(totalReaction);
-      } else {
-        round++;
-        armPad();
-      }
+      if (round >= total) finishMatch(totalReaction);
+      else { round++; armPad(); }
     }
   };
   armPad();
 }
 
-/* --- GAME 5: COLOR CLASH --- */
+/* --- 5. COLOR CLASH --- */
 function runColorClash(m, rng, board) {
   const total = m.diff === "easy" ? 10 : m.diff === "medium" ? 15 : 20;
   const colors = [
@@ -1544,6 +2286,7 @@ function runColorClash(m, rng, board) {
     { name: "BLUE", hex: "#4da6ff" }
   ];
   document.getElementById("hudTitle").textContent = "🎨 COLOR CLASH";
+  document.getElementById("gameInstructionBar").textContent = "Tap the INK COLOR of the word below (ignore what the word spells)!";
   let q = 1, streak = 0;
 
   function renderQ() {
@@ -1553,29 +2296,33 @@ function runColorClash(m, rng, board) {
     const inkObj = colors[Math.floor(rng() * colors.length)];
 
     const prompt = document.createElement("div");
-    prompt.style.cssText = "text-align:center;margin-bottom:22px;";
-    prompt.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">TAP THE INK COLOR (NOT THE WORD!)</div>
-      <div style="font-family:'Orbitron',sans-serif;font-size:44px;font-weight:900;color:${inkObj.hex};">${wordObj.name}</div>`;
+    prompt.style.cssText = "text-align:center;margin:10px 0 24px;";
+    const wordEl = document.createElement("div");
+    wordEl.style.cssText = `font-family:'Orbitron',sans-serif;font-size:46px;font-weight:900;color:${inkObj.hex};`;
+    wordEl.textContent = wordObj.name;
+    prompt.appendChild(wordEl);
     board.appendChild(prompt);
 
     const row = document.createElement("div");
-    row.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px;";
+    row.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:380px;";
     seededShuffle(colors, rng).forEach(c => {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "btn btn-dark";
       btn.style.padding = "16px";
       btn.style.fontSize = "15px";
       btn.textContent = c.name;
       btn.onclick = () => {
+        if (isPaused || matchSubmitted) return;
         if (c.name === inkObj.name) {
-          playTone(580, 0.07);
+          playSfx("good");
           streak++;
           reportProgress((q / total) * 100, streak);
-          if (q >= total) finishMatch(performance.now() - gameStartTime);
+          if (q >= total) finishMatch(getActiveElapsedMs());
           else { q++; renderQ(); }
         } else {
           streak = 0;
-          playTone(150, 0.14, "sawtooth");
+          playSfx("bad");
           btn.style.borderColor = "var(--red)";
         }
       };
@@ -1587,62 +2334,86 @@ function runColorClash(m, rng, board) {
 }
 
 /* ============================================================================
-   8. MATCH COMPLETION, PHOTO FINISH & PODIUM
+   8. RESULTS, PHOTO FINISH & PODIUM
    ============================================================================ */
 function finishMatch(elapsedMs) {
+  if (matchSubmitted) return;
+  matchSubmitted = true;
   clearInterval(gameTimerInterval);
-  playTone(880, 0.25);
-  const xpEarned = 60;
-  profile.xp += xpEarned;
-  saveProfile();
+  playSfx("win");
 
+  const finalMs = Math.max(650, Math.round(elapsedMs));
   showView("viewResult");
+
   const photoBanner = document.getElementById("photoFinishBanner");
   const podium = document.getElementById("podiumContainer");
   const actions = document.getElementById("resultActions");
   const emojiBar = document.getElementById("resultEmojiBar");
 
   if (!activeMatch || activeMatch.mode === "solo") {
+    const xp = awardXPAndRecord({
+      game: activeMatch.game, diff: activeMatch.diff,
+      elapsedMs: finalMs, mode: "solo", won: true, isDaily: !!activeMatch.isDaily
+    });
     photoBanner.style.display = "none";
     emojiBar.style.display = "none";
-    document.getElementById("resultHeadline").textContent = `${(elapsedMs / 1000).toFixed(2)}s`;
-    document.getElementById("resultSub").textContent = `Solo Run Complete • +${xpEarned} XP`;
+    document.getElementById("resultHeadline").textContent = `${(finalMs / 1000).toFixed(2)}s`;
+    document.getElementById("resultSub").textContent = `Solo Run Complete • +${xp} XP Earned`;
     podium.innerHTML = "";
-    actions.innerHTML = `
-      <button class="btn btn-gold" onclick="startSoloGame('${activeMatch.game}', '${activeMatch.diff}')">🔄 Play Again</button>
-      <button class="btn btn-dark" onclick="goHome()">🏠 Home</button>
-    `;
+    actions.innerHTML = "";
+
+    const replayBtn = document.createElement("button");
+    replayBtn.className = "btn btn-gold"; replayBtn.textContent = "🔄 Play Again";
+    replayBtn.onclick = () => startSoloGame(activeMatch.game, activeMatch.diff, false);
+
+    const homeBtn = document.createElement("button");
+    homeBtn.className = "btn btn-dark"; homeBtn.textContent = "🏠 Back to Arcade";
+    homeBtn.onclick = () => switchTab("home");
+
+    actions.append(replayBtn, homeBtn);
     return;
   }
 
-  // Multiplayer Room Finish
+  // Multiplayer Finish
   emojiBar.style.display = "flex";
-  if (roomState && roomState.players[profile.id]) {
-    roomState.players[profile.id].progress = 100;
-    roomState.players[profile.id].timeMs = Math.round(elapsedMs);
-    publishRoomState(roomState);
+  if (roomState?.players?.[currentUid]) {
+    roomState.players[currentUid].progress = 100;
+    roomState.players[currentUid].timeMs = finalMs;
+    if (firebaseReady && roomRef) {
+      roomRef.child(`players/${currentUid}`).update({ progress: 100, timeMs: finalMs });
+    } else {
+      pushRoomUpdate();
+    }
   }
-
-  renderMultiplayerPodium(xpEarned);
+  renderMultiplayerPodium(finalMs);
 }
 
-function renderMultiplayerPodium(xpEarned) {
+let lastAwardedMultiMatchId = "";
+function renderMultiplayerPodium(myMsIfJustFinished) {
   if (!roomState) return;
   const players = Object.values(roomState.players || {});
-  const sorted = [...players].sort((a, b) => (a.timeMs || 999999) - (b.timeMs || 999999));
-
-  // Award session win to 1st finisher if everyone finished
+  const sorted = [...players].sort((a, b) => (a.timeMs || 9999999) - (b.timeMs || 9999999));
   const allFinished = sorted.every(p => p.timeMs != null);
-  if (allFinished && isHost && roomState.match && roomState.match.status === "playing") {
-    roomState.match.status = "finished";
-    const winner = sorted[0];
-    if (winner && roomState.players[winner.id]) {
-      roomState.players[winner.id].wins = (roomState.players[winner.id].wins || 0) + 1;
+
+  if (allFinished && roomState.match && lastAwardedMultiMatchId !== roomState.match.id) {
+    lastAwardedMultiMatchId = roomState.match.id;
+    const iWon = sorted[0]?.id === currentUid;
+    const myTime = roomState.players[currentUid]?.timeMs || myMsIfJustFinished || 5000;
+    const xp = awardXPAndRecord({
+      game: roomState.match.game, diff: roomState.match.diff,
+      elapsedMs: myTime, mode: "multi", won: iWon, isDaily: false
+    });
+    document.getElementById("resultSub").textContent = `Same-Seed Fair Play • +${xp} XP Earned`;
+
+    if (isHost && roomState.match.status === "playing") {
+      roomState.match.status = "finished";
+      if (sorted[0] && roomState.players[sorted[0].id]) {
+        roomState.players[sorted[0].id].wins = (roomState.players[sorted[0].id].wins || 0) + 1;
+      }
+      pushRoomUpdate();
     }
-    publishRoomState(roomState);
   }
 
-  // Check Photo Finish (< 500ms gap between 1st & 2nd)
   const photoBanner = document.getElementById("photoFinishBanner");
   if (sorted.length >= 2 && sorted[0].timeMs && sorted[1].timeMs && (sorted[1].timeMs - sorted[0].timeMs) < 500) {
     photoBanner.style.display = "inline-block";
@@ -1650,31 +2421,98 @@ function renderMultiplayerPodium(xpEarned) {
     photoBanner.style.display = "none";
   }
 
-  document.getElementById("resultHeadline").textContent = sorted[0]?.timeMs ? `🏆 ${sorted[0].name} Leads!` : "Match Results";
-  document.getElementById("resultSub").textContent = `Same-Seed Fair Play • +${xpEarned} XP`;
+  document.getElementById("resultHeadline").textContent = sorted[0]?.timeMs
+    ? `🏆 ${sanitizeText(sorted[0].name, 16)} ${allFinished ? "Wins!" : "Leads!"}`
+    : "Match Results";
 
+  const podium = document.getElementById("podiumContainer");
+  podium.innerHTML = "";
   const medals = ["🥇", "🥈", "🥉", "4️⃣"];
-  document.getElementById("podiumContainer").innerHTML = sorted.map((p, idx) => `
-    <div class="podium-row ${idx === 0 ? 'rank-1' : ''}">
-      <div><strong>${medals[idx] || "#"} ${p.name}</strong> <span style="font-size:11px;color:var(--muted);">(Wins: ${p.wins || 0})</span></div>
-      <div style="font-family:'Orbitron',sans-serif;color:var(--gold-bright);font-weight:800;">
-        ${p.timeMs ? (p.timeMs / 1000).toFixed(2) + "s" : `Racing (${p.progress || 0}%)...`}
-      </div>
-    </div>
-  `).join("");
+  sorted.forEach((p, idx) => {
+    const row = document.createElement("div");
+    row.className = "podium-row" + (idx === 0 ? " rank-1" : "");
+    const left = document.createElement("div");
+    left.textContent = `${medals[idx] || "#"} ${p.avatar || "🎮"} ${sanitizeText(p.name, 16)} (Wins: ${p.wins || 0})`;
+    const right = document.createElement("div");
+    right.style.fontFamily = "'Orbitron', sans-serif";
+    right.style.color = "var(--gold-bright)";
+    right.style.fontWeight = "800";
+    right.textContent = p.timeMs ? `${(p.timeMs / 1000).toFixed(2)}s` : `Racing (${p.progress || 0}%)...`;
+    row.append(left, right);
+    podium.appendChild(row);
+  });
 
-  document.getElementById("resultActions").innerHTML = isHost
-    ? `<button class="btn btn-gold" onclick="hostStartMatch()">⚡ Next Game (Instant)</button>
-       <button class="btn btn-dark" onclick="showView('viewLobby')">⚙️ Change Game / Lobby</button>`
-    : `<button class="btn btn-dark" onclick="showView('viewLobby')">🔙 Back to Room Lobby</button>`;
+  const actions = document.getElementById("resultActions");
+  actions.innerHTML = "";
+  if (isHost) {
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "btn btn-gold"; nextBtn.textContent = "⚡ Next Game (Instant)";
+    nextBtn.onclick = hostStartMatch;
+    const lobBtn = document.createElement("button");
+    lobBtn.className = "btn btn-dark"; lobBtn.textContent = "⚙️ Room Lobby";
+    lobBtn.onclick = () => showView("viewLobby");
+    actions.append(nextBtn, lobBtn);
+  } else {
+    const lobBtn = document.createElement("button");
+    lobBtn.className = "btn btn-dark"; lobBtn.textContent = "🔙 Back to Room Lobby";
+    lobBtn.onclick = () => showView("viewLobby");
+    actions.appendChild(lobBtn);
+  }
 }
 
-// Auto-open Join modal if opened via ?room=XXXX Invite Link
-window.addEventListener("DOMContentLoaded", () => {
+function openSetupGuideModal() {
+  playSfx("click");
+  document.getElementById("modalSetupGuide").classList.add("active");
+}
+
+/* ============================================================================
+   9. ONBOARDING & BOOTSTRAP
+   ============================================================================ */
+let selectedOnboardAvatar = profile.avatar || "🦊";
+function initOnboardingIfNeeded() {
+  if (profile.onboarded) return;
+  document.getElementById("onboardNameInput").value = profile.name === "Player" ? "" : profile.name;
+  const picker = document.getElementById("onboardAvatarPicker");
+  picker.innerHTML = "";
+  AVATARS.forEach(av => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "av-opt" + (selectedOnboardAvatar === av ? " selected" : "");
+    el.textContent = av;
+    el.onclick = () => {
+      selectedOnboardAvatar = av;
+      picker.querySelectorAll(".av-opt").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+    };
+    picker.appendChild(el);
+  });
+  document.getElementById("modalOnboarding").classList.add("active");
+}
+
+function completeOnboarding() {
+  playSfx("click");
+  const nm = sanitizeText(document.getElementById("onboardNameInput").value, 16);
+  profile.name = nm.length >= 2 ? nm : "Player";
+  profile.avatar = selectedOnboardAvatar;
+  profile.onboarded = true;
+  saveProfile();
+  closeModals();
+  toggleMusicLoop();
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  saveProfile();
+  renderHomeCards();
+  updateDailyUI();
+  await initFirebaseBackend();
+  setTimeout(() => document.getElementById("bootSplash").classList.add("hidden"), 300);
+
   const params = new URLSearchParams(window.location.search);
   const inviteRoom = params.get("room");
   if (inviteRoom) {
-    openJoinRoomModal(inviteRoom.toUpperCase());
+    openJoinRoomModal(sanitizeText(inviteRoom, 6).toUpperCase());
+  } else {
+    initOnboardingIfNeeded();
   }
 });
 </script>
