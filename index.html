@@ -3839,9 +3839,6 @@ import {
   doc,
   getDoc,
   setDoc,
-  updateDoc,
-  deleteDoc,
-  deleteField,
   onSnapshot,
   collection,
   addDoc,
@@ -3850,6 +3847,11 @@ import {
   query,
   orderBy
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+import {
+  getFunctions,
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCah_M50sGiyBETtAT2SJb7LKFr2qi0CdQ",
@@ -3863,6 +3865,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const functions = getFunctions(app);
 const provider = new GoogleAuthProvider();
 
 let cloudReady = false;
@@ -4573,7 +4576,7 @@ window.memoryTileTap = index => {
 };
 
 // ============================================================================
-// PLAY WITH FRIENDS — REAL ONLINE MULTIPLAYER & PEERJS VOICE CHAT SYSTEM
+// PLAY WITH FRIENDS — ZERO-TRUST BACKEND MULTIPLAYER & VOICE CHAT SYSTEM
 // ============================================================================
 let pwfRoomId = null;
 let pwfRoomData = null;
@@ -4582,6 +4585,19 @@ let pwfHostPlainPassword = "";
 let pwfActiveMatchId = null;
 let pwfMatchFinishedReported = false;
 let pwfLastProgressPush = 0;
+
+// Cloud Function Callables (Server-Side Enforced Security)
+const fnCreateRoom = httpsCallable(functions, "pwfCreateRoom");
+const fnJoinRoom = httpsCallable(functions, "pwfJoinRoom");
+const fnUpdateSettings = httpsCallable(functions, "pwfUpdateSettings");
+const fnToggleReady = httpsCallable(functions, "pwfToggleReady");
+const fnStartMatch = httpsCallable(functions, "pwfStartMatch");
+const fnReportProgress = httpsCallable(functions, "pwfReportProgress");
+const fnSubmitResult = httpsCallable(functions, "pwfSubmitResult");
+const fnPostChat = httpsCallable(functions, "pwfPostChat");
+const fnKickPlayer = httpsCallable(functions, "pwfKickPlayer");
+const fnLeaveOrCloseRoom = httpsCallable(functions, "pwfLeaveOrCloseRoom");
+const fnReturnToLobby = httpsCallable(functions, "pwfReturnToLobby");
 
 // PeerJS Voice Chat State
 let pwfPeer = null;
@@ -4595,10 +4611,12 @@ function pwfSanitize(str, maxLen = 64) {
   return String(str || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
 }
 
-async function pwfHashPassword(plain) {
-  const bytes = new TextEncoder().encode("nr_room_salt_v1:" + plain);
-  const buf = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+function pwfFormatBackendError(err, fallback) {
+  const code = err?.code || "";
+  if (code.includes("not-found") || code.includes("unavailable") || code.includes("internal")) {
+    return "Multiplayer backend Cloud Functions are not deployed yet on Firebase project the-rush-game-67267. Deploy functions/index.js first.";
+  }
+  return err?.message ? err.message.replace(/^Firebase:\s*/i, "") : fallback;
 }
 
 async function pwfEnsureFirebaseAuth() {
@@ -4608,7 +4626,13 @@ async function pwfEnsureFirebaseAuth() {
 }
 
 window.pwfIsMatchActive = () => {
-  return Boolean(pwfRoomId && pwfRoomData && pwfRoomData.match && pwfRoomData.match.status === "playing" && pwfActiveMatchId === pwfRoomData.match.id);
+  return Boolean(
+    pwfRoomId &&
+    pwfRoomData &&
+    pwfRoomData.match &&
+    pwfRoomData.match.status === "playing" &&
+    pwfActiveMatchId === pwfRoomData.match.id
+  );
 };
 
 window.pwfGetRoomSeed = () => {
@@ -4653,7 +4677,7 @@ window.pwfCheckInviteUrl = () => {
   } catch (e) {}
 };
 
-// --- VOICE CHAT (PEERJS WEBRTC) ---
+// --- VOICE CHAT (PEERJS WEBRTC WITH ROOM TOKEN ISOLATION) ---
 function pwfCleanupVoice() {
   pwfAudioTimers.forEach(t => clearInterval(t));
   pwfAudioTimers.length = 0;
@@ -4692,13 +4716,24 @@ function pwfUpdateVoiceButtons() {
   if (hs) hs.textContent = pwfSpeakerOn ? "🔊 ON" : "🔇 OFF";
 }
 
+function pwfBuildPeerId(uid) {
+  const token = pwfSanitize(pwfRoomData?.voiceToken || "v1", 24);
+  return `nr_${pwfRoomId}_${token}_${uid}`;
+}
+
 function pwfInitPeer(uid) {
-  if (pwfPeer || typeof Peer === "undefined") return;
+  if (pwfPeer || typeof Peer === "undefined" || !pwfRoomId) return;
   try {
-    pwfPeer = new Peer("nr_room_" + pwfRoomId + "_" + uid);
+    const token = pwfSanitize(pwfRoomData?.voiceToken || "v1", 24);
+    const prefix = `nr_${pwfRoomId}_${token}_`;
+    pwfPeer = new Peer(prefix + uid);
     pwfPeer.on("call", call => {
-      // Security: Only accept calls from players currently inside this exact room
-      const callerUid = call.peer.replace("nr_room_" + pwfRoomId + "_", "");
+      // Security: Only accept calls bearing the secret room voiceToken from an active room member
+      if (!call.peer || !call.peer.startsWith(prefix)) {
+        call.close();
+        return;
+      }
+      const callerUid = call.peer.slice(prefix.length);
       if (!pwfRoomData || !pwfRoomData.players || !pwfRoomData.players[callerUid]) {
         call.close();
         return;
@@ -4766,13 +4801,13 @@ window.pwfToggleMic = async () => {
       if (pwfPeer && pwfRoomData && pwfRoomData.players) {
         Object.keys(pwfRoomData.players).forEach(pid => {
           if (pid !== myUid) {
-            const call = pwfPeer.call("nr_room_" + pwfRoomId + "_" + pid, pwfLocalStream);
+            const call = pwfPeer.call(pwfBuildPeerId(pid), pwfLocalStream);
             if (call) pwfAttachRemoteCall(call, pid);
           }
         });
       }
-      if (myUid && pwfRoomId) {
-        updateDoc(doc(db, "rooms", pwfRoomId), { [`players.${myUid}.muted`]: false }).catch(() => {});
+      if (pwfRoomId) {
+        fnToggleReady({ roomId: pwfRoomId, muted: false }).catch(() => {});
       }
     } catch (err) {
       showToast("⚠️ Microphone permission denied. You can still listen & use Room Chat!");
@@ -4789,8 +4824,8 @@ window.pwfToggleMic = async () => {
     const myUid = auth.currentUser?.uid;
     const slot = myUid ? document.getElementById("pwf_slot_" + myUid) : null;
     if (slot) slot.classList.remove("speaking");
-    if (myUid && pwfRoomId) {
-      updateDoc(doc(db, "rooms", pwfRoomId), { [`players.${myUid}.muted`]: true }).catch(() => {});
+    if (pwfRoomId) {
+      fnToggleReady({ roomId: pwfRoomId, muted: true }).catch(() => {});
     }
   }
 };
@@ -4803,7 +4838,7 @@ window.pwfToggleSpeaker = () => {
   });
 };
 
-// --- CREATE & JOIN ROOMS ---
+// --- CREATE & JOIN ROOMS (SERVER-SIDE VERIFIED) ---
 window.pwfCreateRoom = async () => {
   const pass = pwfSanitize(document.getElementById("pwfCreatePassInput").value, 12);
   if (pass.length < 4) {
@@ -4817,46 +4852,23 @@ window.pwfCreateRoom = async () => {
   try {
     const user = await pwfEnsureFirebaseAuth();
     const gameData = window.nrGetGameData();
-    const roomId = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const passHash = await pwfHashPassword(pass);
+    const res = await fnCreateRoom({
+      password: pass,
+      name: pwfSanitize(gameData.name || "Player", 18),
+      avatar: pwfSanitize(gameData.avatar || "⚡", 8)
+    });
 
-    const newRoom = {
-      id: roomId,
-      passHash,
-      hostId: user.uid,
-      status: "lobby",
-      settings: { game: "number", diff: "easy" },
-      players: {
-        [user.uid]: {
-          uid: user.uid,
-          name: pwfSanitize(gameData.name || "Player", 18),
-          avatar: gameData.avatar || "⚡",
-          ready: true,
-          muted: true,
-          online: true,
-          score: 0,
-          progress: 0,
-          finished: false
-        }
-      },
-      chat: [
-        { sys: true, text: `${pwfSanitize(gameData.name || "Player", 18)} created the room.`, ts: Date.now() }
-      ],
-      match: null,
-      createdAt: Date.now()
-    };
-
-    await setDoc(doc(db, "rooms", roomId), newRoom);
+    const payload = res.data;
     pwfHostPlainPassword = pass;
-    pwfRoomId = roomId;
-    pwfRoomData = newRoom;
+    pwfRoomId = payload.roomId;
+    pwfRoomData = payload.room;
     closePlayWithFriendsModal();
     pwfInitPeer(user.uid);
-    pwfSubscribeRoom(roomId);
+    pwfSubscribeRoom(payload.roomId);
     show("friendsLobby");
   } catch (e) {
     console.error("Create Room Error:", e);
-    alert("Could not create room: " + (e.message || "Check Firebase Firestore rules & Anonymous Auth."));
+    alert(pwfFormatBackendError(e, "Could not create room."));
   } finally {
     btn.disabled = false;
     btn.textContent = "CREATE PRIVATE ROOM →";
@@ -4875,57 +4887,28 @@ window.pwfJoinRoom = async () => {
   }
 
   btn.disabled = true;
-  errEl.textContent = "Connecting to room...";
+  errEl.textContent = "Verifying room credentials...";
 
   try {
     const user = await pwfEnsureFirebaseAuth();
-    const snap = await getDoc(doc(db, "rooms", roomId));
-    if (!snap.exists()) {
-      errEl.textContent = "❌ Room not found. Check the Room ID.";
-      return;
-    }
-    const r = snap.data();
-    const passHash = await pwfHashPassword(pass);
-    if (r.passHash !== passHash) {
-      errEl.textContent = "❌ Incorrect room password.";
-      return;
-    }
-    const existingPlayers = r.players || {};
-    if (!existingPlayers[user.uid] && Object.keys(existingPlayers).length >= 4) {
-      errEl.textContent = "❌ Room is full (4/4 players).";
-      return;
-    }
-
     const gameData = window.nrGetGameData();
-    const myPlayerObj = {
-      uid: user.uid,
+    const res = await fnJoinRoom({
+      roomId,
+      password: pass,
       name: pwfSanitize(gameData.name || "Player", 18),
-      avatar: gameData.avatar || "⚡",
-      ready: false,
-      muted: true,
-      online: true,
-      score: 0,
-      progress: 0,
-      finished: false
-    };
-
-    const nextChat = Array.isArray(r.chat) ? r.chat.slice(-29) : [];
-    nextChat.push({ sys: true, text: `${myPlayerObj.name} joined the room!`, ts: Date.now() });
-
-    await updateDoc(doc(db, "rooms", roomId), {
-      [`players.${user.uid}`]: myPlayerObj,
-      chat: nextChat
+      avatar: pwfSanitize(gameData.avatar || "⚡", 8)
     });
 
     pwfHostPlainPassword = "";
     pwfRoomId = roomId;
+    pwfRoomData = res.data.room;
     closePlayWithFriendsModal();
     pwfInitPeer(user.uid);
     pwfSubscribeRoom(roomId);
     show("friendsLobby");
   } catch (e) {
     console.error("Join Room Error:", e);
-    errEl.textContent = "❌ Could not join room: " + (e.message || "Permission error.");
+    errEl.textContent = "❌ " + pwfFormatBackendError(e, "Could not join room.");
   } finally {
     btn.disabled = false;
   }
@@ -4944,7 +4927,7 @@ function pwfSubscribeRoom(roomId) {
     const dataObj = snap.data();
     const myUid = auth.currentUser?.uid;
 
-    // Verify player was not kicked by Host
+    // Verify player is still an authorized member of this room
     if (myUid && (!dataObj.players || !dataObj.players[myUid])) {
       showToast("You were removed from the room by the Host.");
       pwfResetClientRoomState();
@@ -4953,6 +4936,9 @@ function pwfSubscribeRoom(roomId) {
     }
 
     pwfRoomData = dataObj;
+    if (!pwfPeer && myUid && dataObj.voiceToken) {
+      pwfInitPeer(myUid);
+    }
     pwfRenderLobby();
     pwfRenderLiveHud();
 
@@ -5018,31 +5004,36 @@ window.pwfHostUpdateSettings = async () => {
   }
   diffWrap.classList.remove("hidden");
 
-  await updateDoc(doc(db, "rooms", pwfRoomId), {
-    settings: { game: gameKey, diff: diffSel.value }
-  }).catch(() => {});
+  try {
+    await fnUpdateSettings({
+      roomId: pwfRoomId,
+      game: gameKey,
+      diff: diffSel.value
+    });
+  } catch (e) {
+    showToast("❌ " + pwfFormatBackendError(e, "Failed to update settings."));
+  }
 };
 
 window.pwfToggleReady = async () => {
   const myUid = auth.currentUser?.uid;
   if (!pwfRoomId || !pwfRoomData?.players?.[myUid]) return;
   const nextReady = !pwfRoomData.players[myUid].ready;
-  await updateDoc(doc(db, "rooms", pwfRoomId), {
-    [`players.${myUid}.ready`]: nextReady
-  }).catch(() => {});
+  try {
+    await fnToggleReady({ roomId: pwfRoomId, ready: nextReady });
+  } catch (e) {
+    showToast("❌ " + pwfFormatBackendError(e, "Could not update ready status."));
+  }
 };
 
 window.pwfKickPlayer = async targetUid => {
   const myUid = auth.currentUser?.uid;
   if (!pwfRoomId || !pwfRoomData || pwfRoomData.hostId !== myUid || targetUid === myUid) return;
-  const targetName = pwfRoomData.players?.[targetUid]?.name || "Player";
-  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
-  nextChat.push({ sys: true, text: `${targetName} was removed by Host.`, ts: Date.now() });
-
-  await updateDoc(doc(db, "rooms", pwfRoomId), {
-    [`players.${targetUid}`]: deleteField(),
-    chat: nextChat
-  }).catch(() => {});
+  try {
+    await fnKickPlayer({ roomId: pwfRoomId, targetUid });
+  } catch (e) {
+    showToast("❌ " + pwfFormatBackendError(e, "Could not remove player."));
+  }
 };
 
 window.pwfHostCloseRoom = async () => {
@@ -5051,7 +5042,7 @@ window.pwfHostCloseRoom = async () => {
   if (!confirm("Close this room for all players?")) return;
   const idToClose = pwfRoomId;
   pwfResetClientRoomState();
-  await deleteDoc(doc(db, "rooms", idToClose)).catch(() => {});
+  await fnLeaveOrCloseRoom({ roomId: idToClose, closeRoom: true }).catch(() => {});
   show("home");
 };
 
@@ -5068,39 +5059,28 @@ window.pwfLeaveOrCloseRoom = async () => {
     return;
   }
   const idToLeave = pwfRoomId;
-  const myName = pwfRoomData.players?.[myUid]?.name || "Player";
-  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
-  nextChat.push({ sys: true, text: `${myName} left the room.`, ts: Date.now() });
-
   pwfResetClientRoomState();
-  if (myUid) {
-    await updateDoc(doc(db, "rooms", idToLeave), {
-      [`players.${myUid}`]: deleteField(),
-      chat: nextChat
-    }).catch(() => {});
-  }
+  await fnLeaveOrCloseRoom({ roomId: idToLeave, closeRoom: false }).catch(() => {});
   show("home");
 };
 
 window.pwfSendChat = async () => {
   const inp = document.getElementById("pwfChatInput");
   const text = pwfSanitize(inp.value, 100);
-  const myUid = auth.currentUser?.uid;
-  if (!text || !pwfRoomId || !pwfRoomData || !myUid) return;
+  if (!text || !pwfRoomId || !pwfRoomData) return;
   inp.value = "";
-  const sender = pwfRoomData.players?.[myUid]?.name || "Player";
-  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
-  nextChat.push({ sender, text, ts: Date.now() });
-  await updateDoc(doc(db, "rooms", pwfRoomId), { chat: nextChat }).catch(() => {});
+  try {
+    await fnPostChat({ roomId: pwfRoomId, text });
+  } catch (e) {
+    showToast("❌ " + pwfFormatBackendError(e, "Message failed."));
+  }
 };
 
 window.pwfSendReaction = async emoji => {
-  const myUid = auth.currentUser?.uid;
-  if (!pwfRoomId || !pwfRoomData || !myUid) return;
-  const sender = pwfRoomData.players?.[myUid]?.name || "Player";
-  const nextChat = Array.isArray(pwfRoomData.chat) ? pwfRoomData.chat.slice(-29) : [];
-  nextChat.push({ sender, text: emoji, ts: Date.now() });
-  await updateDoc(doc(db, "rooms", pwfRoomId), { chat: nextChat }).catch(() => {});
+  if (!pwfRoomId || !pwfRoomData) return;
+  try {
+    await fnPostChat({ roomId: pwfRoomId, text: emoji });
+  } catch (e) {}
 };
 
 function pwfRenderLobby() {
@@ -5213,38 +5193,19 @@ window.pwfHostStartGame = async () => {
   const myUid = auth.currentUser?.uid;
   if (!pwfRoomId || !pwfRoomData || pwfRoomData.hostId !== myUid) return;
 
-  const players = pwfRoomData.players || {};
-  const unready = Object.values(players).filter(p => p.uid !== pwfRoomData.hostId && !p.ready);
-  if (unready.length > 0) {
-    showToast("⏳ Wait for all friends in the room to tap Ready!");
-    return;
+  const btn = document.getElementById("pwfStartMatchBtn");
+  btn.disabled = true;
+  try {
+    const res = await fnStartMatch({ roomId: pwfRoomId });
+    const matchObj = res.data.match;
+    pwfActiveMatchId = matchObj.id;
+    pwfMatchFinishedReported = false;
+    pwfLaunchSyncedGame(matchObj);
+  } catch (e) {
+    showToast("⏳ " + pwfFormatBackendError(e, "Cannot start match yet."));
+  } finally {
+    btn.disabled = false;
   }
-
-  const resetUpdates = {};
-  Object.keys(players).forEach(uid => {
-    resetUpdates[`players.${uid}.score`] = 0;
-    resetUpdates[`players.${uid}.progress`] = 0;
-    resetUpdates[`players.${uid}.finished`] = false;
-  });
-
-  const matchObj = {
-    id: "m_" + Date.now(),
-    game: pwfRoomData.settings?.game || "number",
-    diff: pwfRoomData.settings?.diff || "easy",
-    seed: Math.floor(Math.random() * 999999) + 1,
-    status: "playing",
-    startedAt: Date.now()
-  };
-
-  pwfActiveMatchId = matchObj.id;
-  pwfMatchFinishedReported = false;
-
-  await updateDoc(doc(db, "rooms", pwfRoomId), {
-    ...resetUpdates,
-    match: matchObj
-  });
-
-  pwfLaunchSyncedGame(matchObj);
 };
 
 function pwfLaunchSyncedGame(matchObj) {
@@ -5309,30 +5270,38 @@ function pwfRenderLiveHud() {
 }
 
 window.pwfReportProgress = (score, pct) => {
-  const myUid = auth.currentUser?.uid;
-  if (!window.pwfIsMatchActive() || !myUid) return;
+  if (!window.pwfIsMatchActive()) return;
   const now = Date.now();
-  if (now - pwfLastProgressPush < 450) return;
+  if (now - pwfLastProgressPush < 650) return;
   pwfLastProgressPush = now;
-  updateDoc(doc(db, "rooms", pwfRoomId), {
-    [`players.${myUid}.score`]: Number(score) || 0,
-    [`players.${myUid}.progress`]: Math.min(100, Number(pct) || 0)
+  fnReportProgress({
+    roomId: pwfRoomId,
+    matchId: pwfActiveMatchId,
+    score: Number(score) || 0,
+    progress: Math.min(100, Math.max(0, Number(pct) || 0))
   }).catch(() => {});
 };
 
 window.pwfSubmitMatchResult = async finalScore => {
-  const myUid = auth.currentUser?.uid;
-  if (!pwfRoomId || !myUid || pwfMatchFinishedReported) return;
+  if (!pwfRoomId || pwfMatchFinishedReported) return;
   pwfMatchFinishedReported = true;
+  const matchIdToSubmit = pwfActiveMatchId;
 
   const hud = document.getElementById("pwfLiveMatchHud");
   if (hud) hud.classList.add("hidden");
 
-  await updateDoc(doc(db, "rooms", pwfRoomId), {
-    [`players.${myUid}.score`]: Number(finalScore) || 0,
-    [`players.${myUid}.progress`]: 100,
-    [`players.${myUid}.finished`]: true
-  }).catch(() => {});
+  try {
+    const res = await fnSubmitResult({
+      roomId: pwfRoomId,
+      matchId: matchIdToSubmit,
+      score: Number(finalScore) || 0
+    });
+    if (res?.data?.room) {
+      pwfRoomData = res.data.room;
+    }
+  } catch (e) {
+    showToast("⚠️ " + pwfFormatBackendError(e, "Score validation warning."));
+  }
 
   pwfRenderPodium();
   show("friendsResult");
@@ -5348,7 +5317,7 @@ function pwfRenderPodium() {
     ? `🏆 ${pwfSanitize(players[0].name, 18)} Wins!`
     : "⏳ Live Match Standings";
   document.getElementById("pwfResultSub").textContent = allDone
-    ? "All players finished! Return to lobby for the next game."
+    ? "Server-verified scores! Return to lobby for the next game."
     : "Waiting for remaining players to finish...";
 
   const list = document.getElementById("pwfPodiumList");
@@ -5374,9 +5343,7 @@ function pwfRenderPodium() {
 window.pwfReturnToLobby = async () => {
   const myUid = auth.currentUser?.uid;
   if (pwfRoomId && pwfRoomData && pwfRoomData.hostId === myUid) {
-    await updateDoc(doc(db, "rooms", pwfRoomId), {
-      "match.status": "finished"
-    }).catch(() => {});
+    await fnReturnToLobby({ roomId: pwfRoomId }).catch(() => {});
   }
   pwfActiveMatchId = null;
   show("friendsLobby");
