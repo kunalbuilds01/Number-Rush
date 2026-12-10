@@ -672,7 +672,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
         <p class="tiny muted" style="margin:0">Compete globally. Climb the rankings. Become a champion.</p>
       </div>
     </div>
-    <button class="btn" style="width:100%;margin-top:12px" onclick="if(!nrRequireLogin('🔒 Sign in to view the Global Leaderboard!')) return; show('leaderboard'); loadLeaderboard('xp')">VIEW GLOBAL TOP 100 →</button>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="show('leaderboard'); loadLeaderboard('xp')">VIEW GLOBAL TOP 100 →</button>
   </div>
 
   <div class="section between">
@@ -4080,7 +4080,6 @@ window.loadLeaderboard = async (mode = "xp") => {
     const listEl = document.getElementById("lbList");
     if (statusEl) statusEl.textContent = "Please sign in to view global rankings.";
     if (listEl) listEl.innerHTML = '<p class="muted tiny">Sign in to continue.</p>';
-    if (typeof openAuthPopup === "function") openAuthPopup();
     return;
   }
   const status = document.getElementById("lbStatus");
