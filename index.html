@@ -672,7 +672,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
         <p class="tiny muted" style="margin:0">Compete globally. Climb the rankings. Become a champion.</p>
       </div>
     </div>
-    <button class="btn" style="width:100%;margin-top:12px" onclick="show('leaderboard'); loadLeaderboard('xp')">VIEW GLOBAL TOP 100 →</button>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="show('leaderboard'); loadLeaderboard('xp')">VIEW GLOBAL TOP 10 →</button>
   </div>
 
   <div class="section between">
@@ -932,7 +932,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
 
   <div class="between section">
-    <h3>GLOBAL TOP 100</h3>
+    <h3>GLOBAL TOP 10</h3>
     <button class="btn secondary" style="width:auto" onclick="loadLeaderboard()">↻ Refresh</button>
   </div>
 
@@ -1702,7 +1702,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
       <button type="button" class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="closeAuthPopup()">✕</button>
     </div>
     <h2 class="gold" style="margin:6px 0">Save Your Progress</h2>
-    <p class="tiny muted">Sign in to sync your XP, 50-level progress, and compete on the Global Top 100 Leaderboard.</p>
+    <p class="tiny muted">Sign in to sync your XP, 50-level progress, and compete on the Global Top 10 Leaderboard.</p>
 
     <div id="popupIgBanner" class="card hidden" style="padding:12px;margin:10px 0;border:1px solid var(--gold);background:#241b0c">
       <div class="tiny gold" style="font-weight:800;margin-bottom:4px">📱 OPENED IN INSTAGRAM BROWSER</div>
@@ -4127,12 +4127,12 @@ window.loadLeaderboard = async (mode = "xp") => {
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[char]));
 
-    const top100 = players.slice(0, 100);
+    const top10 = players.slice(0, 10);
 
-    if (!top100.length) {
+    if (!top10.length) {
       list.innerHTML = '<p class="muted tiny">No players yet. Be the first!</p>';
     } else {
-      list.innerHTML = top100.map((player, index) => `
+      list.innerHTML = top10.map((player, index) => `
         <div class="between" style="padding:12px 8px;border-bottom:1px solid #292929;gap:8px">
           <div style="display:flex;align-items:center;gap:10px;min-width:0">
             <b class="gold">#${index + 1}</b>
@@ -4147,7 +4147,7 @@ window.loadLeaderboard = async (mode = "xp") => {
       `).join("");
     }
 
-    status.textContent = "Showing " + top100.length + " of " + players.length + " registered players";
+    status.textContent = "Showing " + top10.length + " of " + players.length + " registered players";
     document.getElementById("lbTabXP").className = mode === "xp" ? "btn" : "btn secondary";
     document.getElementById("lbTabScore").className = mode === "score" ? "btn" : "btn secondary";
     document.getElementById("lbTabGames").className = mode === "games" ? "btn" : "btn secondary";
