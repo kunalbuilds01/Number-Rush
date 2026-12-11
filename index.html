@@ -658,7 +658,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
     <div class="card" style="border:1px solid rgba(255,138,101,.45);background:linear-gradient(145deg,#261614,#121318)">
       <div class="tag" style="border-color:#ff8a65;color:#ffccbc">2 PLAYERS · 1 PHONE</div>
       <h3 style="margin:8px 0 4px">⚔️ 1v1 Pass & Play</h3>
-      <p class="tiny muted" style="margin-bottom:10px">Challenge a friend sitting next to you in a 30s Color Clash battle!</p>
+      <p class="tiny muted" style="margin-bottom:10px">Challenge a friend sitting next to you across all 5 games & difficulties!</p>
       <div class="tiny gold" style="margin-bottom:8px">HEAD-TO-HEAD DUEL</div>
       <button class="btn" style="width:100%" onclick="openPassAndPlaySetup()">Start 1v1 Duel →</button>
     </div>
@@ -844,7 +844,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   <div id="duelSetupBox" class="card">
     <div class="tag gold">LOCAL 2-PLAYER BATTLE</div>
     <h1 style="font-size:28px;margin:10px 0 6px">⚔️ 1v1 <span class="gold">Pass & Play</span></h1>
-    <p class="tiny muted">Both players play a 30-second Color Clash round on the same phone. Highest score wins!</p>
+    <p class="tiny muted">Pick any game & difficulty. Both players play back-to-back on this phone—highest score wins!</p>
 
     <div class="section">
       <label class="tiny">PLAYER 1 NAME</label>
@@ -854,6 +854,27 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
       <label class="tiny">PLAYER 2 NAME</label>
       <input class="field" id="duelP2Input" maxlength="14" value="Player 2" style="margin-top:5px">
     </div>
+
+    <div class="section">
+      <label class="tiny">SELECT GAME MODE FOR BOTH PLAYERS</label>
+      <select class="field" id="duelGameSelect" onchange="duelUpdateSettings()" style="margin-top:5px">
+        <option value="number">◉ Number Rush (1–40)</option>
+        <option value="memory">▦ Memory Rush</option>
+        <option value="reflex">🔨 Reflex Rush</option>
+        <option value="difference">🔍 Find The Difference</option>
+        <option value="clash">🎨 Color Clash</option>
+      </select>
+    </div>
+
+    <div class="section" id="duelDiffWrap">
+      <label class="tiny" id="duelDiffLabel">DIFFICULTY</label>
+      <select class="field" id="duelDiffSelect" style="margin-top:5px">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+
     <button class="btn" style="width:100%;padding:15px" onclick="beginDuelTurn(1)">START PLAYER 1 TURN →</button>
   </div>
 
@@ -2792,6 +2813,10 @@ function quitGame() {
   clearInterval(tick);
   tick = null;
   game = null;
+  if (duelState.active) {
+    handleDuelTurnComplete(0);
+    return;
+  }
   if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
     window.pwfSubmitMatchResult(0);
     return;
@@ -2830,6 +2855,10 @@ function finish() {
   $('rAccuracy').textContent = accuracy + '%';
   $('rXP').textContent = xp;
 
+  if (duelState.active) {
+    handleDuelTurnComplete(g.score);
+    return;
+  }
   if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
     window.pwfSubmitMatchResult(g.score);
     return;
@@ -2927,10 +2956,31 @@ let clashTargetKey = '';
 let clashRuleMode = 'INK';
 let clashButtonOrder = [];
 
-let duelState = { active: false, turn: 1, p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0 };
+let duelState = { active: false, turn: 1, game: 'number', diff: 'easy', p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0 };
+
+window.duelUpdateSettings = () => {
+  const gSel = $('duelGameSelect');
+  const dSel = $('duelDiffSelect');
+  const dLbl = $('duelDiffLabel');
+  if (!gSel || !dSel) return;
+
+  if (gSel.value === 'difference') {
+    dLbl.textContent = 'LEVEL (1–50)';
+    if (dSel.options.length !== 50) {
+      dSel.innerHTML = Array.from({ length: 50 }, (_, i) => `<option value="${i + 1}">Level ${i + 1}</option>`).join('');
+    }
+  } else {
+    dLbl.textContent = 'DIFFICULTY';
+    if (dSel.options.length !== 3) {
+      dSel.innerHTML = `<option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>`;
+    }
+  }
+};
 
 window.openPassAndPlaySetup = () => {
-  duelState = { active: false, turn: 1, p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0 };
+  duelState = { active: false, turn: 1, game: 'number', diff: 'easy', p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0 };
+  if ($('duelGameSelect')) $('duelGameSelect').value = 'number';
+  duelUpdateSettings();
   $('duelSetupBox').classList.remove('hidden');
   $('duelHandoffBox').classList.add('hidden');
   $('duelResultBox').classList.add('hidden');
@@ -2939,20 +2989,84 @@ window.openPassAndPlaySetup = () => {
 
 window.cancelDuel = () => {
   duelState.active = false;
+  clearInterval(tick);
   clearInterval(clashTimer);
+  clearInterval(reflexClock);
+  clearInterval(reflexSpawnTimer);
+  clearTimeout(memoryTimer);
+  clearInterval(differenceGameTimer);
+  game = null;
   clashActive = false;
+  reflexActive = false;
+  differencePlaying = false;
   show('home');
+};
+
+window.handleDuelTurnComplete = score => {
+  const cleanScore = Number(score) || 0;
+  if (duelState.turn === 1) {
+    duelState.p1Score = cleanScore;
+    $('duelSetupBox').classList.add('hidden');
+    $('duelResultBox').classList.add('hidden');
+    $('duelHandoffBox').classList.remove('hidden');
+    $('duelHandoffTitle').textContent = `${duelState.p1Name} Scored: ${cleanScore} pts`;
+    $('duelHandoffDesc').textContent = `Pass the phone to ${duelState.p2Name} to beat ${cleanScore}!`;
+    show('duelScreen');
+  } else {
+    duelState.p2Score = cleanScore;
+    duelState.active = false;
+    $('duelSetupBox').classList.add('hidden');
+    $('duelHandoffBox').classList.add('hidden');
+    $('duelResultBox').classList.remove('hidden');
+    $('duelFinalP1Name').textContent = duelState.p1Name.toUpperCase();
+    $('duelFinalP2Name').textContent = duelState.p2Name.toUpperCase();
+    $('duelFinalP1Score').textContent = duelState.p1Score;
+    $('duelFinalP2Score').textContent = duelState.p2Score;
+    $('duelWinnerHeading').textContent =
+      duelState.p1Score > duelState.p2Score ? `🏆 ${duelState.p1Name} Wins!` :
+      duelState.p2Score > duelState.p1Score ? `🏆 ${duelState.p2Name} Wins!` : '🤝 Epic Tie!';
+    winSound();
+    launchConfetti();
+    show('duelScreen');
+  }
 };
 
 window.beginDuelTurn = turnNum => {
   if (turnNum === 1) {
     duelState.p1Name = ($('duelP1Input').value.trim() || 'Player 1').slice(0, 14);
     duelState.p2Name = ($('duelP2Input').value.trim() || 'Player 2').slice(0, 14);
+    duelState.game = $('duelGameSelect') ? $('duelGameSelect').value : 'number';
+    duelState.diff = $('duelDiffSelect') ? $('duelDiffSelect').value : 'easy';
   }
   duelState.active = true;
   duelState.turn = turnNum;
-  clashDifficulty = 'medium';
-  startClashGame();
+
+  const g = duelState.game;
+  const d = duelState.diff;
+  const activePlayerName = turnNum === 1 ? duelState.p1Name : duelState.p2Name;
+  showToast(`⚔️ ${activePlayerName}'s Turn!`);
+
+  if (g === 'number') {
+    selectedNumberDifficulty = ['easy', 'medium', 'hard'].includes(d) ? d : 'easy';
+    startGame('number', true);
+    $('playTitle').textContent = `⚔️ ${activePlayerName} · ${selectedNumberDifficulty.toUpperCase()}`;
+  } else if (g === 'memory') {
+    selectMemoryDifficulty(['easy', 'medium', 'hard'].includes(d) ? d : 'easy');
+    startMemoryGame();
+    $('memoryPhase').textContent = `⚔️ ${activePlayerName.toUpperCase()}'S TURN`;
+  } else if (g === 'reflex') {
+    selectReflexDifficulty(['easy', 'medium', 'hard'].includes(d) ? d : 'easy');
+    startReflexGame();
+    $('reflexStatus').textContent = `⚔️ ${activePlayerName.toUpperCase()}'S TURN`;
+  } else if (g === 'difference') {
+    const lvl = Math.max(1, Math.min(50, Number(d) || 1));
+    differenceUnlocked = Math.max(differenceUnlocked, lvl);
+    startDifferenceGame(lvl);
+    $('differenceMessage').textContent = `⚔️ ${activePlayerName}'s Turn — Spot all 5 differences!`;
+  } else if (g === 'clash') {
+    selectClashDifficulty(['easy', 'medium', 'hard'].includes(d) ? d : 'easy');
+    startClashGame();
+  }
 };
 
 const clashColors = [
@@ -3142,33 +3256,8 @@ function finishClashGame() {
   clashTimer = null;
 
   if (duelState.active) {
-    if (duelState.turn === 1) {
-      duelState.p1Score = clashScore;
-      $('duelSetupBox').classList.add('hidden');
-      $('duelResultBox').classList.add('hidden');
-      $('duelHandoffBox').classList.remove('hidden');
-      $('duelHandoffTitle').textContent = `${duelState.p1Name} Scored: ${clashScore} pts`;
-      $('duelHandoffDesc').textContent = `Pass the phone to ${duelState.p2Name} to beat ${clashScore}!`;
-      show('duelScreen');
-      return;
-    } else {
-      duelState.p2Score = clashScore;
-      duelState.active = false;
-      $('duelSetupBox').classList.add('hidden');
-      $('duelHandoffBox').classList.add('hidden');
-      $('duelResultBox').classList.remove('hidden');
-      $('duelFinalP1Name').textContent = duelState.p1Name.toUpperCase();
-      $('duelFinalP2Name').textContent = duelState.p2Name.toUpperCase();
-      $('duelFinalP1Score').textContent = duelState.p1Score;
-      $('duelFinalP2Score').textContent = duelState.p2Score;
-      $('duelWinnerHeading').textContent =
-        duelState.p1Score > duelState.p2Score ? `🏆 ${duelState.p1Name} Wins!` :
-        duelState.p2Score > duelState.p1Score ? `🏆 ${duelState.p2Name} Wins!` : '🤝 Epic Tie!';
-      winSound();
-      launchConfetti();
-      show('duelScreen');
-      return;
-    }
+    handleDuelTurnComplete(clashScore);
+    return;
   }
 
   const accuracy = clashAttempts ? Math.round((clashHits / clashAttempts) * 100) : 0;
@@ -3776,6 +3865,10 @@ function differenceFinish(won) {
       endCard.classList.remove("hidden");
     }
   }
+  if (duelState.active) {
+    setTimeout(() => handleDuelTurnComplete(differencePoints), 650);
+    return;
+  }
   if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
     setTimeout(() => window.pwfSubmitMatchResult(differencePoints), 650);
   }
@@ -3786,6 +3879,10 @@ window.exitDifferenceGame = function () {
   clearInterval(differenceGameTimer);
   differenceGameTimer = null;
   differenceHintTarget = -1;
+  if (duelState.active) {
+    handleDuelTurnComplete(differencePoints);
+    return;
+  }
   if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
     window.pwfSubmitMatchResult(differencePoints);
     return;
@@ -4418,6 +4515,10 @@ window.quitReflexGame = function () {
   clearInterval(reflexSpawnTimer);
   reflexClock = null;
   reflexSpawnTimer = null;
+  if (duelState.active) {
+    handleDuelTurnComplete(0);
+    return;
+  }
   if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
     window.pwfSubmitMatchResult(0);
     return;
@@ -4457,6 +4558,10 @@ function finishReflexGame() {
   document.getElementById("rAccuracy").textContent = accuracy + "%";
   document.getElementById("rXP").textContent = xp;
 
+  if (duelState.active) {
+    handleDuelTurnComplete(score);
+    return;
+  }
   if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
     window.pwfSubmitMatchResult(score);
     return;
@@ -4608,6 +4713,10 @@ function memoryEndRun(messageText) {
   memoryUpdate("memoryPhase", "GAME OVER");
   memoryUpdate("memoryMessage", messageText);
   memoryUpdate("memoryProgress", "Final score: " + memoryScore + " · +" + memoryScore + " XP");
+  if (duelState.active) {
+    setTimeout(() => handleDuelTurnComplete(memoryScore), 700);
+    return;
+  }
   if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
     setTimeout(() => window.pwfSubmitMatchResult(memoryScore), 700);
   }
