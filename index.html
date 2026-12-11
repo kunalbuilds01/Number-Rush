@@ -4147,7 +4147,10 @@ window.loadLeaderboard = async (mode = "xp") => {
       `).join("");
     }
 
-    status.textContent = "Showing " + top10.length + " of " + players.length + " registered players";
+        if (typeof status !== "undefined" && status) {
+      status.textContent = "";
+      status.style.display = "none";
+    }
     document.getElementById("lbTabXP").className = mode === "xp" ? "btn" : "btn secondary";
     document.getElementById("lbTabScore").className = mode === "score" ? "btn" : "btn secondary";
     document.getElementById("lbTabGames").className = mode === "games" ? "btn" : "btn secondary";
