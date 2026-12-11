@@ -1177,7 +1177,7 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
 </section>
 
 <section id="memoryPlay" class="screen">
-  <button class="btn secondary" onclick="goBack()" style="width:auto;margin-bottom:18px">← Back to Lobby</button>
+  <button class="btn secondary" onclick="quitMemoryGame()" style="width:auto;margin-bottom:18px">← Quit Round</button>
   <div style="text-align:center;padding:12px 0 20px">
     <div class="tag gold">BRAIN TRAINING ARCADE</div>
     <h1 style="font-size:30px;margin:12px 0">MEMORY <span class="gold">RUSH</span></h1>
@@ -1193,8 +1193,10 @@ body.welcome .dock-nav, body.loading .dock-nav{display:none!important}
   </div>
   <div id="memoryTiles" class="grid section" style="grid-template-columns:repeat(3,1fr);gap:10px"></div>
   <div class="card section" style="text-align:center"><p class="tiny muted">CURRENT DIFFICULTY</p><h2 class="gold" id="memoryCurrentDifficulty">EASY</h2></div>
-  <button class="btn" onclick="startMemoryGame()" style="width:100%;margin-top:10px">PLAY AGAIN ↻</button>
-  <button class="btn secondary" onclick="show('memoryLobby')" style="width:100%;margin-top:10px">BACK TO LOBBY</button>
+  <div id="memorySoloActions">
+    <button class="btn" onclick="startMemoryGame()" style="width:100%;margin-top:10px">PLAY AGAIN ↻</button>
+    <button class="btn secondary" onclick="show('memoryLobby')" style="width:100%;margin-top:10px">BACK TO LOBBY</button>
+  </div>
 </section>
 
 <section id="reflexPlay" class="screen">
@@ -2956,7 +2958,15 @@ let clashTargetKey = '';
 let clashRuleMode = 'INK';
 let clashButtonOrder = [];
 
-let duelState = { active: false, turn: 1, game: 'number', diff: 'easy', p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0 };
+let duelState = { active: false, turn: 1, game: 'number', diff: 'easy', p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0, p1Time: 0, p2Time: 0, turnStart: 0 };
+
+function formatMatchTime(sec) {
+  const s = Math.max(1, Math.round(Number(sec) || 0));
+  if (s < 60) return s + 's';
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem ? `${m}m ${rem}s` : `${m}m`;
+}
 
 window.duelUpdateSettings = () => {
   const gSel = $('duelGameSelect');
@@ -2978,7 +2988,7 @@ window.duelUpdateSettings = () => {
 };
 
 window.openPassAndPlaySetup = () => {
-  duelState = { active: false, turn: 1, game: 'number', diff: 'easy', p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0 };
+  duelState = { active: false, turn: 1, game: 'number', diff: 'easy', p1Name: 'Player 1', p2Name: 'Player 2', p1Score: 0, p2Score: 0, p1Time: 0, p2Time: 0, turnStart: 0 };
   if ($('duelGameSelect')) $('duelGameSelect').value = 'number';
   duelUpdateSettings();
   $('duelSetupBox').classList.remove('hidden');
@@ -3004,27 +3014,32 @@ window.cancelDuel = () => {
 
 window.handleDuelTurnComplete = score => {
   const cleanScore = Number(score) || 0;
+  const elapsedSec = duelState.turnStart ? Math.max(1, Math.round((Date.now() - duelState.turnStart) / 1000)) : 0;
   if (duelState.turn === 1) {
     duelState.p1Score = cleanScore;
+    duelState.p1Time = elapsedSec;
     $('duelSetupBox').classList.add('hidden');
     $('duelResultBox').classList.add('hidden');
     $('duelHandoffBox').classList.remove('hidden');
-    $('duelHandoffTitle').textContent = `${duelState.p1Name} Scored: ${cleanScore} pts`;
-    $('duelHandoffDesc').textContent = `Pass the phone to ${duelState.p2Name} to beat ${cleanScore}!`;
+    $('duelHandoffTitle').textContent = `${duelState.p1Name}: ${cleanScore} pts · ⏱️ ${formatMatchTime(elapsedSec)}`;
+    $('duelHandoffDesc').textContent = `Completed in ${formatMatchTime(elapsedSec)}! Pass the phone to ${duelState.p2Name} to beat ${cleanScore} pts!`;
     show('duelScreen');
   } else {
     duelState.p2Score = cleanScore;
+    duelState.p2Time = elapsedSec;
     duelState.active = false;
     $('duelSetupBox').classList.add('hidden');
     $('duelHandoffBox').classList.add('hidden');
     $('duelResultBox').classList.remove('hidden');
-    $('duelFinalP1Name').textContent = duelState.p1Name.toUpperCase();
-    $('duelFinalP2Name').textContent = duelState.p2Name.toUpperCase();
+    $('duelFinalP1Name').textContent = `${duelState.p1Name.toUpperCase()} · ⏱️ ${formatMatchTime(duelState.p1Time)}`;
+    $('duelFinalP2Name').textContent = `${duelState.p2Name.toUpperCase()} · ⏱️ ${formatMatchTime(duelState.p2Time)}`;
     $('duelFinalP1Score').textContent = duelState.p1Score;
     $('duelFinalP2Score').textContent = duelState.p2Score;
     $('duelWinnerHeading').textContent =
       duelState.p1Score > duelState.p2Score ? `🏆 ${duelState.p1Name} Wins!` :
-      duelState.p2Score > duelState.p1Score ? `🏆 ${duelState.p2Name} Wins!` : '🤝 Epic Tie!';
+      duelState.p2Score > duelState.p1Score ? `🏆 ${duelState.p2Name} Wins!` :
+      duelState.p1Time < duelState.p2Time ? `🏆 ${duelState.p1Name} Wins (Faster)!` :
+      duelState.p2Time < duelState.p1Time ? `🏆 ${duelState.p2Name} Wins (Faster)!` : '🤝 Epic Tie!';
     winSound();
     launchConfetti();
     show('duelScreen');
@@ -3040,6 +3055,7 @@ window.beginDuelTurn = turnNum => {
   }
   duelState.active = true;
   duelState.turn = turnNum;
+  duelState.turnStart = Date.now();
 
   const g = duelState.game;
   const d = duelState.diff;
@@ -3230,23 +3246,26 @@ window.startClashGame = () => {
 
 window.quitClashGame = () => {
   if (!clashActive) {
-    show(duelState.active ? 'home' : 'clashLobby');
+    if (duelState.active) {
+      handleDuelTurnComplete(0);
+      return;
+    }
+    show('clashLobby');
     return;
   }
   if (!confirm('Quit this round? Your score will not be saved.')) return;
   clashActive = false;
   clearInterval(clashTimer);
   clashTimer = null;
+  if (duelState.active) {
+    handleDuelTurnComplete(0);
+    return;
+  }
   if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
     window.pwfSubmitMatchResult(0);
     return;
   }
-  if (duelState.active) {
-    duelState.active = false;
-    show('home');
-  } else {
-    show('clashLobby');
-  }
+  show('clashLobby');
 };
 
 function finishClashGame() {
@@ -4613,8 +4632,40 @@ function memoryShowTile(index, duration = 450) {
   setTimeout(() => tile.classList.remove("memory-active"), duration);
 }
 
+window.quitMemoryGame = () => {
+  const isSpecial = duelState.active || (window.pwfIsMatchActive && window.pwfIsMatchActive());
+  if (isSpecial && !memoryRunSaved) {
+    if (!confirm("Quit this round? Your current score will be submitted.")) return;
+    memoryLocked = true;
+    clearTimeout(memoryTimer);
+    memoryRunSaved = true;
+    if (duelState.active) {
+      handleDuelTurnComplete(memoryScore);
+      return;
+    }
+    if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+      window.pwfSubmitMatchResult(memoryScore);
+      return;
+    }
+  }
+  clearTimeout(memoryTimer);
+  if (duelState.active) {
+    handleDuelTurnComplete(memoryScore);
+    return;
+  }
+  if (window.pwfIsMatchActive && window.pwfIsMatchActive()) {
+    window.pwfSubmitMatchResult(memoryScore);
+    return;
+  }
+  show("memoryLobby");
+};
+
 window.startMemoryGame = () => {
   clearTimeout(memoryTimer);
+  const soloBox = document.getElementById("memorySoloActions");
+  if (soloBox) {
+    soloBox.style.display = (duelState.active || (window.pwfIsMatchActive && window.pwfIsMatchActive())) ? "none" : "block";
+  }
   memorySequence = [];
   memoryPlayerSequence = [];
   memoryRound = 1;
@@ -4766,6 +4817,7 @@ let pwfHostPlainPassword = "";
 let pwfActiveMatchId = null;
 let pwfMatchFinishedReported = false;
 let pwfLastProgressPush = 0;
+let pwfMatchLocalStart = 0;
 
 // PeerJS Voice Chat State
 let pwfPeer = null;
@@ -5529,6 +5581,7 @@ window.pwfHostStartGame = async () => {
     resetUpdates[`players.${uid}.score`] = 0;
     resetUpdates[`players.${uid}.progress`] = 0;
     resetUpdates[`players.${uid}.finished`] = false;
+    resetUpdates[`players.${uid}.timeTaken`] = 0;
   });
 
   const matchObj = {
@@ -5554,6 +5607,7 @@ window.pwfHostStartGame = async () => {
 function pwfLaunchSyncedGame(matchObj) {
   const g = matchObj.game;
   const d = matchObj.diff;
+  pwfMatchLocalStart = Date.now();
   pwfRenderLiveHud();
 
   if (g === "number") {
@@ -5605,7 +5659,8 @@ function pwfRenderLiveHud() {
     left.textContent = `${p.avatar || "⚡"} ${pwfSanitize(p.name, 12)}`;
     const right = document.createElement("b");
     right.className = "gold";
-    right.textContent = `${p.score || 0} pts${p.finished ? " ✓" : ""}`;
+    const tStr = p.finished && p.timeTaken ? ` · ${formatMatchTime(p.timeTaken)}` : "";
+    right.textContent = `${p.score || 0} pts${p.finished ? " ✓" + tStr : ""}`;
     top.append(left, right);
 
     const bar = document.createElement("div");
@@ -5636,13 +5691,17 @@ window.pwfSubmitMatchResult = async finalScore => {
   if (!pwfRoomId || !myUid || pwfMatchFinishedReported) return;
   pwfMatchFinishedReported = true;
 
+  const startedAt = Number(pwfRoomData?.match?.startedAt) || pwfMatchLocalStart || Date.now();
+  const timeTaken = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+
   const hud = document.getElementById("pwfLiveMatchHud");
   if (hud) hud.classList.add("hidden");
 
   await updateDoc(doc(db, "rooms", pwfRoomId), {
     [`players.${myUid}.score`]: Number(finalScore) || 0,
     [`players.${myUid}.progress`]: 100,
-    [`players.${myUid}.finished`]: true
+    [`players.${myUid}.finished`]: true,
+    [`players.${myUid}.timeTaken`]: timeTaken
   }).catch(() => {});
 
   pwfRenderPodium();
@@ -5652,7 +5711,13 @@ window.pwfSubmitMatchResult = async finalScore => {
 function pwfRenderPodium() {
   if (!pwfRoomData) return;
   const players = Object.values(pwfRoomData.players || {});
-  players.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+  players.sort((a, b) => {
+    const scoreDiff = (Number(b.score) || 0) - (Number(a.score) || 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    const tA = Number(a.timeTaken) || 999999;
+    const tB = Number(b.timeTaken) || 999999;
+    return tA - tB;
+  });
 
   const allDone = players.every(p => p.finished);
   document.getElementById("pwfResultHeadline").textContent = allDone && players[0]
@@ -5675,7 +5740,8 @@ function pwfRenderPodium() {
 
     const right = document.createElement("b");
     right.className = "gold";
-    right.textContent = `${Number(p.score) || 0} pts ${p.finished ? "✓" : "(Playing...)"}`;
+    const timeLabel = p.finished && p.timeTaken ? `⏱️ ${formatMatchTime(p.timeTaken)}` : "(Playing...)";
+    right.textContent = `${Number(p.score) || 0} pts · ${timeLabel}`;
 
     row.append(left, right);
     list.appendChild(row);
